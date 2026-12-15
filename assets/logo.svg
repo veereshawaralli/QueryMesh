@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 224" role="img" aria-label="QueryMesh orbital network logo">
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="0.85" y2="1">
+      <stop stop-color="#fafafa"/><stop offset=".23" stop-color="#d4d4d8"/><stop offset=".54" stop-color="#52525b"/><stop offset=".76" stop-color="#27272a"/><stop offset="1" stop-color="#a1a1aa"/>
+    </linearGradient>
+    <linearGradient id="tail" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fafafa"/><stop offset=".55" stop-color="#a1a1aa"/><stop offset="1" stop-color="#52525b"/></linearGradient>
+    <linearGradient id="orbit" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#fafafa"/><stop offset=".33" stop-color="#d4d4d8"/><stop offset=".67" stop-color="#a1a1aa"/><stop offset="1" stop-color="#fafafa"/></linearGradient>
+    <radialGradient id="node" cx=".3" cy=".22" r=".9"><stop stop-color="#fafafa"/><stop offset=".5" stop-color="#a1a1aa"/><stop offset="1" stop-color="#52525b"/></radialGradient>
+  </defs>
+  <!-- Back half of the orbital ring. -->
+  <path d="M12 151C26 120 67 80 107 58C171 21 237 12 245 34" fill="none" stroke="#71717a" stroke-width="5" stroke-linecap="round"/>
+  <!-- Q ring and diagonal tail. -->
+  <path d="M213 106a87 87 0 1 1-174 0 87 87 0 1 1 174 0ZM181 106a55 55 0 1 0-110 0 55 55 0 1 0 110 0Z" fill="url(#metal)" fill-rule="evenodd" stroke="#a1a1aa" stroke-opacity=".35" stroke-width=".7"/>
+  <path d="M143 155h35l52 57h-38Z" fill="url(#tail)"/>
+  <!-- Distributed network. -->
+  <g fill="none" stroke="#d4d4d8" stroke-width="1.7" stroke-opacity=".88" stroke-linejoin="round">
+    <path d="M126 62L165 84L165 128L126 150L87 128L87 84Z M126 62V150 M87 84L165 128 M87 128L165 84"/>
+  </g>
+  <g fill="url(#node)" stroke="#d4d4d8" stroke-width=".5">
+    <circle cx="126" cy="62" r="6.6"/><circle cx="165" cy="84" r="6.6"/><circle cx="165" cy="128" r="6.6"/><circle cx="126" cy="150" r="6.6"/><circle cx="87" cy="128" r="6.6"/><circle cx="87" cy="84" r="6.6"/><circle cx="126" cy="106" r="11.3"/>
+  </g>
+  <!-- Front half, deliberately above the network. -->
+  <path d="M12 151C-12 189 57 183 131 145C203 108 259 53 245 34" fill="none" stroke="url(#orbit)" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="220" cy="24" r="8" fill="url(#node)" stroke="#d4d4d8" stroke-width=".6"/>
+</svg>
