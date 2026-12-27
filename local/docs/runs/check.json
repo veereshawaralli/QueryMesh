@@ -1,0 +1,294 @@
+[
+  {
+    "q": "get all digit sequences in my text",
+    "expected": "regex",
+    "returned": [
+      "regex",
+      "filetext",
+      "json",
+      "json-out",
+      "group"
+    ],
+    "decision": {
+      "best_cosine": 0.4473545253276825,
+      "threshold": 0.31,
+      "abstained": false,
+      "exact_api": false
+    }
+  },
+  {
+    "q": "Why is the endpoint returning 415?",
+    "expected": "http-415",
+    "returned": [
+      "http-415",
+      "sql-explain",
+      "http-201",
+      "http-204",
+      "http-429"
+    ],
+    "decision": {
+      "best_cosine": 0.5644062757492065,
+      "threshold": 0.31,
+      "abstained": false,
+      "exact_api": false
+    }
+  },
+  {
+    "q": "show all git fetch addresses",
+    "expected": "remote",
+    "returned": [
+      "remote",
+      "switch",
+      "git-bisect",
+      "blame",
+      "git-tag"
+    ],
+    "decision": {
+      "best_cosine": 0.6471295952796936,
+      "threshold": 0.31,
+      "abstained": false,
+      "exact_api": false
+    }
+  },
+  {
+    "q": "deduplicate values keeping the first occurrence",
+    "expected": "dedup",
+    "returned": [
+      "dedup",
+      "distinct",
+      "zip",
+      "sql-coalesce",
+      "regex"
+    ],
+    "decision": {
+      "best_cosine": 0.49599117040634155,
+      "threshold": 0.31,
+      "abstained": false,
+      "exact_api": false
+    }
+  },
+  {
+    "q": "stream batches into one iterator",
+    "expected": "flatten",
+    "returned": [
+      "flatten",
+      "thread",
+      "semaphore",
+      "csv",
+      "dedup"
+    ],
+    "decision": {
+      "best_cosine": 0.5441983938217163,
+      "threshold": 0.31,
+      "abstained": false,
+      "exact_api": false
+    }
+  },
+  {
+    "q": "pair iterables and reject mismatched lengths",
+    "expected": "zip",
+    "returned": [
+      "zip",
+      "dedup",
+      "flatten",
+      "bisect",
+      "queue"
+    ],
+    "decision": {
+      "best_cosine": 0.6588490009307861,
+      "threshold": 0.31,
+      "abstained": false,
+      "exact_api": false
+    }
+  },
+  {
+    "q": "convert calendar ISO string to date object",
+    "expected": "dates",
+    "returned": [
+      "dates",
+      "json-out",
+      "env",
+      "json",
+      "dedup"
+    ],
+    "decision": {
+      "best_cosine": 0.7537014484405518,
+      "threshold": 0.31,
+      "abstained": false,
+      "exact_api": false
+    }
+  },
+  {
+    "q": "How can I see the plan for a query?",
+    "expected": "sql-explain",
+    "returned": [
+      "sql-explain",
+      "sql-group",
+      "blame",
+      "sql-window",
+      "distinct"
+    ],
+    "decision": {
+      "best_cosine": 0.4301273226737976,
+      "threshold": 0.31,
+      "abstained": false,
+      "exact_api": false
+    }
+  },
+  {
+    "q": "stop blocking reads on a socket",
+    "expected": "socket",
+    "returned": [
+      "socket",
+      "thread",
+      "wait-for",
+      "sql-explain",
+      "csv"
+    ],
+    "decision": {
+      "best_cosine": 0.6012975573539734,
+      "threshold": 0.31,
+      "abstained": false,
+      "exact_api": false
+    }
+  },
+  {
+    "q": "find a regression in git by testing commits",
+    "expected": "git-bisect",
+    "returned": [
+      "git-bisect",
+      "switch",
+      "blame",
+      "remote",
+      "path"
+    ],
+    "decision": {
+      "best_cosine": 0.7360695600509644,
+      "threshold": 0.31,
+      "abstained": false,
+      "exact_api": false
+    }
+  },
+  {
+    "q": "define a Makefile target",
+    "expected": null,
+    "returned": [],
+    "decision": {
+      "best_cosine": 0.16949966549873352,
+      "threshold": 0.31,
+      "abstained": true,
+      "exact_api": false
+    }
+  },
+  {
+    "q": "set a favicon in HTML",
+    "expected": null,
+    "returned": [],
+    "decision": {
+      "best_cosine": 0.13862000405788422,
+      "threshold": 0.31,
+      "abstained": true,
+      "exact_api": false
+    }
+  },
+  {
+    "q": "add an Android widget",
+    "expected": null,
+    "returned": [],
+    "decision": {
+      "best_cosine": 0.06132286414504051,
+      "threshold": 0.31,
+      "abstained": true,
+      "exact_api": false
+    }
+  },
+  {
+    "q": "merge PDF pages in Python",
+    "expected": null,
+    "returned": [],
+    "decision": {
+      "best_cosine": 0.26205408573150635,
+      "threshold": 0.31,
+      "abstained": true,
+      "exact_api": false
+    }
+  },
+  {
+    "q": "configure a CDN",
+    "expected": null,
+    "returned": [],
+    "decision": {
+      "best_cosine": 0.12917689979076385,
+      "threshold": 0.31,
+      "abstained": true,
+      "exact_api": false
+    }
+  },
+  {
+    "q": "GraphQL pagination cursor",
+    "expected": null,
+    "returned": [
+      "page",
+      "queue",
+      "heap",
+      "sql-window",
+      "sql-explain"
+    ],
+    "decision": {
+      "best_cosine": 0.44940871000289917,
+      "threshold": 0.31,
+      "abstained": false,
+      "exact_api": false
+    }
+  },
+  {
+    "q": "create Windows desktop shortcut",
+    "expected": null,
+    "returned": [],
+    "decision": {
+      "best_cosine": 0.15785440802574158,
+      "threshold": 0.31,
+      "abstained": true,
+      "exact_api": false
+    }
+  },
+  {
+    "q": "roll back a database migration",
+    "expected": null,
+    "returned": [
+      "git-reset",
+      "dedup",
+      "git-revert",
+      "git-stash",
+      "git-restore"
+    ],
+    "decision": {
+      "best_cosine": 0.33116841316223145,
+      "threshold": 0.31,
+      "abstained": false,
+      "exact_api": false
+    }
+  },
+  {
+    "q": "format a USB drive",
+    "expected": null,
+    "returned": [],
+    "decision": {
+      "best_cosine": 0.21589484810829163,
+      "threshold": 0.31,
+      "abstained": true,
+      "exact_api": false
+    }
+  },
+  {
+    "q": "build a neural network using PyTorch",
+    "expected": null,
+    "returned": [],
+    "decision": {
+      "best_cosine": 0.21574446558952332,
+      "threshold": 0.31,
+      "abstained": true,
+      "exact_api": false
+    }
+  }
+]

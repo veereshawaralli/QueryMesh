@@ -1,0 +1,4 @@
+{
+ "answerable":["Python get configuration variable","Which commit edited this line?","restart download from byte offset","fast way to remember expensive function results","requests per second exceeded","execute several async functions at once","commit message typo","zip unequal lengths","keep only unique cities","fetch next twenty rows","turn string into a dictionary","isolate pip packages","when should I use a left join","handle failed subtasks","read CSV with names","git reset"],
+ "unknown":["Docker compose volume mount","MongoDB change streams","GPU memory allocation","animate a CSS transition","Kafka partition offsets","setup React routing","invert a binary tree","GraphQL subscriptions","linux disk usage","Azure blob storage","deploy nginx on a VM","tensorflow object detection","Rust ownership rules","Kotlin data binding","SSH port forwarding","Java garbage collector"]
+}

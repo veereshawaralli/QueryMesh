@@ -1,0 +1,1514 @@
+{
+  "snapshot": {
+    "version": "d2a1ca07f4e47fdd3f21d33f",
+    "documents": 40,
+    "average": 33.525,
+    "vocabulary": 671,
+    "shards": 3
+  },
+  "summary": {
+    "overlap": {
+      "all": {
+        "ndcg10": 0.81948,
+        "mrr10": 0.81731
+      },
+      "exact": {
+        "ndcg10": 1.0,
+        "mrr10": 1.0
+      },
+      "paraphrase": {
+        "ndcg10": 0.68238,
+        "mrr10": 0.64583
+      },
+      "ambiguous": {
+        "ndcg10": 0.85298,
+        "mrr10": 0.91667
+      },
+      "empty_misses": 3
+    },
+    "keyword": {
+      "all": {
+        "ndcg10": 0.85669,
+        "mrr10": 0.87821
+      },
+      "exact": {
+        "ndcg10": 1.0,
+        "mrr10": 1.0
+      },
+      "paraphrase": {
+        "ndcg10": 0.74967,
+        "mrr10": 0.73611
+      },
+      "ambiguous": {
+        "ndcg10": 0.87963,
+        "mrr10": 1.0
+      },
+      "empty_misses": 3
+    },
+    "hybrid": {
+      "all": {
+        "ndcg10": 0.93376,
+        "mrr10": 0.94231
+      },
+      "exact": {
+        "ndcg10": 1.0,
+        "mrr10": 1.0
+      },
+      "paraphrase": {
+        "ndcg10": 0.88278,
+        "mrr10": 0.875
+      },
+      "ambiguous": {
+        "ndcg10": 0.94741,
+        "mrr10": 1.0
+      },
+      "empty_misses": 0
+    }
+  },
+  "queries": [
+    {
+      "type": "exact",
+      "q": "asyncio.shield",
+      "relevance": {
+        "shield": 3
+      },
+      "overlap": {
+        "ids": [
+          "shield"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "shield"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "shield",
+          "thread",
+          "gather",
+          "wait-for",
+          "timeout",
+          "taskgroup",
+          "semaphore",
+          "socket",
+          "queue",
+          "cache"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "exact",
+      "q": "collections.Counter",
+      "relevance": {
+        "count": 3
+      },
+      "overlap": {
+        "ids": [
+          "count"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "count"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "count",
+          "queue",
+          "gather",
+          "heap",
+          "group",
+          "sql-group",
+          "cache",
+          "zip",
+          "path",
+          "bisect"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "exact",
+      "q": "git cherry-pick",
+      "relevance": {
+        "git-pick": 3
+      },
+      "overlap": {
+        "ids": [
+          "git-pick",
+          "git-amend",
+          "git-bisect",
+          "git-diff",
+          "git-log",
+          "git-reset",
+          "git-restore",
+          "git-revert",
+          "git-stash"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "git-pick",
+          "git-bisect",
+          "git-revert",
+          "git-log",
+          "git-restore",
+          "git-reset",
+          "git-diff",
+          "git-amend",
+          "git-stash"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "git-pick",
+          "git-bisect",
+          "git-log",
+          "git-reset",
+          "git-stash",
+          "git-revert",
+          "git-restore",
+          "git-amend",
+          "git-diff",
+          "bisect"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "exact",
+      "q": "heapq.nlargest",
+      "relevance": {
+        "heap": 3
+      },
+      "overlap": {
+        "ids": [
+          "heap"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "heap"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "heap",
+          "count",
+          "path",
+          "queue",
+          "cache",
+          "sql-explain",
+          "http-range",
+          "semaphore",
+          "git-bisect",
+          "gather"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "exact",
+      "q": "If-None-Match",
+      "relevance": {
+        "http-304": 3
+      },
+      "overlap": {
+        "ids": [
+          "http-304",
+          "git-pick",
+          "git-revert",
+          "http-429",
+          "sql-upsert",
+          "taskgroup",
+          "thread",
+          "wait-for"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "http-304",
+          "sql-upsert",
+          "thread",
+          "taskgroup",
+          "git-pick",
+          "git-revert",
+          "wait-for",
+          "http-429"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "http-304",
+          "sql-upsert",
+          "git-pick",
+          "taskgroup",
+          "git-revert",
+          "thread",
+          "http-429",
+          "wait-for",
+          "sql-exists",
+          "sql-coalesce"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "exact",
+      "q": "csv.DictReader",
+      "relevance": {
+        "csv": 3
+      },
+      "overlap": {
+        "ids": [
+          "csv"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "csv"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "csv",
+          "json",
+          "group",
+          "queue",
+          "thread",
+          "heap",
+          "zip",
+          "count",
+          "bisect",
+          "gather"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "exact",
+      "q": "SQL COALESCE()",
+      "relevance": {
+        "sql-coalesce": 3
+      },
+      "overlap": {
+        "ids": [
+          "sql-coalesce",
+          "sql-group",
+          "sql-join"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "sql-coalesce",
+          "sql-join",
+          "sql-group"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "sql-coalesce",
+          "sql-join",
+          "sql-group",
+          "sql-exists",
+          "sql-explain",
+          "sql-inner",
+          "sql-upsert",
+          "sql-window",
+          "cache",
+          "git-pick"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "exact",
+      "q": "asyncio.to_thread",
+      "relevance": {
+        "thread": 3
+      },
+      "overlap": {
+        "ids": [
+          "thread"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "thread"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "thread",
+          "wait-for",
+          "timeout",
+          "gather",
+          "taskgroup",
+          "semaphore",
+          "socket",
+          "shield",
+          "cache",
+          "queue"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "paraphrase",
+      "q": "Which revision broke the build?",
+      "relevance": {
+        "git-bisect": 3
+      },
+      "overlap": {
+        "ids": [
+          "count",
+          "git-bisect"
+        ],
+        "metrics": {
+          "ndcg10": 0.6309297535714575,
+          "mrr10": 0.5
+        }
+      },
+      "keyword": {
+        "ids": [
+          "git-bisect",
+          "count"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "git-bisect",
+          "count",
+          "git-diff",
+          "git-amend",
+          "git-reset",
+          "git-revert",
+          "git-stash",
+          "git-pick",
+          "git-log",
+          "git-restore"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "paraphrase",
+      "q": "How can I put my unfinished edits aside before switching branches?",
+      "relevance": {
+        "git-stash": 3
+      },
+      "overlap": {
+        "ids": [
+          "git-stash",
+          "git-restore",
+          "git-diff",
+          "http-429",
+          "http-range",
+          "queue",
+          "sql-group",
+          "timeout"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "git-stash",
+          "git-restore",
+          "timeout",
+          "queue",
+          "git-diff",
+          "http-range",
+          "sql-group",
+          "http-429"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "git-stash",
+          "git-restore",
+          "git-diff",
+          "timeout",
+          "queue",
+          "http-range",
+          "http-429",
+          "sql-group",
+          "git-pick",
+          "git-revert"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "paraphrase",
+      "q": "Prevent a blocking library from freezing async Python",
+      "relevance": {
+        "thread": 3
+      },
+      "overlap": {
+        "ids": [
+          "thread",
+          "timeout",
+          "bisect",
+          "group",
+          "json",
+          "semaphore",
+          "socket",
+          "taskgroup"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "thread",
+          "timeout",
+          "socket",
+          "json",
+          "group",
+          "bisect",
+          "semaphore",
+          "taskgroup"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "thread",
+          "timeout",
+          "socket",
+          "json",
+          "taskgroup",
+          "semaphore",
+          "bisect",
+          "group",
+          "wait-for",
+          "shield"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "paraphrase",
+      "q": "Run jobs together and return outputs in submission order",
+      "relevance": {
+        "gather": 3,
+        "taskgroup": 1
+      },
+      "overlap": {
+        "ids": [
+          "gather",
+          "http-201",
+          "http-304",
+          "sql-coalesce",
+          "sql-window"
+        ],
+        "metrics": {
+          "ndcg10": 0.9173194127129571,
+          "mrr10": 1.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "gather",
+          "http-201",
+          "http-304",
+          "sql-coalesce",
+          "sql-window"
+        ],
+        "metrics": {
+          "ndcg10": 0.9173194127129571,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "gather",
+          "http-201",
+          "http-304",
+          "sql-window",
+          "sql-coalesce",
+          "taskgroup",
+          "wait-for",
+          "queue",
+          "timeout",
+          "semaphore"
+        ],
+        "metrics": {
+          "ndcg10": 0.9639988080961093,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "paraphrase",
+      "q": "Pick one latest record for each customer",
+      "relevance": {
+        "sql-window": 3
+      },
+      "overlap": {
+        "ids": [
+          "sql-window",
+          "git-bisect",
+          "csv",
+          "git-amend",
+          "git-log",
+          "git-pick",
+          "git-reset",
+          "group",
+          "json",
+          "queue"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "sql-window",
+          "git-pick",
+          "git-bisect",
+          "json",
+          "git-amend",
+          "sql-upsert",
+          "queue",
+          "sql-group",
+          "sql-inner",
+          "group"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "sql-window",
+          "sql-inner",
+          "sql-group",
+          "git-pick",
+          "sql-upsert",
+          "queue",
+          "group",
+          "git-bisect",
+          "git-amend",
+          "csv"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "paraphrase",
+      "q": "Combine two lists and fail if one is shorter",
+      "relevance": {
+        "zip": 3
+      },
+      "overlap": {
+        "ids": [
+          "taskgroup",
+          "thread",
+          "csv",
+          "git-bisect",
+          "git-log",
+          "git-pick",
+          "git-reset",
+          "git-revert",
+          "http-304",
+          "http-429"
+        ],
+        "metrics": {
+          "ndcg10": 0.0,
+          "mrr10": 0.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "sql-inner",
+          "thread",
+          "taskgroup",
+          "sql-join",
+          "http-304",
+          "sql-upsert",
+          "git-pick",
+          "git-log",
+          "semaphore",
+          "git-revert"
+        ],
+        "metrics": {
+          "ndcg10": 0.0,
+          "mrr10": 0.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "sql-upsert",
+          "taskgroup",
+          "sql-inner",
+          "sql-join",
+          "git-pick",
+          "timeout",
+          "wait-for",
+          "thread",
+          "semaphore",
+          "git-bisect"
+        ],
+        "metrics": {
+          "ndcg10": 0.0,
+          "mrr10": 0.0
+        }
+      }
+    },
+    {
+      "type": "paraphrase",
+      "q": "How can I continue a file transfer after it was interrupted?",
+      "relevance": {
+        "http-range": 3
+      },
+      "overlap": {
+        "ids": [
+          "git-log",
+          "http-range",
+          "json",
+          "csv",
+          "gather",
+          "git-pick",
+          "git-restore",
+          "http-429",
+          "http-503",
+          "semaphore"
+        ],
+        "metrics": {
+          "ndcg10": 0.6309297535714575,
+          "mrr10": 0.5
+        }
+      },
+      "keyword": {
+        "ids": [
+          "git-log",
+          "json",
+          "http-range",
+          "http-429",
+          "gather",
+          "git-pick",
+          "git-restore",
+          "csv",
+          "semaphore",
+          "http-503"
+        ],
+        "metrics": {
+          "ndcg10": 0.5,
+          "mrr10": 0.3333333333333333
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "http-range",
+          "http-429",
+          "thread",
+          "git-restore",
+          "git-log",
+          "http-503",
+          "gather",
+          "git-pick",
+          "semaphore",
+          "json"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "paraphrase",
+      "q": "Show people who never purchased anything",
+      "relevance": {
+        "sql-exists": 3,
+        "sql-join": 2
+      },
+      "overlap": {
+        "ids": [
+          "git-revert"
+        ],
+        "metrics": {
+          "ndcg10": 0.0,
+          "mrr10": 0.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "git-revert"
+        ],
+        "metrics": {
+          "ndcg10": 0.0,
+          "mrr10": 0.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "git-revert",
+          "sql-exists",
+          "sql-join",
+          "sql-group",
+          "sql-window",
+          "sql-coalesce",
+          "sql-inner",
+          "group",
+          "sql-explain",
+          "queue"
+        ],
+        "metrics": {
+          "ndcg10": 0.6653152460429406,
+          "mrr10": 0.5
+        }
+      }
+    },
+    {
+      "type": "paraphrase",
+      "q": "Search nested folders for files with a pattern",
+      "relevance": {
+        "path": 3
+      },
+      "overlap": {
+        "ids": [
+          "path",
+          "bisect",
+          "git-bisect",
+          "git-diff",
+          "git-stash"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "path",
+          "bisect",
+          "git-bisect",
+          "git-diff",
+          "git-stash"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "path",
+          "bisect",
+          "git-bisect",
+          "git-diff",
+          "git-stash",
+          "sql-exists",
+          "git-log",
+          "sql-group",
+          "zip",
+          "group"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "paraphrase",
+      "q": "How can I throttle concurrent network calls?",
+      "relevance": {
+        "semaphore": 3,
+        "http-429": 1
+      },
+      "overlap": {
+        "ids": [
+          "cache",
+          "semaphore"
+        ],
+        "metrics": {
+          "ndcg10": 0.5787641110093001,
+          "mrr10": 0.5
+        }
+      },
+      "keyword": {
+        "ids": [
+          "cache",
+          "semaphore"
+        ],
+        "metrics": {
+          "ndcg10": 0.5787641110093001,
+          "mrr10": 0.5
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "semaphore",
+          "cache",
+          "socket",
+          "shield",
+          "wait-for",
+          "http-429",
+          "timeout",
+          "http-503",
+          "gather",
+          "thread"
+        ],
+        "metrics": {
+          "ndcg10": 0.9639988080961093,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "paraphrase",
+      "q": "Return the URL of a newly created HTTP object",
+      "relevance": {
+        "http-201": 3
+      },
+      "overlap": {
+        "ids": [
+          "http-201",
+          "http-304",
+          "git-amend",
+          "http-429",
+          "http-503",
+          "semaphore"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "http-201",
+          "http-304",
+          "git-amend",
+          "semaphore",
+          "http-503",
+          "http-429"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "http-201",
+          "http-304",
+          "http-503",
+          "http-429",
+          "semaphore",
+          "git-amend",
+          "http-range",
+          "gather",
+          "json",
+          "shield"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "paraphrase",
+      "q": "Which operations are slowing down my database statement?",
+      "relevance": {
+        "sql-explain": 3
+      },
+      "overlap": {
+        "ids": [
+          "git-bisect",
+          "http-503",
+          "socket",
+          "sql-explain",
+          "timeout"
+        ],
+        "metrics": {
+          "ndcg10": 0.43067655807339306,
+          "mrr10": 0.25
+        }
+      },
+      "keyword": {
+        "ids": [
+          "sql-explain",
+          "git-bisect",
+          "socket",
+          "http-503",
+          "timeout"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "sql-explain",
+          "timeout",
+          "socket",
+          "git-bisect",
+          "http-503",
+          "sql-join",
+          "sql-exists",
+          "wait-for",
+          "cache",
+          "thread"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "ambiguous",
+      "q": "cache",
+      "relevance": {
+        "cache": 3,
+        "http-304": 3
+      },
+      "overlap": {
+        "ids": [
+          "cache",
+          "http-304"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "cache",
+          "http-304"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "cache",
+          "http-304",
+          "git-diff",
+          "http-429",
+          "wait-for",
+          "http-503",
+          "http-201",
+          "git-reset",
+          "gather",
+          "sql-explain"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "ambiguous",
+      "q": "cancel tasks",
+      "relevance": {
+        "taskgroup": 3,
+        "wait-for": 2,
+        "timeout": 2,
+        "shield": 1
+      },
+      "overlap": {
+        "ids": [
+          "taskgroup",
+          "socket",
+          "thread"
+        ],
+        "metrics": {
+          "ndcg10": 0.6467429303328279,
+          "mrr10": 1.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "taskgroup",
+          "socket",
+          "thread"
+        ],
+        "metrics": {
+          "ndcg10": 0.6467429303328279,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "taskgroup",
+          "socket",
+          "thread",
+          "shield",
+          "timeout",
+          "wait-for",
+          "git-revert",
+          "git-stash",
+          "git-reset",
+          "semaphore"
+        ],
+        "metrics": {
+          "ndcg10": 0.8924919894266359,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "ambiguous",
+      "q": "server retry",
+      "relevance": {
+        "http-503": 3,
+        "http-429": 3
+      },
+      "overlap": {
+        "ids": [
+          "http-503",
+          "http-429"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "http-503",
+          "http-429"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "http-429",
+          "http-503",
+          "http-304",
+          "socket",
+          "http-range",
+          "wait-for",
+          "git-bisect",
+          "timeout",
+          "http-201",
+          "taskgroup"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "ambiguous",
+      "q": "join tables",
+      "relevance": {
+        "sql-inner": 3,
+        "sql-join": 3,
+        "sql-exists": 1
+      },
+      "overlap": {
+        "ids": [
+          "sql-inner",
+          "sql-join"
+        ],
+        "metrics": {
+          "ndcg10": 0.9580414003446834,
+          "mrr10": 1.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "sql-inner",
+          "sql-join"
+        ],
+        "metrics": {
+          "ndcg10": 0.9580414003446834,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "sql-inner",
+          "sql-join",
+          "sql-exists",
+          "sql-coalesce",
+          "sql-group",
+          "sql-explain",
+          "sql-window",
+          "sql-upsert",
+          "group",
+          "zip"
+        ],
+        "metrics": {
+          "ndcg10": 1.0,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "ambiguous",
+      "q": "git history",
+      "relevance": {
+        "git-log": 3,
+        "git-revert": 2,
+        "git-bisect": 2,
+        "git-reset": 1
+      },
+      "overlap": {
+        "ids": [
+          "git-amend",
+          "git-bisect",
+          "git-log",
+          "git-pick",
+          "git-reset",
+          "git-revert",
+          "git-diff",
+          "git-restore",
+          "git-stash"
+        ],
+        "metrics": {
+          "ndcg10": 0.6327237267553907,
+          "mrr10": 0.5
+        }
+      },
+      "keyword": {
+        "ids": [
+          "git-revert",
+          "git-bisect",
+          "git-log",
+          "git-pick",
+          "git-amend",
+          "git-reset",
+          "git-restore",
+          "git-diff",
+          "git-stash"
+        ],
+        "metrics": {
+          "ndcg10": 0.8083359428765939,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "git-revert",
+          "git-bisect",
+          "git-log",
+          "git-reset",
+          "git-pick",
+          "git-amend",
+          "git-diff",
+          "git-restore",
+          "git-stash",
+          "path"
+        ],
+        "metrics": {
+          "ndcg10": 0.815216305619192,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "ambiguous",
+      "q": "group by key",
+      "relevance": {
+        "group": 3,
+        "sql-group": 2,
+        "sql-window": 1,
+        "count": 1
+      },
+      "overlap": {
+        "ids": [
+          "group",
+          "bisect",
+          "heap",
+          "sql-group",
+          "sql-upsert",
+          "sql-window",
+          "taskgroup"
+        ],
+        "metrics": {
+          "ndcg10": 0.8803651400494629,
+          "mrr10": 1.0
+        }
+      },
+      "keyword": {
+        "ids": [
+          "group",
+          "taskgroup",
+          "sql-upsert",
+          "heap",
+          "sql-group",
+          "bisect",
+          "sql-window"
+        ],
+        "metrics": {
+          "ndcg10": 0.8646532610509069,
+          "mrr10": 1.0
+        }
+      },
+      "hybrid": {
+        "ids": [
+          "group",
+          "sql-group",
+          "heap",
+          "sql-upsert",
+          "sql-window",
+          "bisect",
+          "taskgroup",
+          "count",
+          "zip",
+          "sql-inner"
+        ],
+        "metrics": {
+          "ndcg10": 0.9767537365869001,
+          "mrr10": 1.0
+        }
+      }
+    },
+    {
+      "type": "miss",
+      "q": "kubernetes pod eviction",
+      "relevance": {},
+      "overlap": {
+        "ids": [],
+        "metrics": null
+      },
+      "keyword": {
+        "ids": [],
+        "metrics": null
+      },
+      "hybrid": {
+        "ids": [
+          "git-stash",
+          "git-reset",
+          "git-amend",
+          "semaphore",
+          "http-304",
+          "http-429",
+          "http-503",
+          "queue",
+          "sql-window",
+          "group"
+        ],
+        "metrics": null
+      }
+    },
+    {
+      "type": "miss",
+      "q": "rust borrow checker",
+      "relevance": {},
+      "overlap": {
+        "ids": [],
+        "metrics": null
+      },
+      "keyword": {
+        "ids": [],
+        "metrics": null
+      },
+      "hybrid": {
+        "ids": [
+          "git-bisect",
+          "zip",
+          "git-stash",
+          "sql-explain",
+          "cache",
+          "thread",
+          "shield",
+          "git-pick",
+          "wait-for",
+          "taskgroup"
+        ],
+        "metrics": null
+      }
+    },
+    {
+      "type": "miss",
+      "q": "CSS grid with two columns",
+      "relevance": {},
+      "overlap": {
+        "ids": [
+          "csv",
+          "sql-inner"
+        ],
+        "metrics": null
+      },
+      "keyword": {
+        "ids": [
+          "csv",
+          "sql-inner"
+        ],
+        "metrics": null
+      },
+      "hybrid": {
+        "ids": [
+          "csv",
+          "sql-inner",
+          "sql-window",
+          "zip",
+          "sql-join",
+          "queue",
+          "sql-upsert",
+          "http-201",
+          "http-503",
+          "shield"
+        ],
+        "metrics": null
+      }
+    },
+    {
+      "type": "miss",
+      "q": "Django database migration",
+      "relevance": {},
+      "overlap": {
+        "ids": [],
+        "metrics": null
+      },
+      "keyword": {
+        "ids": [],
+        "metrics": null
+      },
+      "hybrid": {
+        "ids": [
+          "json",
+          "sql-join",
+          "git-stash",
+          "sql-upsert",
+          "wait-for",
+          "group",
+          "taskgroup",
+          "count",
+          "timeout",
+          "git-restore"
+        ],
+        "metrics": null
+      }
+    }
+  ]
+}

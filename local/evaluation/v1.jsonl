@@ -1,0 +1,30 @@
+{"type":"exact","q":"asyncio.shield","relevance":{"shield":3}}
+{"type":"exact","q":"collections.Counter","relevance":{"count":3}}
+{"type":"exact","q":"git cherry-pick","relevance":{"git-pick":3}}
+{"type":"exact","q":"heapq.nlargest","relevance":{"heap":3}}
+{"type":"exact","q":"If-None-Match","relevance":{"http-304":3}}
+{"type":"exact","q":"csv.DictReader","relevance":{"csv":3}}
+{"type":"exact","q":"SQL COALESCE()","relevance":{"sql-coalesce":3}}
+{"type":"exact","q":"asyncio.to_thread","relevance":{"thread":3}}
+{"type":"paraphrase","q":"Which revision broke the build?","relevance":{"git-bisect":3}}
+{"type":"paraphrase","q":"How can I put my unfinished edits aside before switching branches?","relevance":{"git-stash":3}}
+{"type":"paraphrase","q":"Prevent a blocking library from freezing async Python","relevance":{"thread":3}}
+{"type":"paraphrase","q":"Run jobs together and return outputs in submission order","relevance":{"gather":3,"taskgroup":1}}
+{"type":"paraphrase","q":"Pick one latest record for each customer","relevance":{"sql-window":3}}
+{"type":"paraphrase","q":"Combine two lists and fail if one is shorter","relevance":{"zip":3}}
+{"type":"paraphrase","q":"How can I continue a file transfer after it was interrupted?","relevance":{"http-range":3}}
+{"type":"paraphrase","q":"Show people who never purchased anything","relevance":{"sql-exists":3,"sql-join":2}}
+{"type":"paraphrase","q":"Search nested folders for files with a pattern","relevance":{"path":3}}
+{"type":"paraphrase","q":"How can I throttle concurrent network calls?","relevance":{"semaphore":3,"http-429":1}}
+{"type":"paraphrase","q":"Return the URL of a newly created HTTP object","relevance":{"http-201":3}}
+{"type":"paraphrase","q":"Which operations are slowing down my database statement?","relevance":{"sql-explain":3}}
+{"type":"ambiguous","q":"cache","relevance":{"cache":3,"http-304":3}}
+{"type":"ambiguous","q":"cancel tasks","relevance":{"taskgroup":3,"wait-for":2,"timeout":2,"shield":1}}
+{"type":"ambiguous","q":"server retry","relevance":{"http-503":3,"http-429":3}}
+{"type":"ambiguous","q":"join tables","relevance":{"sql-inner":3,"sql-join":3,"sql-exists":1}}
+{"type":"ambiguous","q":"git history","relevance":{"git-log":3,"git-revert":2,"git-bisect":2,"git-reset":1}}
+{"type":"ambiguous","q":"group by key","relevance":{"group":3,"sql-group":2,"sql-window":1,"count":1}}
+{"type":"miss","q":"kubernetes pod eviction","relevance":{}}
+{"type":"miss","q":"rust borrow checker","relevance":{}}
+{"type":"miss","q":"CSS grid with two columns","relevance":{}}
+{"type":"miss","q":"Django database migration","relevance":{}}

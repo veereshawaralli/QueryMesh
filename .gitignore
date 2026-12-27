@@ -3,3 +3,13 @@
 Thumbs.db
 .env
 .env.*
+
+node_modules/
+.next/
+*.tsbuildinfo
+.venv/
+.querymesh/
+__pycache__/
+.pytest_cache/
+*.pyc
+/web/out/

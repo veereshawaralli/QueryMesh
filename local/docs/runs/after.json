@@ -1,0 +1,74 @@
+{
+  "machine": {
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "logical_cpus": 9,
+    "affinity_cpus": 9,
+    "memory_gib": 9.73,
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "packages": {
+      "numpy": "2.3.5",
+      "fastapi": "0.141.1",
+      "uvicorn": "0.52.1",
+      "httpx": "0.28.1",
+      "psutil": "7.2.2"
+    }
+  },
+  "index": {
+    "version": "a6bf6cedebf3d0c293504a5c",
+    "documents": 100000,
+    "average": 36.525,
+    "vocabulary": 1770,
+    "shards": 3,
+    "duplicates": 0
+  },
+  "build_s": 5.27,
+  "index_bytes": 82608128,
+  "mix": [
+    "guide",
+    "git commit",
+    "sql",
+    "python",
+    "delete-missing-zz",
+    "asyncio.wait_for",
+    "http retry",
+    "git history",
+    "deadline",
+    "group by key"
+  ],
+  "k": 10,
+  "mode": "keyword",
+  "deadline_ms": 400,
+  "concurrency": 4,
+  "samples": 200,
+  "warmup": 20,
+  "heap_only": false,
+  "single": {
+    "cold_first_ms": 23.134,
+    "warm_seconds": 0.684,
+    "p50_ms": 11.558,
+    "p95_ms": 23.788,
+    "p99_ms": 30.647,
+    "success_per_second": 292.27,
+    "errors": 0,
+    "partial": 0,
+    "rss_before_mib": 125.34,
+    "rss_after_mib": 136.27,
+    "ranking_digest": "c737f0be591ea8619f70e7f6ec43cc15a82410a7312ed9d28d1a7c2c9989756f",
+    "startup_s": 0.958
+  },
+  "cluster": {
+    "cold_first_ms": 22.041,
+    "warm_seconds": 1.905,
+    "p50_ms": 36.486,
+    "p95_ms": 52.998,
+    "p99_ms": 56.226,
+    "success_per_second": 105.01,
+    "errors": 0,
+    "partial": 0,
+    "rss_before_mib": 319.54,
+    "rss_after_mib": 325.88,
+    "ranking_digest": "c737f0be591ea8619f70e7f6ec43cc15a82410a7312ed9d28d1a7c2c9989756f",
+    "startup_s": 1.9
+  }
+}

@@ -1,0 +1,16 @@
+         822597 function calls in 0.432 seconds
+
+   Ordered by: cumulative time
+   List reduced from 35 to 10 due to restriction <10>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       40    0.011    0.000    0.432    0.011 ranking.py:38(search)
+       40    0.000    0.000    0.405    0.010 node.py:9(heap_only)
+       40    0.104    0.003    0.405    0.010 heapq.py:463(nsmallest)
+   820040    0.300    0.000    0.300    0.000 node.py:10(<genexpr>)
+       40    0.000    0.000    0.014    0.000 numeric.py:680(flatnonzero)
+       40    0.000    0.000    0.013    0.000 fromnumeric.py:2018(nonzero)
+       40    0.000    0.000    0.013    0.000 fromnumeric.py:51(_wrapfunc)
+       40    0.013    0.000    0.013    0.000 {method 'nonzero' of 'numpy.ndarray' objects}
+       40    0.001    0.000    0.001    0.000 {built-in method numpy.zeros}
+       40    0.000    0.000    0.001    0.000 index.py:33(terms)

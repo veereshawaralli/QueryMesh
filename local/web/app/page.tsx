@@ -1,0 +1,569 @@
+"use client";
+import { useState, useEffect, useRef } from "react";
+import Icon from "./icons";
+import { get, link, pieces } from "./client";
+import type { Mode, Reply, Result, Info } from "./client";
+
+const examples = [
+  ["Async timeout", "How do I time out a coroutine?", "clock"],
+  ["Git reset", "Undo my last Git commit but keep my changes", "git"],
+  ["HTTP 429", "HTTP 429 Retry-After", "globe"],
+  ["SQL joins", "SQL joins to keep unmatched rows", "layers"],
+] as const;
+
+function Explain({ item }: { item: Result }) {
+  const terms = Object.entries(item.terms).sort((a, b) => b[1] - a[1]);
+  return (
+    <details className="explain">
+      <summary>
+        <Icon name="info" size={17} /> Why this result?{" "}
+        <Icon name="down" size={15} />
+      </summary>
+      {item.fusion ? (
+        <>
+          <p>
+            Each list contributes 1 ÷ (60 + rank). Higher is better. The
+            contributions sum to <b>{item.score.toFixed(6)}</b>.
+          </p>
+          {Object.entries(item.fusion).map(([method, c]) => (
+            <div key={method}>
+              {method === "keyword" ? "BM25" : "Cosine similarity"}{" "}
+              {c.score.toFixed(4)} · rank {c.rank} → +{c.points.toFixed(6)}
+            </div>
+          ))}
+        </>
+      ) : (
+        <p>
+          BM25 score <b>{item.score.toFixed(4)}</b>. Rare terms carry more
+          weight, adjusted for article length.
+        </p>
+      )}
+      {terms.length > 0 && (
+        <>
+          <p>“{terms[0][0]}” contributed the most to the keyword score.</p>
+          <div className="terms">
+            {terms.map(([t, v]) => (
+              <code key={t}>
+                {t} +{v.toFixed(4)}
+              </code>
+            ))}
+          </div>
+        </>
+      )}
+    </details>
+  );
+}
+
+function Code({ text }: { text: string }) {
+  return (
+    <code>
+      {text
+        .split(
+          /(\b(?:await|async|with|SELECT|FROM|WHERE|JOIN|LEFT|ON|AS|GROUP|BY|AND|HAVING|def|for|in)\b|\b\d+\b|[\w.]+(?=\())/g,
+        )
+        .map((v, i) =>
+          i % 2 ? (
+            <span
+              key={i}
+              className={
+                /^\d/.test(v)
+                  ? "constant"
+                  : text.includes(v + "(")
+                    ? "fn"
+                    : "keyword"
+              }
+            >
+              {v}
+            </span>
+          ) : (
+            v
+          ),
+        )}
+    </code>
+  );
+}
+
+export default function Home() {
+  const [draft, setDraft] = useState(""),
+    [query, setQuery] = useState("");
+  const [reply, setReply] = useState<Reply>(),
+    [info, setInfo] = useState<Info>();
+  const [selected, choose] = useState(0),
+    [mode, setMode] = useState<Mode>("keyword");
+  const [light, setLight] = useState(false),
+    [busy, setBusy] = useState(false);
+  const [error, setError] = useState(""),
+    [notice, setNotice] = useState("");
+  const [reader, setReader] = useState<{
+    title: string;
+    body: string;
+    source: string;
+  } | null>(null);
+  const request = useRef<AbortController | null>(null),
+    input = useRef<HTMLInputElement>(null);
+  const sourceRequest = useRef<AbortController | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const item = reply?.results[selected];
+  const home = !query;
+
+  function step(e: React.KeyboardEvent, from: number) {
+    if (!reply?.results.length || !["ArrowUp", "ArrowDown"].includes(e.key))
+      return;
+    e.preventDefault();
+    const i =
+      from < 0
+        ? e.key === "ArrowDown"
+          ? 0
+          : reply.results.length - 1
+        : Math.max(
+            0,
+            Math.min(
+              reply.results.length - 1,
+              from + (e.key === "ArrowDown" ? 1 : -1),
+            ),
+          );
+    choose(i);
+    document.getElementById("hit-" + i)?.focus();
+  }
+  function run(text: string, next: Mode, save = true) {
+    const q = text.trim().slice(0, 180);
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    const { signal } = controller;
+    setMode(next);
+    setDraft(q);
+    setQuery(q);
+    setError("");
+    setReply(undefined);
+    choose(0);
+    if (save && location.search !== link(q, next).slice(1))
+      history.pushState(null, "", link(q, next));
+    dialog.current?.close();
+    setBusy(!!q);
+    if (!q) {
+      input.current?.focus();
+      return;
+    }
+    get<Reply>(
+      "/search?" +
+        new URLSearchParams({ q, mode: next, k: "8", explain: "true" }),
+      signal,
+    )
+      .then((data) => {
+        if (!signal.aborted) setReply(data);
+      })
+      .catch((e) => {
+        if (!signal.aborted) setError(e.message);
+      })
+      .finally(() => {
+        if (!signal.aborted) setBusy(false);
+      });
+  }
+  useEffect(() => {
+    const restore = () => {
+      const url = new URL(location.href);
+      run(
+        url.searchParams.get("q") || "",
+        url.searchParams.get("mode") === "hybrid" ? "hybrid" : "keyword",
+        false,
+      );
+    };
+    function key(e: KeyboardEvent) {
+      if (
+        e.key === "/" &&
+        !dialog.current?.open &&
+        document.activeElement !== input.current &&
+        !e.metaKey &&
+        !e.ctrlKey
+      ) {
+        e.preventDefault();
+        input.current?.focus();
+        input.current?.select();
+      }
+    }
+    setLight(localStorage.getItem("qm-theme") === "light");
+    get<Info>("/health")
+      .then(setInfo)
+      .catch(() => setInfo(undefined));
+    if (location.search) restore();
+    window.addEventListener("popstate", restore);
+    window.addEventListener("keydown", key);
+    return () => {
+      request.current?.abort();
+      sourceRequest.current?.abort();
+      window.removeEventListener("popstate", restore);
+      window.removeEventListener("keydown", key);
+    };
+  }, []);
+  useEffect(() => {
+    if (notice) {
+      const t = setTimeout(() => setNotice(""), 2200);
+      return () => clearTimeout(t);
+    }
+  }, [notice]);
+
+  async function copy(text: string, what: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setNotice(what + " copied");
+    } catch {
+      setNotice("Clipboard unavailable. Select the text to copy.");
+    }
+  }
+  async function openSource(doc: Result) {
+    sourceRequest.current?.abort();
+    const ctrl = new AbortController();
+    sourceRequest.current = ctrl;
+    setReader({ title: doc.title, body: "Loading…", source: "" });
+    dialog.current?.showModal();
+    try {
+      const article = await get<{
+        title: string;
+        body: string;
+        source: string;
+      }>(
+        "/source?" +
+          new URLSearchParams({ id: doc.id, version: reply!.version }),
+        ctrl.signal,
+      );
+      if (!ctrl.signal.aborted) setReader(article);
+    } catch (e) {
+      if (!ctrl.signal.aborted)
+        setReader({
+          title: "Could not load article",
+          body: String(e),
+          source: "",
+        });
+    }
+  }
+  return (
+    <div
+      className={"app " + (home ? "home" : "results") + (light ? " light" : "")}
+    >
+      <header className="nav shell">
+        <a
+          className="brand"
+          href="/"
+          aria-label="QueryMesh home"
+          onClick={(e) => {
+            e.preventDefault();
+            run("", "keyword");
+          }}
+        >
+          <img src="/querymesh.svg" alt="" width="62" height="54" />
+          QueryMesh
+        </a>
+        <nav aria-label="Resources">
+          <button
+            onClick={() => {
+              setReader(null);
+              dialog.current?.showModal();
+            }}
+          >
+            <Icon name="docs" />
+            Docs
+          </button>
+          <a
+            href="https://github.com/veereshawaralli/QueryMesh"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="GitHub"
+          >
+            <Icon name="github" />
+            <span>GitHub</span>
+            <Icon name="external" size={14} />
+          </a>
+          <button
+            className="theme"
+            aria-label={light ? "Use dark theme" : "Use light theme"}
+            onClick={() => {
+              setLight(!light);
+              localStorage.setItem("qm-theme", light ? "dark" : "light");
+            }}
+          >
+            <Icon name={light ? "moon" : "sun"} size={23} />
+          </button>
+        </nav>
+      </header>
+      <main className="shell">
+        {home ? <div className="tide art" aria-hidden="true" /> : null}
+        <section className="intro">
+          {!home && <div className="vortex art" aria-hidden="true" />}
+          <h1>
+            {home ? (
+              <>
+                Query<span>Mesh</span>
+              </>
+            ) : (
+              <>
+                Find the <span>right API.</span>
+              </>
+            )}
+          </h1>
+          <p className="lede">
+            {home
+              ? "Search smarter. Scale further."
+              : "Search developer docs in plain English."}
+          </p>
+          <form
+            className="input"
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              run(draft, mode);
+            }}
+          >
+            <Icon name="search" size={28} />
+            <input
+              ref={input}
+              type="text"
+              aria-label="Search developer documents"
+              value={draft}
+              placeholder="Describe a problem or enter an API name"
+              maxLength={180}
+              autoComplete="off"
+              spellCheck={false}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (draft === query) step(e, -1);
+                if (e.key === "Escape") {
+                  setDraft("");
+                  input.current?.focus();
+                }
+              }}
+            />
+            {draft ? (
+              <button
+                type="button"
+                aria-label="Clear query"
+                onClick={() => {
+                  setDraft("");
+                  input.current?.focus();
+                }}
+              >
+                <Icon name="close" />
+              </button>
+            ) : (
+              <kbd>/</kbd>
+            )}
+            <button className="submit" type="submit" aria-label="Search">
+              <Icon name="arrow" size={27} />
+            </button>
+          </form>
+          <div className="examples">
+            {!home && <span>Try</span>}
+            {examples
+              .slice(home ? 0 : 1, home ? 3 : 4)
+              .map(([name, text, icon]) => (
+                <button key={name} onClick={() => run(text, mode)}>
+                  {home && <Icon name={icon} />}
+                  {name}
+                </button>
+              ))}
+          </div>
+        </section>
+        {!home && (
+          <section className="panel" aria-label="Results" aria-busy={busy}>
+            {busy ? (
+              <p role="status" className="empty">
+                Searching the index…
+              </p>
+            ) : error ? (
+              <div className="empty" role="alert">
+                {error} <button onClick={() => run(query, mode)}>Retry</button>
+              </div>
+            ) : (
+              reply && (
+                <>
+                  {!reply.complete && (
+                    <div className="warning" role="alert">
+                      Partial results · Responded {reply.responded.join(", ")} ·
+                      Missing {reply.missing.join(", ")}{" "}
+                      <button onClick={() => run(query, mode)}>Retry</button>
+                    </div>
+                  )}
+                  {reply.requested_mode !== reply.mode && (
+                    <p className="warning">
+                      Semantic model unavailable. Showing keyword results.
+                    </p>
+                  )}
+                  {reply.semantic_check?.exact_api && (
+                    <p className="warning">Exact API match. Showing results for this identifier.</p>
+                  )}
+                  <div className="bench">
+                    <div className="list">
+                      <div className="flex items-center justify-between gap-3 listhead">
+                        <strong aria-live="polite">
+                          <Icon name="layers" />
+                          {reply.results.length}{" "}
+                          {reply.results.length === 1 ? "result" : "results"}
+                        </strong>
+                        {info?.hybrid ? (
+                          <div className="tabs">
+                            {(["keyword", "hybrid"] as Mode[]).map((m) => (
+                              <button
+                                key={m}
+                                aria-pressed={mode === m}
+                                onClick={() => run(query, m)}
+                              >
+                                {m}
+                              </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="small">Keyword</span>
+                        )}
+                      </div>
+                      <ol>
+                        {reply.results.map((r, i) => (
+                          <li key={r.id}>
+                            <button
+                              id={"hit-" + i}
+                              aria-pressed={i === selected}
+                              onClick={() => choose(i)}
+                              onKeyDown={(e) => step(e, i)}
+                            >
+                              <span className="num">
+                                {String(i + 1).padStart(2, "0")}
+                              </span>
+                              <span className="truncate">
+                                {r.api || r.title}
+                              </span>
+                              <Icon name="right" size={16} />
+                            </button>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                    {item ? (
+                      <article className="reader" key={item.id + reply.mode}>
+                        <div className="row">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <Icon name="docs" />
+                            <span className="truncate">
+                              {item.source
+                                ? new URL(item.source).hostname
+                                : item.topic}{" "}
+                              {item.topic.includes("·") &&
+                                " / " + item.topic.split("·")[1]}
+                            </span>
+                          </div>
+                          <button onClick={() => openSource(item)}>
+                            View source <Icon name="external" size={16} />
+                          </button>
+                        </div>
+                        <h2>{item.title}</h2>
+                        <p className="snippet">
+                          {pieces(item.snippet, reply.tokens).map(
+                            ({ text, hit }, i) =>
+                              hit ? <mark key={i}>{text}</mark> : text,
+                          )}
+                        </p>
+                        {item.code && (
+                          <div className="codebox">
+                            <Code text={item.code} />
+                            <button
+                              aria-label="Copy code"
+                              onClick={() => copy(item.code, "Code")}
+                            >
+                              <Icon name="copy" />
+                            </button>
+                          </div>
+                        )}
+                        <Explain item={item} />
+                      </article>
+                    ) : (
+                      <div className="empty">
+                        {reply.semantic_check?.abstained ? (
+                          <div role="status">
+                            <b>No strong match{reply.complete ? "." : " on the available shards."}</b>
+                            <p>Try a specific API name or search the words directly.</p>
+                            <button onClick={() => run(query, "keyword")}>Try keyword search</button>
+                          </div>
+                        ) : <><b>No matches found.</b> Try an API name or another example.</>}
+                      </div>
+                    )}
+                  </div>
+                  <div className="meta">
+                    <span>
+                      {reply.elapsed_ms.toFixed(1)} ms ·{" "}
+                      {reply.responded.length + reply.missing.length > 1
+                        ? "Shards " + reply.responded.join(", ")
+                        : "Local index"}{" "}
+                      · {reply.version.slice(0, 7)}
+                    </span>
+                    <button onClick={() => copy(location.href, "Link")}>
+                      <Icon name="link" size={15} />
+                      Copy link
+                    </button>
+                  </div>
+                </>
+              )
+            )}
+          </section>
+        )}
+      </main>
+      <div role="status" className="toast">
+        {notice}
+      </div>
+      <dialog
+        ref={dialog}
+        aria-labelledby="dialogTitle"
+        onClose={() => sourceRequest.current?.abort()}
+        onClick={(e) => {
+          if (e.target === dialog.current) dialog.current.close();
+        }}
+      >
+        <section>
+          <div className="row">
+            <span>{reader ? "Indexed article" : "QueryMesh"}</span>
+            <button aria-label="Close" onClick={() => dialog.current?.close()}>
+              <Icon name="close" />
+            </button>
+          </div>
+          <h2 id="dialogTitle">{reader ? reader.title : "Search guide"}</h2>
+          {reader ? (
+            <>
+              <p className="whitespace-pre-wrap">{reader.body}</p>
+              {item?.code && (
+                <div className="codebox">
+                  <Code text={item.code} />
+                </div>
+              )}
+              {reader.source && (
+                <a href={reader.source} target="_blank" rel="noreferrer">
+                  Open reference <Icon name="external" />
+                </a>
+              )}
+            </>
+          ) : (
+            <>
+              <p>
+                Press / to focus search. Try an API name such as
+                asyncio.wait_for, a short question or one of the examples. Press
+                Enter to search and use the up and down arrow keys to move
+                through results.
+              </p>
+              <p>
+                Select a result to see a passage. Open “Why this result?” for
+                the scoring breakdown or “View source” for the full article.
+              </p>
+              <p>
+                {info ? info.documents + " documents indexed. " : ""}The starter
+                collection contains original sample articles. Keyword search
+                uses BM25.{" "}
+                {info?.hybrid
+                  ? "Switch to Hybrid in the results to combine keyword and semantic rankings."
+                  : "Run the optional model setup to enable hybrid search."}
+              </p>
+              <a href="/docs" target="_blank" rel="noreferrer">
+                API documentation <Icon name="external" />
+              </a>
+            </>
+          )}
+        </section>
+      </dialog>
+    </div>
+  );
+}

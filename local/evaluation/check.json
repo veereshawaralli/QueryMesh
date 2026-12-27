@@ -1,0 +1,22 @@
+{
+ "get all digit sequences in my text": "regex",
+ "Why is the endpoint returning 415?": "http-415",
+ "show all git fetch addresses": "remote",
+ "deduplicate values keeping the first occurrence": "dedup",
+ "stream batches into one iterator": "flatten",
+ "pair iterables and reject mismatched lengths": "zip",
+ "convert calendar ISO string to date object": "dates",
+ "How can I see the plan for a query?": "sql-explain",
+ "stop blocking reads on a socket": "socket",
+ "find a regression in git by testing commits": "git-bisect",
+ "define a Makefile target": null,
+ "set a favicon in HTML": null,
+ "add an Android widget": null,
+ "merge PDF pages in Python": null,
+ "configure a CDN": null,
+ "GraphQL pagination cursor": null,
+ "create Windows desktop shortcut": null,
+ "roll back a database migration": null,
+ "format a USB drive": null,
+ "build a neural network using PyTorch": null
+}
