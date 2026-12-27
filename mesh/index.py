@@ -95,12 +95,29 @@ class Shard:
                 )
         # Long API contracts otherwise lose to short descriptions mentioning them.
         raw = set(re.findall(r"[a-z0-9_.-]+", q.lower()))
+        # Match spaced action names, including common ways to describe SDK calls.
+        aliases = {
+            "read": "get",
+            "write": "put",
+            "remove": "delete",
+            "upload": "put",
+            "download": "get",
+        }
+        names = {a + b for a, b in zip(terms, terms[1:])}
+        names.update(
+            aliases.get(a, a) + ("object" if b == "file" and "s3" in raw else b)
+            for a, b in zip(terms, terms[1:])
+        )
+        if "lambda" in raw and "run" in raw and "function" in raw:
+            names.add("invoke")
         for i in scores:
             service, label, kind = self.labels[i]
             if label in raw:
                 scores[i] += 30 if kind == "operation" else 14
+            elif kind == "operation" and label in names:
+                scores[i] += 26
             if service in raw:
-                scores[i] += 8
+                scores[i] += 16
         # IDs follow the global lexical order of service, kind and name.
         results = []
         for i in nsmallest(k, scores, key=lambda n: (-scores[n], n)):

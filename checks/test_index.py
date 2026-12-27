@@ -16,6 +16,11 @@ def test_snapshot():
         return top((hit for shard in parts for hit in shard.query(q)), 8)
 
     for q, service, op in [
+        ("s3 upload a file", "s3", "PutObject"),
+        ("s3 download object", "s3", "GetObject"),
+        ("s3 create bucket", "s3", "CreateBucket"),
+        ("lambda run function", "lambda", "Invoke"),
+        ("dynamodb read item", "dynamodb", "GetItem"),
         ("s3 GetObject", "s3", "GetObject"),
         ("lambda Invoke", "lambda", "Invoke"),
         ("dynamodb PutItem", "dynamodb", "PutItem"),
