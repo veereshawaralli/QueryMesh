@@ -10,6 +10,7 @@ export type Result = {
   topic: string;
   snippet: string;
   score: number;
+  semantic?:number;
   terms: Record<string, number>;
   fusion?: Record<string, Contribution>;
 };
@@ -68,7 +69,7 @@ export async function get<T>(path:string,signal?:AbortSignal):Promise<T>{
   const query=params.get("q")?.trim()||"";
   const docs=params.get("scope")==="docs";
   if (docs||params.get("scope")==="aws"){
-    const res=await fetch((docs?"/api/docs?":"/api/search?")+new URLSearchParams({q:query,k:"8"}), {signal});
+    const res=await fetch((docs?"/api/docs?":"/api/search?")+new URLSearchParams({q:query,k:"8",mode:params.get("mode")||"keyword"}), {signal});
     if(!res.headers.get('content-type')?.includes('application/json')) throw Error("The reference service is unavailable. Try again shortly.");
     const payload=await res.json();
     if(!res.ok) throw Error(payload.detail || "Reference search failed.");

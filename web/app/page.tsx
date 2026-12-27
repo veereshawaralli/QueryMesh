@@ -47,8 +47,7 @@ function Explain({ item }: { item: Result }) {
         </>
       ) : (
         <p>
-          BM25 score <b>{item.score.toFixed(4)}</b>. Rare terms carry more
-          weight, adjusted for article length.
+          Ranking score <b>{item.score.toFixed(4)}</b>. {item.semantic!=null? "Vector agreement "+Math.round(item.semantic*100)+"% · semantic and term match.":"Includes text relevance and name matches."}
         </p>
       )}
       {terms.length > 0 && (

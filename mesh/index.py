@@ -77,7 +77,7 @@ class Shard:
     def article(self, i):
         return self.block(i // BLOCK)[i % BLOCK]
 
-    def query(self, q, k=8):
+    def query(self, q, k=8, hybrid=False):
         terms = list(dict.fromkeys(words(q)))[:12]
         scores = defaultdict(float)
         for term in terms:
@@ -118,6 +118,14 @@ class Shard:
                 scores[i] += 26
             if service in raw:
                 scores[i] += 16
+        semantic = {}
+        if hybrid:
+            from mesh.vectors import store
+
+            semantic = store("aws").rank(terms, self.info["version"], self.number)
+            for idx, sim in semantic.items():
+                if idx in scores or sim >= 0.875:
+                    scores[idx] += 5 * (sim - 0.65)
         # IDs follow the global lexical order of service, kind and name.
         results = []
         for i in nsmallest(k, scores, key=lambda n: (-scores[n], n)):
@@ -133,6 +141,7 @@ class Shard:
                     service=service,
                     kind=kind,
                     score=scores[i],
+                    semantic=semantic.get(i),
                     snippet=body[:1300],
                     source=source,
                 )

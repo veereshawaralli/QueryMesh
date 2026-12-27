@@ -12,10 +12,13 @@ def load():
     ).hexdigest()[:16]
 
 
-def find(q, k):
+def find(q, k, hybrid=False):
     start = time.monotonic()
     rows, version = load()
     terms = list(dict.fromkeys(words(q)))[:12]
+    from mesh.vectors import store
+
+    semantic = store("docs").rank(terms, version, 0) if hybrid else {}
     matches = []
     feeds = {
         x.lower() for x in ("Python", "React", "Docker", "Java", "Kubernetes")
@@ -25,10 +28,11 @@ def find(q, k):
         if feeds and feed.lower() not in feeds:
             continue
         count = len(keys & tokens)
-        if keys and not count:
+        if keys and not count and semantic.get(i, 0) < 0.875:
             continue
         score = (
-            count * 10
+            3 * semantic.get(i, 0)
+            + count * 10
             + count / (1 + len(tokens))
             + (5 if q.lower() in title.lower() else 0)
         )
@@ -41,6 +45,7 @@ def find(q, k):
                 service=feed,
                 kind="Documentation",
                 score=score,
+                semantic=semantic.get(i),
                 snippet="Open the official "
                 + feed
                 + " documentation for "
