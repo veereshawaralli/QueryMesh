@@ -1,0 +1,27 @@
+x-app: &app
+  build: .
+  read_only: true
+  cap_drop: [ALL]
+  restart: unless-stopped
+services:
+  shard0:
+    <<: *app
+    environment: {SHARD: "0"}
+  shard1:
+    <<: *app
+    environment: {SHARD: "1"}
+  shard2:
+    <<: *app
+    environment: {SHARD: "2"}
+  search:
+    <<: *app
+    environment:
+      MESH_NODES: http://shard0:8080/api/shard0,http://shard1:8080/api/shard1,http://shard2:8080/api/shard2
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: [shard0, shard1, shard2]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8080/api/health', timeout=8)"]
+      interval: 30s
+      start_period: 15s
+      timeout: 10s
+      retries: 3

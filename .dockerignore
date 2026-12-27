@@ -1,0 +1,7 @@
+*
+!mesh/
+!mesh/**
+!public/
+!public/**
+**/__pycache__/
+**/*.pyc

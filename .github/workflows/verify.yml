@@ -1,0 +1,39 @@
+name: Verify QueryMesh
+on:
+  push:
+    branches: [main, release/querymesh-search]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 * * * *"
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: python -m pip install pytest
+      - run: python -m pytest checks -q
+      - run: node ci/verify.mjs
+      - run: cd web && npm test
+      - run: docker compose up -d --build --wait --wait-timeout 90
+      - run: python ci/probe.py http://localhost:8080
+      - run: cd web && npm ci && npx playwright install --with-deps chromium && node test/smoke.cjs
+      - if: always()
+        run: docker compose down
+  production:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 ci/probe.py https://www.querymesh.tech

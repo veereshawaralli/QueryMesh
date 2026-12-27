@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": null,
+  "buildCommand": "node ci/verify.mjs",
   "outputDirectory": "public",
   "functions": {
     "api/*.py": {

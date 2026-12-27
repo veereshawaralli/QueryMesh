@@ -1,0 +1,21 @@
+// Vercel build gate for the committed export, weights and index.
+import {createHash} from 'node:crypto';
+import {readFileSync as read,statSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const meta=JSON.parse(read('mesh/data/manifest.json'));
+assert.equal(meta.count,102000);
+assert.equal(meta.shards.reduce((x,y)=>x+y),meta.count);
+for(const [n,digest] of meta.sha256.entries()){
+ assert.equal(createHash("sha256").update(read("mesh/data/"+n+".pack")).digest("hex"),digest);
+}
+const html=read('public/index.html','utf8');
+assert.ok(html.includes("AWS reference"));
+for(const [,p] of html.matchAll(/(?:href|src)="(\/_next\/[^"]+)"/g))assert.ok(statSync("public"+p).size);
+for(const name of ["api-docs.html","openapi.json","operations.json","ai/run.js","ai/words.json","querymesh.svg"]){
+ assert.ok(read('web/public/'+name).equals(read('public/'+name)),name);
+}
+assert.equal(JSON.parse(read("public/operations.json")).length,meta.kinds.operation);
+let bytes=0;
+for(let i=0;i<6;i++)bytes+=statSync("public/ai/mini-"+i+".bin").size;
+assert.equal(bytes,23150568);
+console.log("Verified export, index, operation names, model and API docs");
