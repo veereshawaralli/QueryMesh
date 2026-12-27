@@ -1,5 +1,8 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import {suggest} from "./suggest";
+import snapshot from "./snapshot.json";
+const guides=snapshot.docs.flatMap(d=>[d.api,d.title]);
 import Answer from "./answer";
 import Icon from "./icons";
 import { get, link, pieces } from "./client";
@@ -94,6 +97,13 @@ export default function Home() {
   const [aws,setAws]=useState(false);
   const [draft, setDraft] = useState(""),
     [query, setQuery] = useState("");
+  const [cloudNames,setCloudNames]=useState<string[]>([]);
+  const [editing,setEditing]=useState(false);
+  const [active,activate]=useState(-1);
+  useEffect(()=>{
+    if(aws && !cloudNames.length)fetch('/operations.json').then(r=>r.json()).then(setCloudNames).catch(()=>{});
+  },[aws,cloudNames.length]);
+  const options=editing?suggest(draft,aws?cloudNames:guides):[];
   const [reply, setReply] = useState<Reply>(),
     [info, setInfo] = useState<Info>();
   const [selected, choose] = useState(0),
@@ -134,7 +144,7 @@ export default function Home() {
     document.getElementById("hit-" + i)?.focus();
   }
   function run(text: string, next: Mode, save = true, reference = aws) {
-    setAws(reference);
+    setAws(reference);setEditing(false);activate(-1);
     const q = text.trim().slice(0, 180);
     request.current?.abort();
     const controller = new AbortController();
@@ -348,8 +358,20 @@ export default function Home() {
               maxLength={180}
               autoComplete="off"
               spellCheck={false}
-              onChange={(e) => setDraft(e.target.value)}
+              role="combobox" aria-autocomplete="list" aria-expanded={!!options.length}
+              aria-controls="choices" aria-activedescendant={active>=0?"choice-"+active:undefined}
+              onBlur={()=>{setEditing(false);activate(-1)}}
+              onChange={(e) => {setDraft(e.target.value);setEditing(true);activate(-1)}}
               onKeyDown={(e) => {
+                if(options.length){
+                  if(e.key==="Escape"){e.preventDefault();setEditing(false);activate(-1);return}
+                  if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+                    e.preventDefault();
+                    activate(e.key==="ArrowDown"?(active+1)%options.length:active<=0?options.length-1:active-1);
+                    return;
+                  }
+                  if(e.key==="Enter" && options[active]){e.preventDefault();run(options[active],mode);return}
+                }
                 if (draft === query) step(e, -1);
                 if (e.key === "Escape") {
                   setDraft("");
@@ -374,6 +396,11 @@ export default function Home() {
             <button className="submit" type="submit" aria-label="Search">
               <Icon name="search" size={24} />
             </button>
+            <div id="choices" role="listbox" aria-label="Suggestions" hidden={!options.length}>
+              {options.map((text,i)=><button key={text} type="button" role="option" tabIndex={-1}
+                onMouseDown={e=>e.preventDefault()} onClick={()=>run(text,mode)}
+                id={"choice-"+i} aria-selected={i===active}>{text}</button>)}
+            </div>
           </form>
           <div className="examples">
             {!home && <span>Try</span>}

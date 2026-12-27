@@ -841,3 +841,7 @@ dialog a {
 .summary p{margin:6px 0 0;max-width:90ch}
 .summary button{color:var(--spark);font-weight:bold}
 .reader h2{overflow-wrap:anywhere}
+#choices{position:absolute;z-index:4;top:calc(100% + 6px);inset-inline:0;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 20px 30px #0004;padding:6px}
+#choices button{color:var(--ink);border-radius:10px;display:block;text-align:left;padding:10px 14px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#choices button:hover,#choices button[aria-selected=true]{background:var(--button)}
+.intro:focus-within{z-index:2}
