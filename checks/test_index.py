@@ -1,0 +1,33 @@
+import hashlib
+import json
+from mesh.index import ROOT, Shard, top
+from pipeline.build import select, build
+
+
+def test_snapshot():
+    m = json.loads((ROOT / "manifest.json").read_text())
+    assert m["count"] == sum(m["shards"]) >= 100000
+    parts = [Shard(i) for i in range(3)]
+    for p in parts:
+        assert hashlib.sha256(p.data).hexdigest() == m["sha256"][p.number]
+        assert p.info["version"] == m["version"]
+
+    def search(q):
+        return top((hit for shard in parts for hit in shard.query(q)), 8)
+
+    for q, service, op in [
+        ("s3 GetObject", "s3", "GetObject"),
+        ("lambda Invoke", "lambda", "Invoke"),
+        ("dynamodb PutItem", "dynamodb", "PutItem"),
+    ]:
+        assert search(q)[0]["id"] == f"{service}/operation/{op}"
+    assert not search("xyzzzzzz")
+
+
+def test_duplicates(tmp_path):
+    a = ["foo", "2020", "operation", "Fetch", "test description"]
+    b = ["bar", "2020", "field", "Field", "TEST DESCRIPTION"]
+    assert list(select([b, a])) == [a]
+    m = build([a], tmp_path)
+    assert m == build([a], tmp_path)
+    assert sum(len(Shard(i, tmp_path).query("fetch")) for i in range(3)) == 1

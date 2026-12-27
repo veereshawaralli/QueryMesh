@@ -1,0 +1,23 @@
+{
+  "version": "ab0be4f96bc584427f3d",
+  "count": 102000,
+  "release": "1.45.8",
+  "average": 38.333323529411764,
+  "vocabulary": 93401,
+  "kinds": {
+    "field": 46177,
+    "operation": 18329,
+    "type": 37494
+  },
+  "services": 459,
+  "shards": [
+    33978,
+    34024,
+    33998
+  ],
+  "sha256": [
+    "653f05cebf577cfd70eb61b7fc0394be22af8ed2601e39bd3723f3f6103ef381",
+    "013e0bde5bbc6582b195955703556b27f46f9e41feb639eeceebe7b9faed8d6b",
+    "d8dacb298ea5dae2f2b6caedd14ebab6a47087d267b0667edfdd9b30cd330bba"
+  ]
+}
