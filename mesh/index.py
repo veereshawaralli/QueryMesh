@@ -63,6 +63,12 @@ class Shard:
         self.info, self.blocks, self.postings, self.lengths, self.labels = json.loads(
             zlib.decompress(self.data[4 : self.base])
         )
+        self.services = set(json.loads((root / "services.json").read_text()))
+        self.actions = {
+            (s, name): i
+            for i, (s, name, kind) in enumerate(self.labels)
+            if kind == "operation"
+        }
         if self.info["part"] != number:
             raise ValueError("wrong shard")
 
@@ -77,7 +83,7 @@ class Shard:
     def article(self, i):
         return self.block(i // BLOCK)[i % BLOCK]
 
-    def query(self, q, k=8):
+    def query(self, q, k=8, hybrid=False):
         terms = list(dict.fromkeys(words(q)))[:12]
         scores = defaultdict(float)
         for term in terms:
@@ -118,6 +124,23 @@ class Shard:
                 scores[i] += 26
             if service in raw:
                 scores[i] += 16
+        semantic = {}
+        if hybrid:
+            from mesh.vectors import store
+
+            semantic = store("aws").rank(terms, self.info["version"], self.number)
+            for idx, sim in semantic.items():
+                if idx in scores or sim >= 0.875:
+                    scores[idx] += 5 * (sim - 0.65)
+        inferred = set()
+        if hybrid:
+            from mesh.intent import infer
+
+            for pair in infer(q, self.services):
+                i = self.actions.get(pair)
+                if i is not None:
+                    inferred.add(i)
+                    scores[i] += 40
         # IDs follow the global lexical order of service, kind and name.
         results = []
         for i in nsmallest(k, scores, key=lambda n: (-scores[n], n)):
@@ -133,6 +156,8 @@ class Shard:
                     service=service,
                     kind=kind,
                     score=scores[i],
+                    semantic=semantic.get(i),
+                    inferred=i in inferred,
                     snippet=body[:1300],
                     source=source,
                 )

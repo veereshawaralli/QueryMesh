@@ -21,9 +21,9 @@ def load(number):
     return Shard(number)
 
 
-def local(number, q, k):
+def local(number, q, k, hybrid=False):
     start = time.monotonic()
-    result = load(number).query(q, k)
+    result = load(number).query(q, k, hybrid)
     return dict(
         part=number,
         version=META["version"],
@@ -32,19 +32,21 @@ def local(number, q, k):
     )
 
 
-def call(url, q, k, deadline):
+def call(url, q, k, deadline, hybrid):
     remaining = deadline - time.monotonic()
     if remaining <= 0:
         raise TimeoutError
-    params = urlencode(dict(q=q, k=k, v=META["version"]))
+    params = urlencode(
+        dict(q=q, k=k, v=META["version"], mode="hybrid" if hybrid else "keyword")
+    )
     with urllib.request.urlopen(url + "?" + params, timeout=remaining) as response:
         return json.loads(response.read(200000))
 
 
-def search(q, k, urls=NODES, budget=BUDGET):
+def search(q, k, urls=NODES, budget=BUDGET, hybrid=False):
     start = time.monotonic()
     deadline = start + budget
-    futures = [POOL.submit(call, url, q, k, deadline) for url in urls]
+    futures = [POOL.submit(call, url, q, k, deadline, hybrid) for url in urls]
     done, pending = wait(futures, timeout=max(0, deadline - time.monotonic()))
     for task in pending:
         task.cancel()
@@ -81,7 +83,20 @@ def search(q, k, urls=NODES, budget=BUDGET):
 def route(role, target, urls=NODES):
     if len(target) > 3000:
         return 414, {"detail": "Request too long"}
+    if role == "config":
+        import os, re
+
+        client = os.getenv(
+            "GOOGLE_CLIENT_ID",
+            "438633081316-vg812jbb81cgr8ogbfih34bmof1to60s.apps.googleusercontent.com",
+        )
+        return 200, {
+            "clientId": client
+            if re.fullmatch(r"[A-Za-z0-9_-]+\.apps\.googleusercontent\.com", client)
+            else ""
+        }
     if role == "health":
+        began = time.monotonic()
         code, reply = search("s3 GetObject", 1, urls)
         ready = bool(
             code == 200
@@ -94,6 +109,8 @@ def route(role, target, urls=NODES):
             documents=META["count"],
             version=META["version"],
             missing=reply["missing"],
+            shard_ms=reply.get("shard_ms", {}),
+            elapsed_ms=round(1000 * (time.monotonic() - began), 2),
         )
     args = parse_qs(urlsplit(target).query, keep_blank_values=True)
     q = args.get("q", [""])[0].strip()
@@ -110,11 +127,23 @@ def route(role, target, urls=NODES):
         return 400, {
             "detail": "Enter a searchable term up to 180 characters and k between 1 and 10."
         }
+    hybrid = args.get("mode", ["keyword"])[0] == "hybrid"
+    if role == "docs":
+        from mesh.catalog import find
+
+        return 200, find(q, int(k), hybrid)
     if role == "search":
-        return search(q, int(k), urls)
+        from mesh.cache import cached
+
+        return cached(
+            [META["version"], urls, q, k, hybrid],
+            q,
+            list(dict.fromkeys(words(q)))[:12],
+            lambda: search(q, int(k), urls, hybrid=hybrid),
+        )
     if args.get("v", [META["version"]])[0] != META["version"]:
         return 409, {"detail": "Snapshot changed"}
-    return 200, local(role, q, int(k))
+    return 200, local(role, q, int(k), hybrid)
 
 
 class Endpoint(BaseHTTPRequestHandler):

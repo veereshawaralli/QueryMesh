@@ -81,6 +81,9 @@ def build(rows, root):
         (path / "manifest.json").write_text(json.dumps(meta, indent=2) + "\n")
         for n in range(PARTS):
             (path / f"{n}.pack").replace(root / f"{n}.pack")
+        (root / "services.json").write_text(
+            json.dumps(sorted({r[0].lower() for r in rows})) + "\n"
+        )
         (path / "manifest.json").replace(root / "manifest.json")
     return meta
 
