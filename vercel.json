@@ -1,5 +1,11 @@
 {
   "framework": null,
   "buildCommand": null,
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "functions": {
+    "api/*.py": {
+      "includeFiles": "mesh/**",
+      "maxDuration": 15
+    }
+  }
 }

@@ -1,0 +1,121 @@
+"""Independent shard functions, a deadline-bound coordinator and local HTTP adapters."""
+
+import json
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor, wait
+from functools import lru_cache
+from http.server import BaseHTTPRequestHandler
+from urllib.parse import parse_qs, urlencode, urlsplit
+
+from mesh.index import ROOT, PARTS, Shard, top, words
+
+META = json.loads((ROOT / "manifest.json").read_text())
+POOL = ThreadPoolExecutor(max_workers=18)
+NODES = tuple(f"https://www.querymesh.tech/api/shard{i}" for i in range(PARTS))
+BUDGET = 4.0
+
+
+@lru_cache(maxsize=PARTS)
+def load(number):
+    return Shard(number)
+
+
+def local(number, q, k):
+    start = time.monotonic()
+    result = load(number).query(q, k)
+    return dict(
+        part=number,
+        version=META["version"],
+        results=result,
+        elapsed_ms=round((time.monotonic() - start) * 1000, 2),
+    )
+
+
+def call(url, q, k, deadline):
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError
+    params = urlencode(dict(q=q, k=k, v=META["version"]))
+    with urllib.request.urlopen(url + "?" + params, timeout=remaining) as response:
+        return json.loads(response.read(200000))
+
+
+def search(q, k, urls=NODES, budget=BUDGET):
+    start = time.monotonic()
+    deadline = start + budget
+    futures = [POOL.submit(call, url, q, k, deadline) for url in urls]
+    done, pending = wait(futures, timeout=max(0, deadline - time.monotonic()))
+    for task in pending:
+        task.cancel()
+    times = {}
+    candidates = []
+    for i, task in enumerate(futures):
+        if task not in done or task.exception():
+            continue
+        group = task.result()
+        if group.get("part") != i or group.get("version") != META["version"]:
+            continue
+        times[i] = group["elapsed_ms"]
+        candidates.extend(group["results"])
+    missing = sorted(set(range(PARTS)) - times.keys())
+    if not times:
+        return 503, dict(
+            detail="No reference shard responded. Retry in a moment.", missing=missing
+        )
+    hits = top(candidates, k)
+    return 200, dict(
+        query=q,
+        results=hits,
+        version=META["version"],
+        tokens=list(dict.fromkeys(words(q)))[:12],
+        documents=META["count"],
+        complete=not missing,
+        missing=missing,
+        responded=list(times),
+        shard_ms=times,
+        elapsed_ms=round((time.monotonic() - start) * 1000, 2),
+    )
+
+
+def route(role, target, urls=NODES):
+    if len(target) > 3000:
+        return 414, {"detail": "Request too long"}
+    args = parse_qs(urlsplit(target).query, keep_blank_values=True)
+    q = args.get("q", [""])[0].strip()
+    k = args.get("k", ["8"])[0]
+    if (
+        not q
+        or len(q) > 180
+        or not list(words(q))
+        or not k.isascii()
+        or not k.isdigit()
+        or len(k) > 2
+        or not 1 <= int(k) <= 10
+    ):
+        return 400, {
+            "detail": "Enter a searchable term up to 180 characters and k between 1 and 10."
+        }
+    if role == "search":
+        return search(q, int(k), urls)
+    if args.get("v", [META["version"]])[0] != META["version"]:
+        return 409, {"detail": "Snapshot changed"}
+    return 200, local(role, q, int(k))
+
+
+class Endpoint(BaseHTTPRequestHandler):
+    role = "search"
+    nodes = NODES
+
+    def do_GET(self):
+        status, obj = route(self.role, self.path, self.nodes)
+        raw = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def log_message(self, *args):
+        pass
