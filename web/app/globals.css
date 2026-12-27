@@ -863,3 +863,9 @@ dialog a {
 .library button,.library a{color:var(--spark)}
 .library .saveAction{display:block;border:1px solid var(--line);border-radius:12px;padding:9px 14px;margin:14px 0}
 .library a{overflow-wrap:anywhere;min-width:0}
+.monitor{border-block:1px solid var(--line);padding:16px 0;margin-top:18px}
+.monitor p{margin-top:6px;font-size:13px}
+.nodes{display:grid;gap:6px;grid-template-columns:repeat(3,1fr);margin:10px 0}
+.nodes div{background:var(--button);border-radius:10px;padding:9px;font-size:13px}
+.nodes b{display:block;color:var(--spark)}
+.nodes [data-down=true] b{color:#e58e83}

@@ -40,6 +40,10 @@ def test_public_contract():
                     )
                 else:
                     assert data["status"] == "ok"
+                    assert (
+                        set(data["shard_ms"]) == {"0", "1", "2"}
+                        and data["elapsed_ms"] > 0
+                    )
     assert route("health", "/api/health", nodes)[0] == 503
 
 

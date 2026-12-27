@@ -96,6 +96,7 @@ def route(role, target, urls=NODES):
             else ""
         }
     if role == "health":
+        began = time.monotonic()
         code, reply = search("s3 GetObject", 1, urls)
         ready = bool(
             code == 200
@@ -108,6 +109,8 @@ def route(role, target, urls=NODES):
             documents=META["count"],
             version=META["version"],
             missing=reply["missing"],
+            shard_ms=reply.get("shard_ms", {}),
+            elapsed_ms=round(1000 * (time.monotonic() - began), 2),
         )
     args = parse_qs(urlsplit(target).query, keep_blank_values=True)
     q = args.get("q", [""])[0].strip()

@@ -35,6 +35,8 @@ const assert=require('node:assert/strict');
  await page.getByRole('button',{name:'Search performance'}).click();
  assert.match(await page.locator('dialog[open]').innerText(),/Last 3 searches/);
  assert.equal(await page.locator('.chart i').count(),3);
+ await page.getByText("All three workers online",{exact:false}).waitFor();
+ assert.equal(await page.locator(".nodes b").count(),3);
  await page.keyboard.press("Escape");
  await page.getByText('Docs',{exact:true}).click();
  await page.getByText('Developer API',{exact:false}).click();
