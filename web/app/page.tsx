@@ -51,6 +51,7 @@ function Explain({ item }: { item: Result }) {
           Ranking score <b>{item.score.toFixed(4)}</b>. {item.semantic!=null? "Vector agreement "+Math.round(item.semantic*100)+"% · semantic and term match.":"Includes text relevance and name matches."}
         </p>
       )}
+      {item.inferred && <p>Matched the requested action and service to {item.api}. This added 40 points.</p>}
       {terms.length > 0 && (
         <>
           <p>“{terms[0][0]}” contributed the most to the keyword score.</p>

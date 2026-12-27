@@ -11,6 +11,7 @@ export type Result = {
   snippet: string;
   score: number;
   semantic?:number;
+  inferred?:boolean;
   terms: Record<string, number>;
   fusion?: Record<string, Contribution>;
 };
