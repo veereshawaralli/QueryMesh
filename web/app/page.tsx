@@ -551,7 +551,7 @@ export default function Home() {
                   </div>
                   <div className="meta">
                     <span>
-                      {reply.elapsed_ms.toFixed(1)} ms ·{" "}
+                      {reply.elapsed_ms.toFixed(1)} ms ·{" "}{reply.cache && reply.cache!=="miss"?reply.cache+" cache · ":""}
                       {reply.responded.length + reply.missing.length > 1
                         ? "Shards " + reply.responded.join(", ")
                         : docs?"Documentation index":"Browser index"}{" "}

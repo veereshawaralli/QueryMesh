@@ -118,7 +118,14 @@ def route(role, target, urls=NODES):
 
         return 200, find(q, int(k), hybrid)
     if role == "search":
-        return search(q, int(k), urls, hybrid=hybrid)
+        from mesh.cache import cached
+
+        return cached(
+            [META["version"], urls, q, k, hybrid],
+            q,
+            list(dict.fromkeys(words(q)))[:12],
+            lambda: search(q, int(k), urls, hybrid=hybrid),
+        )
     if args.get("v", [META["version"]])[0] != META["version"]:
         return 409, {"detail": "Snapshot changed"}
     return 200, local(role, q, int(k), hybrid)

@@ -20,6 +20,7 @@ export type Reply = {
   version: string;
   query: string;
   elapsed_ms: number;
+  cache?:string;
   shard_ms?:Record<string,number>;
   results: Result[];
   semantic_check: {abstained: boolean; exact_api: boolean; best_cosine: number | null; threshold: number} | null;
