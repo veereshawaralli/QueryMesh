@@ -1,9 +1,16 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import Answer from "./answer";
 import Icon from "./icons";
 import { get, link, pieces } from "./client";
 import type { Mode, Reply, Result, Info } from "./client";
 
+const cloud = [
+  ["S3 object","s3 GetObject","globe"],
+  ["Lambda","lambda Invoke","layers"],
+  ["DynamoDB","dynamodb PutItem","docs"],
+  ["S3 buckets","s3 ListBuckets","globe"]
+] as const;
 const examples = [
   ["Async timeout", "How do I time out a coroutine?", "clock"],
   ["Git reset", "Undo my last Git commit but keep my changes", "git"],
@@ -84,6 +91,7 @@ function Code({ text }: { text: string }) {
 }
 
 export default function Home() {
+  const [aws,setAws]=useState(false);
   const [draft, setDraft] = useState(""),
     [query, setQuery] = useState("");
   const [reply, setReply] = useState<Reply>(),
@@ -125,7 +133,8 @@ export default function Home() {
     choose(i);
     document.getElementById("hit-" + i)?.focus();
   }
-  function run(text: string, next: Mode, save = true) {
+  function run(text: string, next: Mode, save = true, reference = aws) {
+    setAws(reference);
     const q = text.trim().slice(0, 180);
     request.current?.abort();
     const controller = new AbortController();
@@ -137,8 +146,8 @@ export default function Home() {
     setError("");
     setReply(undefined);
     choose(0);
-    if (save && location.search !== link(q, next).slice(1))
-      history.pushState(null, "", link(q, next));
+    if (save && location.search !== link(q, next, reference).slice(1))
+      history.pushState(null, "", link(q, next, reference));
     dialog.current?.close();
     setBusy(!!q);
     if (!q) {
@@ -147,7 +156,7 @@ export default function Home() {
     }
     get<Reply>(
       "/search?" +
-        new URLSearchParams({ q, mode: next, k: "8", explain: "true" }),
+        new URLSearchParams({ q, scope:reference?"aws":"guides", mode: next, k: "8", explain: "true" }),
       signal,
     )
       .then((data) => {
@@ -166,7 +175,7 @@ export default function Home() {
       run(
         url.searchParams.get("q") || "",
         !url.searchParams.has("q") || url.searchParams.get("mode") === "hybrid" ? "hybrid" : "keyword",
-        false,
+        false, url.searchParams.get("scope")==="aws",
       );
     };
     function key(e: KeyboardEvent) {
@@ -215,6 +224,11 @@ export default function Home() {
     sourceRequest.current?.abort();
     const ctrl = new AbortController();
     sourceRequest.current = ctrl;
+    if(aws){
+      setReader({title:doc.title,body:doc.snippet,source:doc.source});
+      dialog.current?.showModal();
+      return;
+    }
     setReader({ title: doc.title, body: "Loading…", source: "" });
     dialog.current?.showModal();
     try {
@@ -248,7 +262,7 @@ export default function Home() {
           aria-label="QueryMesh home"
           onClick={(e) => {
             e.preventDefault();
-            run("", "hybrid");
+            run("", "hybrid",true,false);
           }}
         >
           <img src="/querymesh.svg" alt="" width="62" height="54" />
@@ -304,8 +318,13 @@ export default function Home() {
           <p className="lede">
             {home
               ? "Search smarter. Scale further."
-              : "Search developer docs in plain English."}
+              : aws ? "Search operations, types and fields across 459 services." : "Search developer docs in plain English."}
           </p>
+          <div className="scope" role="group" aria-label="Collection">
+            {[false,true].map(ref=><button key={String(ref)} aria-pressed={ref===aws}
+              onClick={()=>{if(ref!==aws){run("",mode,true,ref);if(home)setDraft(draft)}}}>
+              {ref?"AWS reference":"Coding guides"}</button>)}
+          </div>
           <form
             className="input"
             role="search"
@@ -325,7 +344,7 @@ export default function Home() {
               type="text"
               aria-label="Search developer documents"
               value={draft}
-              placeholder={mode==="hybrid"?"Describe your coding problem":"Search keywords or API names"}
+              placeholder={aws?"Search 102,000 AWS entries":mode==="hybrid"?"Describe your coding problem":"Search keywords or API names"}
               maxLength={180}
               autoComplete="off"
               spellCheck={false}
@@ -358,7 +377,7 @@ export default function Home() {
           </form>
           <div className="examples">
             {!home && <span>Try</span>}
-            {examples
+            {(aws?cloud:examples)
               .slice(home ? 0 : 1, home ? 3 : 4)
               .map(([name, text, icon]) => (
                 <button key={name} onClick={() => run(text, mode)}>
@@ -372,7 +391,7 @@ export default function Home() {
           <section className="panel" aria-label="Results" aria-busy={busy}>
             {busy ? (
               <p role="status" className="empty">
-                {mode==="hybrid" ? <>Searching with MiniLM… The first search loads a 23 MB model.{" "}
+                {aws ? "Searching three AWS reference shards…" : mode==="hybrid" ? <>Searching with MiniLM… The first search loads a 23 MB model.{" "}
                    <button onClick={()=>run(query,"keyword")}>Use keywords now</button></> : "Searching the index…"}
               </p>
             ) : error ? (
@@ -397,6 +416,7 @@ export default function Home() {
                   {reply.semantic_check?.exact_api && (
                     <p className="warning">Exact API match. Showing results for this identifier.</p>
                   )}
+                  {reply.mode==="hybrid" && reply.results.length>0 && <Answer reply={reply} open={openSource}/>}
                   <div className="bench">
                     <div className="list">
                       <div className="flex items-center justify-between gap-3 listhead">
@@ -413,7 +433,7 @@ export default function Home() {
                                 aria-pressed={reply.mode === m}
                                 onClick={() => run(query, m)}
                               >
-                                {m==="hybrid"?"AI search":"Keyword"}
+                                {m==="hybrid"?(aws?"AI answer":"AI search"):"Keyword"}
                               </button>
                             ))}
                           </div>
@@ -434,7 +454,7 @@ export default function Home() {
                                 {String(i + 1).padStart(2, "0")}
                               </span>
                               <span className="truncate">
-                                {r.api || r.title}
+                                {aws?r.title:r.api || r.title}
                               </span>
                               
                             </button>
@@ -556,7 +576,8 @@ export default function Home() {
                 the scoring breakdown or “View source” for the full article.
               </p>
               <p>
-                {info ? info.documents + " documents indexed. " : ""}The starter
+                AWS reference sends your query to the Python search service. The index includes 102,000 operations, types and fields. AI answers use MiniLM on your device to select and cite source sentences.{" "}
+                {info ? info.documents + " documents indexed. " : ""}The coding guide
                 collection contains original sample articles. Keyword search
                 uses BM25.{" "}
                 {info?.hybrid

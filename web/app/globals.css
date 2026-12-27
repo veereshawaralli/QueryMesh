@@ -831,3 +831,13 @@ dialog a {
 .aiSwitch[aria-pressed="true"] span {background:#265283;box-shadow:0 0 6px #3379ca75}
 .tabs button {text-transform:none;font-size:.88rem;white-space:nowrap}
 @media(max-width:600px){.input .aiSwitch{padding:.32rem .57rem;gap:.32rem;font-size:.85rem}}
+.scope {display:flex;align-items:center;gap:22px;margin:22px 0 0;font-weight:500;font-size:15px;color:var(--muted)}
+.home .scope{justify-content:center;margin-top:clamp(26px,5vh,60px)}
+.scope button{padding:5px 1px;border-bottom:2px solid transparent}
+.scope button[aria-pressed=true]{color:var(--ink);border-color:var(--spark)}
+.intro .scope+.input {margin-top:15px}
+.summary {padding:22px clamp(16px,2vw,36px);border-bottom:1px solid var(--line);line-height:1.6;text-align:left;overflow-wrap:anywhere}
+.summary small{color:var(--muted);margin-left:14px}
+.summary p{margin:6px 0 0;max-width:90ch}
+.summary button{color:var(--spark);font-weight:bold}
+.reader h2{overflow-wrap:anywhere}

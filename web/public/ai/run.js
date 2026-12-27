@@ -63,7 +63,7 @@ function loadModel(buf,vocab){
     }
     return [...ids.slice(0,255),102];
   }
-  return query=>{
+  function embed(query){
     const ids=tokenize(query), n=ids.length;
     let x=new F(n*width);
     for(let i=0;i<n;i++){
@@ -101,10 +101,17 @@ function loadModel(buf,vocab){
     const pool=new F(width);
     for(let i=0;i<x.length;i++)pool[i%width]+=x[i];
     const magnitude=Math.hypot(...pool)||1;
+    return pool.map(v=>v/magnitude);
+  }
+  let cachedText,cachedVector;
+  return (query,passages)=>{
+    if(query!==cachedText){ cachedVector=embed(query); cachedText=query; }
+    const pool=cachedVector;
+    if(passages) return passages.map(p=>embed(p).reduce((score,v,j)=>score+pool[j]*v,0));
     return Array.from({length:articles.length/width},(_,i)=>{
       let dot=0;
       for(let j=0;j<width;j++)dot+=pool[j]*articles[i*width+j];
-      return dot/magnitude;
+      return dot;
     });
   };
 }
@@ -126,6 +133,6 @@ let ready;
 self.onmessage=async({data})=>{
   try{
     const encode=await (ready??=boot());
-    self.postMessage({id:data.id,scores:encode(data.text)});
+    self.postMessage({id:data.id,scores:encode(data.text,data.passages)});
   }catch(e){ready=null;self.postMessage({id:data.id,error:true})}
 };

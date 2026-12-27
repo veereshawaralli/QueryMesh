@@ -1,9 +1,9 @@
 // Run the model once per tab. Ignore superseded requests and fall back on failure.
 let worker: Worker | undefined;
 let sequence = 0;
-export function similarities(text:string,signal?:AbortSignal):Promise<number[]>{
+export function similarities(text:string,signal?:AbortSignal,passages?:string[]):Promise<number[]>{
   signal?.throwIfAborted();
-  const target = worker ??= new Worker("/ai/run.js");
+  const target = worker ??= new Worker("/ai/run.js?v=2");
   const id=++sequence;
   return new Promise((resolve,reject)=>{
     const timer=setTimeout(fail,60000);
@@ -28,7 +28,7 @@ export function similarities(text:string,signal?:AbortSignal):Promise<number[]>{
     signal?.addEventListener("abort",abort);
     target.addEventListener("message",message);
     target.addEventListener("error",fail);
-    target.postMessage({id,text});
+    target.postMessage({id,text,passages});
   });
 }
 
