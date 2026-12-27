@@ -845,3 +845,11 @@ dialog a {
 #choices button{color:var(--ink);border-radius:10px;display:block;text-align:left;padding:10px 14px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #choices button:hover,#choices button[aria-selected=true]{background:var(--button)}
 .intro:focus-within{z-index:2}
+.chart{display:flex;align-items:end;gap:4px;height:84px;border-bottom:1px solid var(--line);margin:14px 0}
+.chart i{width:6%;border-radius:4px 4px 0 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;color:var(--muted)}
+.stats div{padding:12px;background:var(--button);border-radius:10px}
+.stats strong{display:block;color:var(--ink);font-size:20px}
+.reset{color:var(--spark);margin-top:16px}
+@media(max-width:800px){.perfLabel{display:none}}
+@media(max-width:410px){.nav nav{gap:10px}.nav .theme{padding-left:8px}.nav .brand{font-size:17px}.brand img{width:33px}}

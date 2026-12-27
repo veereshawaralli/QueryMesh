@@ -3,6 +3,8 @@ import { useState, useEffect, useRef } from "react";
 import {suggest} from "./suggest";
 import snapshot from "./snapshot.json";
 const guides=snapshot.docs.flatMap(d=>[d.api,d.title]);
+import Dashboard from "./performance";
+import type {Sample} from "./stats";
 import Answer from "./answer";
 import Icon from "./icons";
 import { get, link, pieces } from "./client";
@@ -94,6 +96,7 @@ function Code({ text }: { text: string }) {
 }
 
 export default function Home() {
+  const [samples,setSamples]=useState<Sample[]>([]);
   const [aws,setAws]=useState(false);
   const [draft, setDraft] = useState(""),
     [query, setQuery] = useState("");
@@ -164,16 +167,22 @@ export default function Home() {
       input.current?.focus();
       return;
     }
+    const began=performance.now();
+    function record(data?:Reply){
+      const sample={kind:reference?"AWS":"Guides",ms:performance.now()-began,failed:!data,
+        partial:data?.complete===false,workers:data?.shard_ms};
+      setSamples(old=>[...old.slice(-49),sample]);
+    }
     get<Reply>(
       "/search?" +
         new URLSearchParams({ q, scope:reference?"aws":"guides", mode: next, k: "8", explain: "true" }),
       signal,
     )
       .then((data) => {
-        if (!signal.aborted) setReply(data);
+        if (!signal.aborted) {record(data);setReply(data)}
       })
       .catch((e) => {
-        if (!signal.aborted) setError(e.message);
+        if (!signal.aborted) {record();setError(e.message)}
       })
       .finally(() => {
         if (!signal.aborted) setBusy(false);
@@ -191,7 +200,7 @@ export default function Home() {
     function key(e: KeyboardEvent) {
       if (
         e.key === "/" &&
-        !dialog.current?.open &&
+        !document.querySelector("dialog[open]") &&
         document.activeElement !== input.current &&
         !e.metaKey &&
         !e.ctrlKey
@@ -288,6 +297,7 @@ export default function Home() {
             <Icon name="docs" />
             Docs
           </button>
+          <Dashboard rows={samples}/>
           <a
             href="https://github.com/veereshawaralli/QueryMesh"
             target="_blank"
