@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import {suggest} from "./suggest";
 import snapshot from "./snapshot.json";
 const guides=snapshot.docs.flatMap(d=>[d.api,d.title]);
+import Library from "./library";
 import Dashboard from "./performance";
 import type {Sample} from "./stats";
 import Answer from "./answer";
@@ -298,6 +299,7 @@ export default function Home() {
             <Icon name="docs" />
             Docs
           </button>
+          <Library query={reply?.query||""} href={link(query,mode,scope)}/>
           <Dashboard rows={samples}/>
           <a
             href="https://github.com/veereshawaralli/QueryMesh"

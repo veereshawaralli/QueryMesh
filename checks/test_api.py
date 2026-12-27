@@ -41,3 +41,10 @@ def test_public_contract():
                 else:
                     assert data["status"] == "ok"
     assert route("health", "/api/health", nodes)[0] == 503
+
+
+def test_config(monkeypatch):
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "secret")
+    assert route("config", "/")[1]["clientId"] == ""
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "demo.apps.googleusercontent.com")
+    assert route("config", "/")[1]["clientId"].startswith("demo.")

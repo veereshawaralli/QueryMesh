@@ -83,6 +83,18 @@ def search(q, k, urls=NODES, budget=BUDGET, hybrid=False):
 def route(role, target, urls=NODES):
     if len(target) > 3000:
         return 414, {"detail": "Request too long"}
+    if role == "config":
+        import os, re
+
+        client = os.getenv(
+            "GOOGLE_CLIENT_ID",
+            "438633081316-vg812jbb81cgr8ogbfih34bmof1to60s.apps.googleusercontent.com",
+        )
+        return 200, {
+            "clientId": client
+            if re.fullmatch(r"[A-Za-z0-9_-]+\.apps\.googleusercontent\.com", client)
+            else ""
+        }
     if role == "health":
         code, reply = search("s3 GetObject", 1, urls)
         ready = bool(
