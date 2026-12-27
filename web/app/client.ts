@@ -34,10 +34,10 @@ export type Info = {
   workers: number[];
 };
 
-export function link(q: string, mode: Mode, aws = false) {
-  if (!q.trim()) return aws ? "/?scope=aws" : "/";
+export function link(q: string, mode: Mode, scope = 'guides') {
+  if (!q.trim()) return scope==="guides"?"/":"/?scope="+scope;
   const params = new URLSearchParams({ q: q.trim() });
-  if(aws) params.set("scope","aws");
+  if(scope!=="guides") params.set("scope",scope);
   if (mode === "hybrid") params.set("mode", mode);
   return "/?" + params.toString();
 }
@@ -66,8 +66,9 @@ export async function get<T>(path:string,signal?:AbortSignal):Promise<T>{
     return doc as T;
   }
   const query=params.get("q")?.trim()||"";
-  if (params.get("scope")==="aws"){
-    const res=await fetch("/api/search?"+new URLSearchParams({q:query,k:"8"}), {signal});
+  const docs=params.get("scope")==="docs";
+  if (docs||params.get("scope")==="aws"){
+    const res=await fetch((docs?"/api/docs?":"/api/search?")+new URLSearchParams({q:query,k:"8"}), {signal});
     if(!res.headers.get('content-type')?.includes('application/json')) throw Error("The reference service is unavailable. Try again shortly.");
     const payload=await res.json();
     if(!res.ok) throw Error(payload.detail || "Reference search failed.");

@@ -110,6 +110,10 @@ def route(role, target, urls=NODES):
         return 400, {
             "detail": "Enter a searchable term up to 180 characters and k between 1 and 10."
         }
+    if role == "docs":
+        from mesh.catalog import find
+
+        return 200, find(q, int(k))
     if role == "search":
         return search(q, int(k), urls)
     if args.get("v", [META["version"]])[0] != META["version"]:
