@@ -7,6 +7,7 @@ const assert = require("node:assert/strict");
   });
   try {
     const page = await browser.newPage();
+    await require("./header.cjs")(browser);
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     page.setDefaultTimeout(30000);

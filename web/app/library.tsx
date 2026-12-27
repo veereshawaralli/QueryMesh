@@ -6,6 +6,7 @@ type Google = {
       initTokenClient: (o: {
         client_id: string;
         scope: string;
+        error_callback: (error: { type: string }) => void;
         callback: (v: { access_token?: string }) => void;
       }) => { requestAccessToken: () => void };
     };
@@ -24,7 +25,12 @@ export default function Library({
   const [profile, setProfile] = useState({ name: "Guest", sub: "guest" });
   const [message, say] = useState("");
   const [id, setId] = useState("");
-  const [ready, enable] = useState(false);
+  const [auth, setAuth] = useState<"loading" | "ready" | "failed" | "pending">(
+    "loading",
+  );
+  const [authError, setAuthError] = useState("");
+  const [attempt, retry] = useState(0);
+  const account = useRef<HTMLDialogElement>(null);
   const [saved, setSaved] = useState<Entry[]>([]);
   const [history, setHistory] = useState<Entry[]>([]);
   const [track, toggle] = useState(false);
@@ -60,51 +66,99 @@ export default function Library({
         );
     } catch {}
   }, [query, href, key]);
-  async function show() {
-    modal.current?.showModal();
-    if (id) return;
-    try {
-      const { clientId } = await fetch("/api/config").then((r) => r.json());
-      if (!clientId) return;
-      setId(clientId);
-      const tag = document.createElement("script");
-      tag.src = "https://accounts.google.com/gsi/client";
-      tag.onload = () => enable(true);
-      tag.onerror = () => say("Google sign-in is unavailable.");
-      document.head.appendChild(tag);
-    } catch {}
-  }
+  // Prepare the popup before the click so it keeps the user's activation.
+  useEffect(() => {
+    const ctrl = new AbortController();
+    let tag: HTMLScriptElement | undefined;
+    const fail = () => {
+      if (!ctrl.signal.aborted) setAuth("failed");
+    };
+    const timer = setTimeout(fail, 15000);
+    function ready() {
+      clearTimeout(timer);
+      if (!ctrl.signal.aborted)
+        setAuth(google()?.accounts?.oauth2 ? "ready" : "failed");
+    }
+    async function prepare() {
+      try {
+        const response = await fetch("/api/config", { signal: ctrl.signal });
+        const { clientId } = await response.json();
+        if (ctrl.signal.aborted) return;
+        if (!response.ok || !clientId) return fail();
+        setId(clientId);
+        if (google()?.accounts?.oauth2) return ready();
+        tag = document.createElement("script");
+        tag.src = "https://accounts.google.com/gsi/client";
+        tag.async = true;
+        tag.onload = ready;
+        tag.onerror = fail;
+        document.head.appendChild(tag);
+      } catch {
+        fail();
+      }
+    }
+    prepare();
+    return () => {
+      ctrl.abort();
+      clearTimeout(timer);
+      tag?.remove();
+    };
+  }, [attempt]);
   function login() {
-    google()
-      ?.accounts.oauth2.initTokenClient({
-        client_id: id,
-        scope: "openid profile",
-        callback: async (res) => {
-          try {
-            if (!res.access_token) throw Error();
-            const r = await fetch(
-              "https://openidconnect.googleapis.com/v1/userinfo",
-              {
-                headers: { Authorization: "Bearer " + res.access_token },
-                cache: "no-store",
-              },
-            );
-            if (!r.ok) throw Error();
-            const u = await r.json();
-            if (typeof u.sub !== "string" || !u.sub) throw Error();
-            setProfile({ name: u.name || "Google user", sub: u.sub });
-            say("");
-          } catch {
-            say("Could not sign in. You can still use guest mode.");
-          }
-        },
-      })
-      .requestAccessToken();
+    setAuthError("");
+    if (auth === "failed" || !google()?.accounts?.oauth2) {
+      setAuth("loading");
+      setAuthError("Reconnecting to Google. Select Sign in when ready.");
+      retry((n) => n + 1);
+      return;
+    }
+    setAuth("pending");
+    try {
+      google()
+        ?.accounts.oauth2.initTokenClient({
+          client_id: id,
+          scope: "openid profile",
+          error_callback: ({ type }) => {
+            setAuth("ready");
+            if (type !== "popup_closed")
+              setAuthError("Allow pop-ups for QueryMesh and try again.");
+          },
+          callback: async (res) => {
+            try {
+              if (!res.access_token) throw Error();
+              const r = await fetch(
+                "https://openidconnect.googleapis.com/v1/userinfo",
+                {
+                  headers: { Authorization: "Bearer " + res.access_token },
+                  cache: "no-store",
+                },
+              );
+              if (!r.ok) throw Error();
+              const u = await r.json();
+              if (typeof u.sub !== "string" || !u.sub) throw Error();
+              setProfile({ name: u.name || "Google user", sub: u.sub });
+              say("");
+            } catch {
+              setAuthError("Could not sign in. Please try again.");
+            } finally {
+              setAuth("ready");
+            }
+          },
+        })
+        .requestAccessToken();
+    } catch {
+      setAuth("failed");
+      setAuthError("Google sign-in is unavailable. Select Sign in to retry.");
+    }
   }
   const marked = saved.some((e) => e.href === href);
   return (
     <>
-      <button aria-label="Saved searches" title="Saved searches" onClick={show}>
+      <button
+        aria-label="Saved searches"
+        title="Saved searches"
+        onClick={() => modal.current?.showModal()}
+      >
         <svg
           width="19"
           height="21"
@@ -134,17 +188,6 @@ export default function Library({
             </button>
           </div>
           <p>{profile.name} · Stored only in this browser</p>
-          {profile.sub !== "guest" ? (
-            <button onClick={() => setProfile({ name: "Guest", sub: "guest" })}>
-              Sign out
-            </button>
-          ) : (
-            id && (
-              <button onClick={login} disabled={!ready}>
-                Continue with Google
-              </button>
-            )
-          )}
           {message && <p role="alert">{message}</p>}
           {query && (
             <button
@@ -212,6 +255,94 @@ export default function Library({
               ))}
             </>
           )}
+        </section>
+      </dialog>
+      {profile.sub === "guest" ? (
+        <button
+          className="googleSignIn"
+          aria-label="Sign in with Google"
+          disabled={auth === "loading" || auth === "pending"}
+          aria-busy={auth === "loading" || auth === "pending"}
+          onClick={login}
+          title={
+            auth === "failed"
+              ? "Google is unavailable. Click to reconnect."
+              : "Sign in with Google"
+          }
+        >
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">
+            <path
+              fill="#4285F4"
+              d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.91c1.71-1.58 2.69-3.9 2.69-6.62Z"
+            />
+            <path
+              fill="#34A853"
+              d="M9 18c2.43 0 4.47-.81 5.96-2.18l-2.91-2.26c-.81.54-1.84.86-3.05.86a5.4 5.4 0 0 1-5.08-3.73H.91v2.33A9 9 0 0 0 9 18Z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M3.92 10.69a5.42 5.42 0 0 1 0-3.38V4.98H.91a9 9 0 0 0 0 8.04Z"
+            />
+            <path
+              fill="#EA4335"
+              d="M9 3.58c1.32 0 2.51.45 3.44 1.34l2.58-2.58A8.66 8.66 0 0 0 9 0 9 9 0 0 0 .91 4.98l3.01 2.33A5.4 5.4 0 0 1 9 3.58Z"
+            />
+          </svg>
+          <span>
+            {auth === "pending" ? (
+              "Signing in"
+            ) : (
+              <>
+                Sign in<span className="provider"> with Google</span>
+              </>
+            )}
+          </span>
+        </button>
+      ) : (
+        <button
+          className="profileButton"
+          aria-label={"Account for " + profile.name}
+          onClick={() => account.current?.showModal()}
+        >
+          {profile.name.slice(0, 1).toUpperCase()}
+        </button>
+      )}
+      {authError && (
+        <button
+          className="authNotice"
+          role="alert"
+          onClick={() => setAuthError("")}
+        >
+          {authError} ×
+        </button>
+      )}
+      <dialog
+        ref={account}
+        aria-label="Google account"
+        onClick={(e) => {
+          if (e.target === account.current) account.current.close();
+        }}
+      >
+        <section className="library">
+          <div className="row">
+            <h2>{profile.name}</h2>
+            <button
+              aria-label="Close account"
+              onClick={() => account.current?.close()}
+            >
+              ✕
+            </button>
+          </div>
+          <p>Signed in with Google. Saved searches stay in this browser.</p>
+          <button
+            className="saveAction"
+            onClick={() => {
+              account.current?.close();
+              setProfile({ name: "Guest", sub: "guest" });
+            }}
+          >
+            Sign out
+          </button>
         </section>
       </dialog>
     </>

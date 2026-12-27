@@ -350,7 +350,7 @@ export default function Home() {
           }}
         >
           <img src="/querymesh.svg" alt="" width="62" height="54" />
-          QueryMesh
+          <span>QueryMesh</span>
         </a>
         <nav aria-label="Resources">
           <button
@@ -362,7 +362,6 @@ export default function Home() {
             <Icon name="docs" />
             Docs
           </button>
-          <Library query={reply?.query || ""} href={link(query, mode, scope)} />
           <Dashboard rows={samples} />
           <a
             href="https://github.com/veereshawaralli/QueryMesh"
@@ -384,6 +383,7 @@ export default function Home() {
           >
             <Icon name={light ? "moon" : "sun"} size={23} />
           </button>
+          <Library query={reply?.query || ""} href={link(query, mode, scope)} />
         </nav>
       </header>
       <main className="shell">

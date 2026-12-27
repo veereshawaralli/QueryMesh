@@ -1267,3 +1267,88 @@ dialog a {
     }
   }
 }
+
+/* The account action stays visible next to the independent library shortcut. */
+.nav nav .googleSignIn,
+.profileButton {
+  height: 40px;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0 16px;
+  border: 1px solid #dadce0;
+  background: #fff;
+  color: #202124;
+  border-radius: 22px;
+  font:
+    500 14px/1.2 "Segoe UI",
+    Arial,
+    sans-serif;
+  white-space: nowrap;
+}
+.nav nav .googleSignIn:hover,
+.profileButton:hover {
+  background: #edf3fe;
+  color: #16191e;
+}
+.googleSignIn:disabled {
+  cursor: progress;
+}
+.profileButton {
+  width: 40px;
+  padding: 0;
+  font-size: 17px;
+}
+.authNotice {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  padding: 12px 18px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  z-index: 3;
+}
+@media (max-width: 960px) {
+  .nav nav {
+    gap: 16px;
+  }
+  .nav .theme {
+    padding-left: 16px;
+  }
+  .googleSignIn .provider {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .nav .brand span {
+    display: none;
+  }
+  .nav nav {
+    gap: clamp(10px, 3.7vw, 20px);
+  }
+  .nav .theme {
+    padding-left: 0;
+    border: 0;
+  }
+  .nav nav .googleSignIn {
+    padding: 0 12px;
+    height: 36px;
+    font-size: 13px;
+    gap: 7px;
+  }
+  .nav nav .googleSignIn svg {
+    width: 16px;
+  }
+  .nav nav > button:not(.googleSignIn):not(.profileButton) {
+    min-height: 38px;
+  }
+}
+@media (max-width: 374px) {
+  .nav nav {
+    gap: 9px;
+  }
+  .nav nav a[aria-label="GitHub"] {
+    display: none;
+  }
+}
