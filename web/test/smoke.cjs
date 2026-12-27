@@ -36,6 +36,10 @@ const assert=require('node:assert/strict');
  assert.match(await page.locator('dialog[open]').innerText(),/Last 3 searches/);
  assert.equal(await page.locator('.chart i').count(),3);
  await page.keyboard.press("Escape");
+ await page.getByText('Docs',{exact:true}).click();
+ await page.getByText('Developer API',{exact:false}).click();
+ await page.getByText('Run',{exact:true}).click();
+ await page.locator('#response').filter({hasText:'s3/operation/GetObject'}).waitFor();
  assert.deepEqual(errors,[]);
  console.log('Browser checks passed');
  } catch(e){console.error((await browser.contexts()[0].pages()[0].locator('body').innerText()).slice(0,850));throw e}

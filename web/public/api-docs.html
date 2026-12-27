@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developer API · QueryMesh</title>
+<link rel="icon" href="/querymesh.svg">
+<style>
+:root{color-scheme:dark;font:17px/1.6 system-ui;background:#08090b;color:#eaebef}
+body{margin:5vh auto;padding:0 6%;max-width:780px}a{color:#c3dcff}h1{font-size:clamp(36px,6vw,64px);letter-spacing:-.05em;line-height:1.1}
+h2{margin:2em 0 .5em}p,li{color:#b2b7c0}pre,form{background:#13151a;border-radius:14px;padding:18px;border:1px solid #32363d;overflow:auto}
+form,header,header a{display:flex;align-items:center;gap:12px}header{justify-content:space-between}header a{text-decoration:none}input,button{padding:10px;font:inherit;border-radius:9px;border:0}input{width:100%;min-width:0}button{background:white;color:#101116;cursor:pointer}
+code{color:#d6e7ff}pre{font-size:14px;max-height:24em}footer{margin:36px 0}
+</style>
+<header><a href="/"><img alt="" width="44" src="/querymesh.svg">QueryMesh</a><a href="/openapi.json">OpenAPI 3.1 ↗</a></header>
+<main>
+<h1>Developer API</h1>
+<p>Search 102,000 entries from 459 AWS services. Public, read-only JSON over HTTPS. No API key required. Browser clients can use cross-origin GET requests.</p>
+<h2>GET /api/search</h2>
+<p>Pass <code>q</code> with 1–180 characters and at least one searchable term. The first 12 distinct terms are scored. Set <code>k</code> from 1 to 10 to limit results. The default is 8.</p>
+<pre>curl -G https://www.querymesh.tech/api/search \
+  --data-urlencode 'q=s3 GetObject' -d k=1</pre>
+<form action="/api/search"><input name="q" aria-label="Query" required maxlength="180" value="s3 GetObject"><input type="hidden" name="k" value="1"><button>Run</button></form>
+<pre id="response" hidden aria-live="polite"></pre>
+<p>Results include an identifier, rank score, description excerpt and link to the versioned service model. Ranking uses BM25 with exact service and identifier boosts. The public endpoint returns references. The web interface separately extracts answers on the device.</p>
+<ul><li><b>200</b> Check <code>complete</code> before relying on results. <code>missing</code> lists unavailable workers. Times are in milliseconds.</li><li><b>400 or 414</b> Shorten the request or correct the parameters.</li><li><b>503</b> No worker responded. Retry with exponential backoff.</li></ul>
+<h2>GET /api/health</h2>
+<p><a href="/api/health">Check service health</a> with a known S3 lookup. HTTP 200 requires all workers and the expected first result. A degraded service returns 503.</p>
+<p>Keep secrets out of queries. URLs can appear in browser and service logs. Avoid bulk requests. No uptime guarantee is provided.</p>
+</main>
+<footer><a href="https://github.com/veereshawaralli/QueryMesh">Source &amp; licenses</a></footer>
+<script>
+const form=document.querySelector("form"), out=document.querySelector("#response");
+form.onsubmit=async e=>{
+ e.preventDefault(); out.hidden=false; out.textContent="Searching…";form.querySelector("button").disabled=true;
+ try { const result=await fetch(form.action+"?"+new URLSearchParams(new FormData(form)));
+ out.textContent=JSON.stringify(await result.json(),null,2) }
+ catch {out.textContent="The API is unavailable. Try again shortly."}
+ finally {form.querySelector("button").disabled=false}
+}
+</script>
+</html>

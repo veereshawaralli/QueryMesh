@@ -17,8 +17,8 @@ class Site(Endpoint, SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = urlsplit(self.path).path
-        if path == "/api/search":
-            self.role = "search"
+        if path in ("/api/search", "/api/health"):
+            self.role = path.split("/")[-1]
             return Endpoint.do_GET(self)
         return SimpleHTTPRequestHandler.do_GET(self)
 

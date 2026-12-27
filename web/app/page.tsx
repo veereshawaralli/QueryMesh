@@ -621,6 +621,7 @@ export default function Home() {
                   ? "AI search combines keyword scores and meaning with MiniLM. The first AI search downloads about 23 MB. Inference runs on your device. Select the AI button to toggle it, or choose Keyword in the results."
                   : "Search runs in this browser."}
               </p>
+              <p><a href="/api-docs.html">Developer API &amp; status ↗</a></p>
               <a href="/ai/NOTICE.txt" target="_blank" rel="noreferrer">Model credits</a>
             </>
           )}

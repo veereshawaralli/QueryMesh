@@ -81,6 +81,20 @@ def search(q, k, urls=NODES, budget=BUDGET):
 def route(role, target, urls=NODES):
     if len(target) > 3000:
         return 414, {"detail": "Request too long"}
+    if role == "health":
+        code, reply = search("s3 GetObject", 1, urls)
+        ready = bool(
+            code == 200
+            and reply["complete"]
+            and reply["results"]
+            and reply["results"][0]["id"] == "s3/operation/GetObject"
+        )
+        return (200 if ready else 503), dict(
+            status="ok" if ready else "degraded",
+            documents=META["count"],
+            version=META["version"],
+            missing=reply["missing"],
+        )
     args = parse_qs(urlsplit(target).query, keep_blank_values=True)
     q = args.get("q", [""])[0].strip()
     k = args.get("k", ["8"])[0]
@@ -112,6 +126,8 @@ class Endpoint(BaseHTTPRequestHandler):
         raw = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
