@@ -22,3 +22,9 @@ Run `python -m pipeline.build` after the SDK crawl. The release indexes 102,000 
 The SDK reference text comes from botocore 1.45.8. See `mesh/data/NOTICE` and `mesh/data/LICENSE.txt`. The entries are sections in service models, not separate web pages. They are separate from the 60 hand-written guides.
 
 After rebuilding run `python -m pipeline.operations` to export the autocomplete dictionary, then rebuild the UI as described in the README. Keep the pinned release, manifest, counts, licenses and documentation synchronized.
+
+## V2 data refresh
+
+Use Python 3.12 and install NumPy 2.3.5 and SciPy 1.18.1 for offline vector training. Run `python -m pipeline.catalog`, then `python -m pipeline.guard` and `OPENBLAS_NUM_THREADS=1 python -m pipeline.vectors`. The trainer builds a static vector store aligned with each versioned index. The AWS snapshot remains pinned to the reviewed SDK release. GitHub Actions checks the five technical feeds daily at 02:29 UTC. It regenerates only the technical vectors when links change, runs tests, and publishes only those two files. A failed guard, failed test or concurrent main update leaves the existing deployment in place.
+
+The directory uses the Python Sphinx inventory, official Java tutorials, React documentation index and Docker and Kubernetes sitemaps. The crawler stores reference names and URLs. Open the linked sites to read full articles.

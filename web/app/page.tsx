@@ -1,27 +1,38 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import {suggest} from "./suggest";
+import { suggest } from "./suggest";
 import snapshot from "./snapshot.json";
-const guides=snapshot.docs.flatMap(d=>[d.api,d.title]);
+const guides = snapshot.docs.flatMap((d) => [d.api, d.title]);
+import Ambient from "./ambient";
 import Library from "./library";
 import Dashboard from "./performance";
-import type {Sample} from "./stats";
+import type { Sample } from "./stats";
 import Answer from "./answer";
 import Icon from "./icons";
 import { get, link, pieces } from "./client";
 import type { Mode, Reply, Result, Info } from "./client";
 
 const cloud = [
-  ["S3 object","s3 GetObject","globe"],
-  ["Lambda","lambda Invoke","layers"],
-  ["DynamoDB","dynamodb PutItem","docs"],
-  ["S3 buckets","s3 ListBuckets","globe"]
+  ["S3 object", "s3 GetObject", "globe"],
+  ["Lambda", "lambda Invoke", "layers"],
+  ["DynamoDB", "dynamodb PutItem", "docs"],
+  ["S3 buckets", "s3 ListBuckets", "globe"],
 ] as const;
-const library=[["React","React useState","layers"],["Docker","Docker compose","docs"],["Java","Java streams","globe"],["Kubernetes","Kubernetes deployment","layers"],["Python","Python asyncio","clock"]] as const;
+const library = [
+  ["React", "React useState", "layers"],
+  ["Docker", "Docker compose", "docs"],
+  ["Java", "Java streams", "globe"],
+  ["Kubernetes", "Kubernetes deployment", "layers"],
+  ["Python", "Python asyncio", "clock"],
+] as const;
 const examples = [
   ["Async timeout", "How do I time out a coroutine?", "clock"],
   ["Git reset", "Undo my last Git commit but keep my changes", "git"],
-  ["Resume file", "How can I continue a file transfer after it was interrupted?", "globe"],
+  [
+    "Resume file",
+    "How can I continue a file transfer after it was interrupted?",
+    "globe",
+  ],
   ["SQL joins", "SQL joins to keep unmatched rows", "layers"],
 ] as const;
 
@@ -48,10 +59,20 @@ function Explain({ item }: { item: Result }) {
         </>
       ) : (
         <p>
-          Ranking score <b>{item.score.toFixed(4)}</b>. {item.semantic!=null? "Vector agreement "+Math.round(item.semantic*100)+"% · semantic and term match.":"Includes text relevance and name matches."}
+          Ranking score <b>{item.score.toFixed(4)}</b>.{" "}
+          {item.semantic != null
+            ? "Vector agreement " +
+              Math.round(item.semantic * 100) +
+              "% · semantic and term match."
+            : "Includes text relevance and name matches."}
         </p>
       )}
-      {item.inferred && <p>Matched the requested action and service to {item.api}. This added 40 points.</p>}
+      {item.inferred && (
+        <p>
+          Matched the requested action and service to {item.api}. This added 40
+          points.
+        </p>
+      )}
       {terms.length > 0 && (
         <>
           <p>“{terms[0][0]}” contributed the most to the keyword score.</p>
@@ -98,18 +119,28 @@ function Code({ text }: { text: string }) {
 }
 
 export default function Home() {
-  const [samples,setSamples]=useState<Sample[]>([]);
-  const [scope,setScope]=useState("guides");
-  const aws=scope==="aws", docs=scope==="docs";
+  const [samples, setSamples] = useState<Sample[]>([]);
+  const [scope, setScope] = useState("guides");
+  const aws = scope === "aws",
+    docs = scope === "docs";
   const [draft, setDraft] = useState(""),
     [query, setQuery] = useState("");
-  const [cloudNames,setCloudNames]=useState<string[]>([]);
-  const [editing,setEditing]=useState(false);
-  const [active,activate]=useState(-1);
-  useEffect(()=>{
-    if(aws && !cloudNames.length)fetch('/operations.json').then(r=>r.json()).then(setCloudNames).catch(()=>{});
-  },[aws,cloudNames.length]);
-  const options=editing?suggest(draft,docs?library.map(t=>t[1]):aws?cloudNames:guides):[];
+  const [cloudNames, setCloudNames] = useState<string[]>([]);
+  const [editing, setEditing] = useState(false);
+  const [active, activate] = useState(-1);
+  useEffect(() => {
+    if (aws && !cloudNames.length)
+      fetch("/operations.json")
+        .then((r) => r.json())
+        .then(setCloudNames)
+        .catch(() => {});
+  }, [aws, cloudNames.length]);
+  const options = editing
+    ? suggest(
+        draft,
+        docs ? library.map((t) => t[1]) : aws ? cloudNames : guides,
+      )
+    : [];
   const [reply, setReply] = useState<Reply>(),
     [info, setInfo] = useState<Info>();
   const [selected, choose] = useState(0),
@@ -150,7 +181,9 @@ export default function Home() {
     document.getElementById("hit-" + i)?.focus();
   }
   function run(text: string, next: Mode, save = true, reference = scope) {
-    setScope(reference);setEditing(false);activate(-1);
+    setScope(reference);
+    setEditing(false);
+    activate(-1);
     const q = text.trim().slice(0, 180);
     request.current?.abort();
     const controller = new AbortController();
@@ -170,22 +203,44 @@ export default function Home() {
       input.current?.focus();
       return;
     }
-    const began=performance.now();
-    function record(data?:Reply){
-      const sample={kind:reference==="aws"?"AWS":reference==="docs"?"Docs":"Guides",ms:performance.now()-began,failed:!data,
-        partial:data?.complete===false,workers:data?.shard_ms};
-      setSamples(old=>[...old.slice(-49),sample]);
+    const began = performance.now();
+    function record(data?: Reply) {
+      const sample = {
+        kind:
+          reference === "aws"
+            ? "AWS"
+            : reference === "docs"
+              ? "Docs"
+              : "Guides",
+        ms: performance.now() - began,
+        failed: !data,
+        partial: data?.complete === false,
+        workers: data?.shard_ms,
+      };
+      setSamples((old) => [...old.slice(-49), sample]);
     }
     get<Reply>(
       "/search?" +
-        new URLSearchParams({ q, scope:reference, mode: next, k: "8", explain: "true" }),
+        new URLSearchParams({
+          q,
+          scope: reference,
+          mode: next,
+          k: "8",
+          explain: "true",
+        }),
       signal,
     )
       .then((data) => {
-        if (!signal.aborted) {record(data);setReply(data)}
+        if (!signal.aborted) {
+          record(data);
+          setReply(data);
+        }
       })
       .catch((e) => {
-        if (!signal.aborted) {record();setError(e.message)}
+        if (!signal.aborted) {
+          record();
+          setError(e.message);
+        }
       })
       .finally(() => {
         if (!signal.aborted) setBusy(false);
@@ -196,8 +251,15 @@ export default function Home() {
       const url = new URL(location.href);
       run(
         url.searchParams.get("q") || "",
-        !url.searchParams.has("q") || url.searchParams.get("mode") === "hybrid" ? "hybrid" : "keyword",
-        false, url.searchParams.get("scope")==="aws"?"aws":url.searchParams.get("scope")==="docs"?"docs":"guides",
+        !url.searchParams.has("q") || url.searchParams.get("mode") === "hybrid"
+          ? "hybrid"
+          : "keyword",
+        false,
+        url.searchParams.get("scope") === "aws"
+          ? "aws"
+          : url.searchParams.get("scope") === "docs"
+            ? "docs"
+            : "guides",
       );
     };
     function key(e: KeyboardEvent) {
@@ -246,8 +308,8 @@ export default function Home() {
     sourceRequest.current?.abort();
     const ctrl = new AbortController();
     sourceRequest.current = ctrl;
-    if(aws||docs){
-      setReader({title:doc.title,body:doc.snippet,source:doc.source});
+    if (aws || docs) {
+      setReader({ title: doc.title, body: doc.snippet, source: doc.source });
       dialog.current?.showModal();
       return;
     }
@@ -284,7 +346,7 @@ export default function Home() {
           aria-label="QueryMesh home"
           onClick={(e) => {
             e.preventDefault();
-            run("", "hybrid",true,"guides");
+            run("", "hybrid", true, "guides");
           }}
         >
           <img src="/querymesh.svg" alt="" width="62" height="54" />
@@ -300,8 +362,8 @@ export default function Home() {
             <Icon name="docs" />
             Docs
           </button>
-          <Library query={reply?.query||""} href={link(query,mode,scope)}/>
-          <Dashboard rows={samples}/>
+          <Library query={reply?.query || ""} href={link(query, mode, scope)} />
+          <Dashboard rows={samples} />
           <a
             href="https://github.com/veereshawaralli/QueryMesh"
             target="_blank"
@@ -325,7 +387,12 @@ export default function Home() {
         </nav>
       </header>
       <main className="shell">
-        {home ? <div className="tide art" aria-hidden="true" /> : null}
+        {home && (
+          <>
+            <div className="tide art" aria-hidden="true" />
+            <Ambient />
+          </>
+        )}
         <section className="intro">
           {!home && <div className="vortex art" aria-hidden="true" />}
           <h1>
@@ -341,13 +408,40 @@ export default function Home() {
           </h1>
           <p className="lede">
             {home
-              ? "Search smarter. Scale further."
-              : aws ? "Search operations, types and fields across 459 services." : "Search developer docs in plain English."}
+              ? docs
+                ? "Python, Java, React, Docker and Kubernetes"
+                : aws
+                  ? "102,000 entries across 459 AWS services"
+                  : "Search smarter. Scale further."
+              : aws
+                ? "Search operations, types and fields across 459 services."
+                : "Search developer docs in plain English."}
           </p>
           <div className="scope" role="group" aria-label="Collection">
-            {["guides","aws","docs"].map(ref=><button key={String(ref)} aria-pressed={ref===scope}
-              onClick={()=>{if(ref!==scope){run("",mode,true,ref);if(home)setDraft(draft)}}}>
-              {ref==="docs"?"Tech docs":ref==="aws"?"AWS reference":"Coding guides"}</button>)}
+            {["guides", "aws", "docs"].map((ref) => (
+              <button
+                key={String(ref)}
+                aria-pressed={ref === scope}
+                onClick={() => {
+                  if (ref !== scope) {
+                    run("", mode, true, ref);
+                    if (home) setDraft(draft);
+                  }
+                }}
+              >
+                <Icon
+                  name={
+                    ref === "docs" ? "globe" : ref === "aws" ? "layers" : "docs"
+                  }
+                  size={17}
+                />
+                {ref === "docs"
+                  ? "Tech docs"
+                  : ref === "aws"
+                    ? "AWS reference"
+                    : "Coding guides"}
+              </button>
+            ))}
           </div>
           <form
             className="input"
@@ -358,33 +452,79 @@ export default function Home() {
             }}
           >
             {home ? (
-              <button className="aiSwitch" aria-pressed={mode==="hybrid"} type="button"
-                aria-label="AI search" title="Toggle AI search" onClick={()=>setMode(mode==="hybrid"?"keyword":"hybrid")}>
-                <span aria-hidden="true" />AI
+              <button
+                className="aiSwitch"
+                aria-pressed={mode === "hybrid"}
+                type="button"
+                aria-label="AI search"
+                title="Toggle AI search"
+                onClick={() =>
+                  setMode(mode === "hybrid" ? "keyword" : "hybrid")
+                }
+              >
+                <span aria-hidden="true" />
+                AI
               </button>
-            ) : <Icon name="search" size={28} />}
+            ) : (
+              <Icon name="search" size={28} />
+            )}
             <input
               ref={input}
               type="text"
               aria-label="Search developer documents"
               value={draft}
-              placeholder={docs?"Python, Java, React, Docker, Kubernetes":aws?"Search 102,000 AWS entries":mode==="hybrid"?"Describe your coding problem":"Search keywords or API names"}
+              placeholder={
+                docs
+                  ? "Search official documentation"
+                  : aws
+                    ? "Find an AWS operation or field"
+                    : mode === "hybrid"
+                      ? "Describe your coding problem"
+                      : "Search keywords or API names"
+              }
               maxLength={180}
               autoComplete="off"
               spellCheck={false}
-              role="combobox" aria-autocomplete="list" aria-expanded={!!options.length}
-              aria-controls="choices" aria-activedescendant={active>=0?"choice-"+active:undefined}
-              onBlur={()=>{setEditing(false);activate(-1)}}
-              onChange={(e) => {setDraft(e.target.value);setEditing(true);activate(-1)}}
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={!!options.length}
+              aria-controls="choices"
+              aria-activedescendant={
+                active >= 0 ? "choice-" + active : undefined
+              }
+              onBlur={() => {
+                setEditing(false);
+                activate(-1);
+              }}
+              onChange={(e) => {
+                setDraft(e.target.value);
+                setEditing(true);
+                activate(-1);
+              }}
               onKeyDown={(e) => {
-                if(options.length){
-                  if(e.key==="Escape"){e.preventDefault();setEditing(false);activate(-1);return}
-                  if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+                if (options.length) {
+                  if (e.key === "Escape") {
                     e.preventDefault();
-                    activate(e.key==="ArrowDown"?(active+1)%options.length:active<=0?options.length-1:active-1);
+                    setEditing(false);
+                    activate(-1);
                     return;
                   }
-                  if(e.key==="Enter" && options[active]){e.preventDefault();run(options[active],mode);return}
+                  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                    e.preventDefault();
+                    activate(
+                      e.key === "ArrowDown"
+                        ? (active + 1) % options.length
+                        : active <= 0
+                          ? options.length - 1
+                          : active - 1,
+                    );
+                    return;
+                  }
+                  if (e.key === "Enter" && options[active]) {
+                    e.preventDefault();
+                    run(options[active], mode);
+                    return;
+                  }
                 }
                 if (draft === query) step(e, -1);
                 if (e.key === "Escape") {
@@ -408,17 +548,33 @@ export default function Home() {
               <kbd>/</kbd>
             )}
             <button className="submit" type="submit" aria-label="Search">
-              <Icon name="search" size={24} />
+              <Icon name={draft ? "arrow" : "search"} size={24} />
             </button>
-            <div id="choices" role="listbox" aria-label="Suggestions" hidden={!options.length}>
-              {options.map((text,i)=><button key={text} type="button" role="option" tabIndex={-1}
-                onMouseDown={e=>e.preventDefault()} onClick={()=>run(text,mode)}
-                id={"choice-"+i} aria-selected={i===active}>{text}</button>)}
+            <div
+              id="choices"
+              role="listbox"
+              aria-label="Suggestions"
+              hidden={!options.length}
+            >
+              {options.map((text, i) => (
+                <button
+                  key={text}
+                  type="button"
+                  role="option"
+                  tabIndex={-1}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => run(text, mode)}
+                  id={"choice-" + i}
+                  aria-selected={i === active}
+                >
+                  {text}
+                </button>
+              ))}
             </div>
           </form>
-          <div className="examples">
+          <div className="examples" key={scope}>
             {!home && <span>Try</span>}
-            {(docs?library:aws?cloud:examples)
+            {(docs ? library : aws ? cloud : examples)
               .slice(home ? 0 : 1, home ? 3 : 4)
               .map(([name, text, icon]) => (
                 <button key={name} onClick={() => run(text, mode)}>
@@ -432,8 +588,20 @@ export default function Home() {
           <section className="panel" aria-label="Results" aria-busy={busy}>
             {busy ? (
               <p role="status" className="empty">
-                {docs?"Searching official documentation…":aws ? "Searching three AWS reference shards…" : mode==="hybrid" ? <>Searching with MiniLM… The first search loads a 23 MB model.{" "}
-                   <button onClick={()=>run(query,"keyword")}>Use keywords now</button></> : "Searching the index…"}
+                {docs ? (
+                  "Searching official documentation…"
+                ) : aws ? (
+                  "Searching three AWS reference shards…"
+                ) : mode === "hybrid" ? (
+                  <>
+                    Searching with MiniLM… The first search loads a 23 MB model.{" "}
+                    <button onClick={() => run(query, "keyword")}>
+                      Use keywords now
+                    </button>
+                  </>
+                ) : (
+                  "Searching the index…"
+                )}
               </p>
             ) : error ? (
               <div className="empty" role="alert">
@@ -451,13 +619,16 @@ export default function Home() {
                   )}
                   {reply.requested_mode !== reply.mode && (
                     <p className="warning">
-                      AI model unavailable. Showing keyword results. Select AI search to retry.
+                      AI model unavailable. Showing keyword results. Select AI
+                      search to retry.
                     </p>
                   )}
-                  {reply.semantic_check?.exact_api && (
-                    <p className="warning">Exact API match. Showing results for this identifier.</p>
-                  )}
-                  {!docs && reply.mode==="hybrid" && reply.results.length>0 && <Answer reply={reply} open={openSource}/>}
+
+                  {!docs &&
+                    reply.mode === "hybrid" &&
+                    reply.results.length > 0 && (
+                      <Answer reply={reply} open={openSource} />
+                    )}
                   <div className="bench">
                     <div className="list">
                       <div className="flex items-center justify-between gap-3 listhead">
@@ -474,7 +645,13 @@ export default function Home() {
                                 aria-pressed={reply.mode === m}
                                 onClick={() => run(query, m)}
                               >
-                                {m==="hybrid"?(docs?"Hybrid":aws?"AI answer":"AI search"):"Keyword"}
+                                {m === "hybrid"
+                                  ? docs
+                                    ? "Hybrid"
+                                    : aws
+                                      ? "AI answer"
+                                      : "AI search"
+                                  : "Keyword"}
                               </button>
                             ))}
                           </div>
@@ -495,9 +672,8 @@ export default function Home() {
                                 {String(i + 1).padStart(2, "0")}
                               </span>
                               <span className="truncate">
-                                {docs||aws?r.title:r.api || r.title}
+                                {docs || aws ? r.title : r.api || r.title}
                               </span>
-                              
                             </button>
                           </li>
                         ))}
@@ -516,9 +692,19 @@ export default function Home() {
                                 " / " + item.topic.split("·")[1]}
                             </span>
                           </div>
-                          {docs?<a href={item.source} target="_blank" rel="noreferrer">Open docs ↗</a>:<button onClick={() => openSource(item)}>
-                            View source <Icon name="external" size={16} />
-                          </button>}
+                          {docs ? (
+                            <a
+                              href={item.source}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Open docs ↗
+                            </a>
+                          ) : (
+                            <button onClick={() => openSource(item)}>
+                              View source <Icon name="external" size={16} />
+                            </button>
+                          )}
                         </div>
                         <h2>{item.title}</h2>
                         <p className="snippet">
@@ -544,20 +730,40 @@ export default function Home() {
                       <div className="empty">
                         {reply.semantic_check?.abstained ? (
                           <div role="status">
-                            <b>No strong match{reply.complete ? "." : " on the available shards."}</b>
-                            <p>Try a specific API name or search the words directly.</p>
-                            <button onClick={() => run(query, "keyword")}>Try keyword search</button>
+                            <b>
+                              No strong match
+                              {reply.complete
+                                ? "."
+                                : " on the available shards."}
+                            </b>
+                            <p>
+                              Try a specific API name or search the words
+                              directly.
+                            </p>
+                            <button onClick={() => run(query, "keyword")}>
+                              Try keyword search
+                            </button>
                           </div>
-                        ) : <><b>No matches found.</b> Try an API name or another example.</>}
+                        ) : (
+                          <>
+                            <b>No matches found.</b> Try an API name or another
+                            example.
+                          </>
+                        )}
                       </div>
                     )}
                   </div>
                   <div className="meta">
                     <span>
-                      {reply.elapsed_ms.toFixed(1)} ms ·{" "}{reply.cache && reply.cache!=="miss"?reply.cache+" cache · ":""}
+                      {reply.elapsed_ms.toFixed(1)} ms ·{" "}
+                      {reply.cache && reply.cache !== "miss"
+                        ? reply.cache + " cache · "
+                        : ""}
                       {reply.responded.length + reply.missing.length > 1
                         ? "Shards " + reply.responded.join(", ")
-                        : docs?"Documentation index":"Browser index"}{" "}
+                        : docs
+                          ? "Documentation index"
+                          : "Browser index"}{" "}
                       · {reply.version.slice(0, 7)}
                     </span>
                     <button onClick={() => copy(location.href, "Link")}>
@@ -600,7 +806,7 @@ export default function Home() {
               )}
               {reader.source && (
                 <a href={reader.source} target="_blank" rel="noreferrer">
-                  Open reference 
+                  Open reference
                 </a>
               )}
             </>
@@ -617,16 +823,29 @@ export default function Home() {
                 the scoring breakdown or “View source” for the full article.
               </p>
               <p>
-                AWS reference sends your query to the Python search service. The index includes 102,000 operations, types and fields. AI answers use MiniLM on your device to select and cite source sentences.{" "}
-                {info ? info.documents + " documents indexed. " : ""}The coding guide
-                collection contains original sample articles. Keyword search
-                uses BM25.{" "}
+                Coding guides searches {info?.documents || 60} original articles
+                in this browser. AWS reference searches 102,000 operations,
+                types and fields. Tech docs searches official page titles and
+                API names. AWS and Tech docs send your query to QueryMesh for
+                ranking. In hybrid mode they combine keyword matches and latent
+                vectors.
+              </p>
+              <p>
+                Follow-ups use the built-in browser model where available, with
+                matching source sentences as a fallback. Bookmarks and optional
+                history stay on this device.
+              </p>
+              <p>
                 {info?.hybrid
-                  ? "AI search combines keyword scores and meaning with MiniLM. The first AI search downloads about 23 MB. Inference runs on your device. Select the AI button to toggle it, or choose Keyword in the results."
+                  ? "Coding guide AI search combines keyword scores and meaning with MiniLM. The first AI search downloads about 23 MB. Inference runs on your device. Select the AI button to toggle it, or choose Keyword in the results."
                   : "Search runs in this browser."}
               </p>
-              <p><a href="/api-docs.html">Developer API &amp; status ↗</a></p>
-              <a href="/ai/NOTICE.txt" target="_blank" rel="noreferrer">Model credits</a>
+              <p>
+                <a href="/api-docs.html">Developer API &amp; status ↗</a>
+              </p>
+              <a href="/ai/NOTICE.txt" target="_blank" rel="noreferrer">
+                Model credits
+              </a>
             </>
           )}
         </section>

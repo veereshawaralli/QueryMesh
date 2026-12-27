@@ -21,6 +21,8 @@ def probe():
     assert result["complete"] and result["responded"] == [0, 1, 2]
     assert result["results"][0]["id"] == "dynamodb/operation/PutItem"
     assert result["version"] == health["version"]
+    docs = json.loads(get("/api/docs?q=React+useState&mode=hybrid"))
+    assert docs["results"][0]["source"].startswith("https://react.dev/")
     assert b"Developer API" in get("/api-docs.html")
     print(url, health, result["elapsed_ms"], "ms")
 

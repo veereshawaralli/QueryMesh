@@ -49,17 +49,23 @@ export default function Chat({
       let answer = "";
       const model = engine();
       if (native && model) {
-        answer = await generate(
-          model,
-          questionPrompt(
-            doc.title + "\n" + doc.snippet + "\n" + doc.code,
-            q,
-            history,
-          ),
-          ctrl.signal,
-        );
-        setMode("available");
-      } else {
+        try {
+          answer = await generate(
+            model,
+            questionPrompt(
+              doc.title + "\n" + doc.snippet + "\n" + doc.code,
+              q,
+              history,
+            ),
+            ctrl.signal,
+          );
+          setMode("available");
+        } catch {
+          ctrl.signal.throwIfAborted();
+          setMode("unavailable");
+        }
+      }
+      if (!answer) {
         const spans = doc.snippet
           .split(/(?<=[.!?])\s+/)
           .filter(Boolean)
@@ -93,7 +99,7 @@ export default function Chat({
       <summary>{native ? "Ask on this device" : "Ask a follow-up"}</summary>
       <p>
         {native
-          ? "Generated locally. Verify each answer against the reference."
+          ? "Uses your browser’s AI model. Verify answers against the reference."
           : "Passage mode · This browser has no active local generator. Follow-ups show matching source sentences."}
       </p>
       {mode === "downloadable" && (

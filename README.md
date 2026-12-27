@@ -8,9 +8,23 @@ QueryMesh helps you find the right API when you remember the problem but have fo
 
 Try [resuming an interrupted file transfer](https://www.querymesh.tech/?q=How+can+I+continue+a+file+transfer+after+it+was+interrupted%3F&mode=hybrid). Compare AI search with Keyword and open **Why this result?** to see how the ranking changed.
 
+## QueryMesh V2
+
+- [Tech docs](https://www.querymesh.tech/?scope=docs&q=React+useState&mode=hybrid) searches official titles, symbols and links for Python, Java, React, Docker and Kubernetes. The initial snapshot contains 11,149 links. These are a directory of references, separate from AWS and the local guides.
+- The Python hybrid ranker combines text scores with 128-bit signatures from a TF-IDF latent semantic projection. The AWS operation matcher interprets service-specific verbs and nouns. Inspect the [local load test](ci/BENCHMARK.md) for the measured scope and limitations.
+- The AI answer starts with a sourced passage. Open the follow-up control to generate an answer using a supported browser's local LanguageModel API. A download may be needed. Other browsers use MiniLM passage matching. No paid inference API is used.
+- Open the bookmark icon to save a search or enable history. Guest and Google profiles use separate browser storage. Google user info comes from the Google OAuth popup. Access tokens stay in memory during the profile request. This is a local profile selector, without a server session, cloud sync or private server resources. Anyone with access to browser storage can read saved entries.
+- The Performance panel checks all three workers every 30 seconds while visible. The scheduled GitHub probe runs hourly. Cached results can be up to 60 seconds old. Health checks always query live workers.
+
+## Deployment settings
+
+The public Google web client ID can be overridden with `GOOGLE_CLIENT_ID`. Register the site's exact HTTPS origin for Google Identity Services. While the OAuth app is in testing, check the test user list. Never commit a client secret.
+
+The Docker Compose coordinator uses Redis on its internal network. For Vercel set both `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in the project's private environment settings and redeploy. Without a remote service the coordinator keeps a bounded in-memory cache. Query and token fields are excluded from stored values. The query travels in URLs and can appear in logs.
+
 ## Run the current site
 
-With Python 3.12, run `python -m mesh.dev` from the repository root. Visit http://127.0.0.1:8080. The Python service uses the standard library and the checked-in export. For four containers, run `docker compose up --build`. The coordinator is bound to loopback and the workers stay on the internal network. Run `docker compose down` when finished.
+With Python 3.12, run `python -m mesh.dev` from the repository root. Visit http://127.0.0.1:8080. The standalone Python service uses the standard library and the checked-in export. For the four Python services and Redis, run `docker compose up --build`. The coordinator is bound to loopback and the workers stay on the internal network. Run `docker compose down` when finished.
 
 The hosted Python coordinator sends each AWS query to three Vercel functions concurrently. A four-second deadline bounds the wait for workers. Check `complete` and `missing` on every response. The hosted coordinator targets the canonical production workers, including from previews. Run the local cluster when changing the snapshot. The coding guides use an independent in-browser index.
 
@@ -18,7 +32,7 @@ The hosted Python coordinator sends each AWS query to three Vercel functions con
 
 - **Guide AI search** combines MiniLM sentence similarity and BM25 keyword matches using reciprocal rank fusion. Exact API names have priority. The app can withhold weak results.
 - The first AI search downloads approximately 23 MB of model files. A browser worker processes the query locally. Keyword search also works without loading the model.
-- AWS retrieval uses distributed BM25 and exact name boosts. In AI mode, both collections use the browser model to select up to two relevant sentences from the top source. The answer is extractive. Use [1] to inspect its source. There is no external LLM service.
+- AWS retrieval uses distributed BM25 and exact name boosts. In AI mode, both collections use the browser model to select up to two relevant sentences from the top source. The answer is extractive. Use [1] to inspect its source. Optional generation runs on compatible devices.
 - Autocomplete runs locally. The Performance panel tracks the most recent 50 retrievals in the current tab and discards them on reload. It excludes answer generation time.
 - The app puts the query in the URL for sharing, so keep private information out of searches.
 - [Web source](web/) contains the Next.js and TypeScript interface, the article index and the quantized model. [public](public/) contains the compiled production site. The original root HTML and CSS are the earlier landing page.

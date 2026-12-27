@@ -30,3 +30,15 @@ test("generator session is disposed even when cancelled", async () => {
   await assert.rejects(generate(model, "question", ctrl.signal));
   assert.equal(closed, true);
 });
+test("discard models which just echo the prompt", async () => {
+  const model = {
+    availability: async () => "available",
+    create: async () => ({
+      prompt: async (s: string) => "Echo " + s,
+      destroy: () => {},
+    }),
+  };
+  await assert.rejects(
+    generate(model, "test prompt", new AbortController().signal),
+  );
+});

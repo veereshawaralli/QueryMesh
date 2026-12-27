@@ -1,7 +1,7 @@
 name: Verify QueryMesh
 on:
   push:
-    branches: [main, release/querymesh-search]
+    branches: [main, release/querymesh-search, release/querymesh-v2]
   pull_request:
   workflow_dispatch:
   schedule:

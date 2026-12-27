@@ -1,9 +1,7 @@
 export type Turn = { question: string; answer: string };
 export type LanguageAPI = {
   availability: () => Promise<string>;
-  create: (options: {
-    signal: AbortSignal;
-  }) => Promise<{
+  create: (options: { signal: AbortSignal }) => Promise<{
     prompt: (s: string, opts: { signal: AbortSignal }) => Promise<string>;
     destroy: () => void;
   }>;
@@ -32,7 +30,8 @@ export async function generate(
   try {
     const answer = (await session.prompt(prompt, { signal })).trim();
     signal.throwIfAborted();
-    if (!answer) throw Error("empty answer");
+    if (!answer || answer.includes(prompt.slice(0, 100)))
+      throw Error("No generated answer");
     return answer;
   } finally {
     session.destroy();

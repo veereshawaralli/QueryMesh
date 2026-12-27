@@ -23,6 +23,9 @@ code{color:#d6e7ff}pre{font-size:14px;max-height:24em}footer{margin:36px 0}
 <pre id="response" hidden aria-live="polite"></pre>
 <p>Results include an identifier, rank score, description excerpt and link to the versioned service model. Ranking uses BM25 with exact service and identifier boosts. The public endpoint returns references. The web interface separately extracts answers on the device.</p>
 <ul><li><b>200</b> Check <code>complete</code> before relying on results. <code>missing</code> lists unavailable workers. Times are in milliseconds.</li><li><b>400 or 414</b> Shorten the request or correct the parameters.</li><li><b>503</b> No worker responded. Retry with exponential backoff.</li></ul>
+<h2>GET /api/docs</h2>
+<p><a href="/api/docs?q=React+useState&amp;mode=hybrid">Try React useState</a>. Search titles and API names from Python, Java, React, Docker and Kubernetes. The returned links open official documentation.</p>
+<p>Both search endpoints accept <code>mode=keyword</code> (default) or <code>mode=hybrid</code>. Hybrid retrieval adds similarity from latent vectors. The AWS endpoint also matches common actions to operation names and can reuse complete responses for 60 seconds. A cached response contains no fresh worker timings.</p>
 <h2>GET /api/health</h2>
 <p><a href="/api/health">Check service health</a> with a known S3 lookup. HTTP 200 requires all workers and the expected first result. A degraded service returns 503.</p>
 <p>Keep secrets out of queries. URLs can appear in browser and service logs. Avoid bulk requests. No uptime guarantee is provided.</p>

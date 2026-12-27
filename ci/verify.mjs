@@ -8,8 +8,9 @@ assert.equal(meta.shards.reduce((x,y)=>x+y),meta.count);
 for(const [n,digest] of meta.sha256.entries()){
  assert.equal(createHash("sha256").update(read("mesh/data/"+n+".pack")).digest("hex"),digest);
 }
+for(const name of ['aws.vec','docs.vec','services.json','catalog.gz'])assert.ok(statSync("mesh/data/"+name).size>0);
 const html=read('public/index.html','utf8');
-assert.ok(html.includes("AWS reference"));
+assert.ok(html.includes("AWS reference") && html.includes("Tech docs"));
 for(const [,p] of html.matchAll(/(?:href|src)="(\/_next\/[^"]+)"/g))assert.ok(statSync("public"+p).size);
 for(const name of ["api-docs.html","openapi.json","operations.json","ai/run.js","ai/words.json","querymesh.svg"]){
  assert.ok(read('web/public/'+name).equals(read('public/'+name)),name);
