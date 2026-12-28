@@ -1,4 +1,11 @@
 const shapes = {
+  sparkle: (
+    <path d="M10 3Q11 12 19 12Q11 13 10 22Q9 13 1 12Q9 11 10 3ZM19 1V7M16 4h6" />
+  ),
+  terminal: <path d="M4 5l7 7-7 7m9 0h7" strokeWidth="2" />,
+  bookmark: <path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z" />,
+  pause: <path d="M8 5v14M16 5v14" strokeWidth="3" />,
+  play: <path d="M6 4l13 8-13 8Z" fill="currentColor" />,
   search: (
     <>
       <circle cx="10.5" cy="10.5" r="7.5" />

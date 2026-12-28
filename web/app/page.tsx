@@ -5,7 +5,8 @@ import snapshot from "./snapshot.json";
 const guides = snapshot.docs.flatMap((d) => [d.api, d.title]);
 import CosmicOrbit from "./cosmic-orbit";
 import NightSky from "./night-sky";
-import Library from "./library";
+import Library, { useAccount } from "./library";
+import ExampleAnswer from "./example-answer";
 import Dashboard from "./performance";
 import type { Sample } from "./stats";
 import Answer from "./answer";
@@ -126,6 +127,11 @@ export default function Home() {
     docs = scope === "docs";
   const [draft, setDraft] = useState(""),
     [query, setQuery] = useState("");
+  const placeholder = docs
+    ? "Search official documentation"
+    : aws
+      ? "Find an AWS operation or field"
+      : "Describe your coding problem";
   const [cloudNames, setCloudNames] = useState<string[]>([]);
   const [editing, setEditing] = useState(false);
   const [active, activate] = useState(-1);
@@ -136,7 +142,7 @@ export default function Home() {
         .then(setCloudNames)
         .catch(() => {});
   }, [aws, cloudNames.length]);
-  const options = editing
+  const suggestions = editing
     ? suggest(
         draft,
         docs ? library.map((t) => t[1]) : aws ? cloudNames : guides,
@@ -165,6 +171,37 @@ export default function Home() {
   const item = reply?.results[selected];
   const home = !query;
   const searchHref = link(query, mode, scope);
+  const accountState = useAccount(reply?.query || "", searchHref);
+  const { saved, bookmark, history: previous, track } = accountState.shelf;
+  const showRecent = home && editing && !draft && track;
+  const recent = showRecent
+    ? previous
+        .filter(
+          (e) =>
+            (new URLSearchParams(e.href.slice(2)).get("scope") || "guides") ===
+            scope,
+        )
+        .slice(0, 4)
+    : [];
+  const options = showRecent ? recent.map((entry) => entry.q) : suggestions;
+  function showHistory() {
+    if (home && !draft) setEditing(true);
+  }
+  function chooseOption(index: number) {
+    const entry = recent[index];
+    if (!entry) {
+      run(options[index], mode);
+      return;
+    }
+    const params = new URLSearchParams(entry.href.slice(2));
+    run(
+      params.get("q") || entry.q,
+      params.get("mode") === "hybrid" ? "hybrid" : "keyword",
+      true,
+      scope,
+      params.get("result") || "",
+    );
+  }
   const resultHref = link(query, mode, scope, item?.id);
   const [target, setTarget] = useState("");
   const missingResult = !!target && !!reply && item?.id !== target;
@@ -233,10 +270,7 @@ export default function Home() {
     dialog.current?.close();
     manualCopy.current?.close();
     setBusy(!!q);
-    if (!q) {
-      input.current?.focus();
-      return;
-    }
+    if (!q) return;
     const began = performance.now();
     function record(data?: Reply) {
       const sample = {
@@ -429,6 +463,7 @@ export default function Home() {
             <Icon name={light ? "moon" : "sun"} size={23} />
           </button>
           <Library
+            accountState={accountState}
             query={reply?.query || ""}
             href={searchHref}
             result={item && { q: item.title, href: resultHref }}
@@ -447,7 +482,9 @@ export default function Home() {
           <h1>
             {home ? (
               <>
-                Query<span>Mesh</span>
+                Find the code.
+                <br />
+                <span>See the source.</span>
               </>
             ) : (
               <>
@@ -455,18 +492,15 @@ export default function Home() {
               </>
             )}
           </h1>
-          <p className="lede">
-            {home
-              ? docs
-                ? "Python, Java, React, Docker and Kubernetes"
-                : aws
-                  ? "102,000 entries across 459 AWS services"
-                  : "Search smarter. Scale further."
-              : aws
+          {!home && (
+            <p className="lede">
+              {aws
                 ? "Search operations, types and fields across 459 services."
                 : "Search developer docs in plain English."}
-          </p>
+            </p>
+          )}
           <div className="scope" role="group" aria-label="Collection">
+            {home && <span className="scopeLead">Search</span>}
             {["guides", "aws", "docs"].map((ref) => (
               <button
                 key={String(ref)}
@@ -478,12 +512,18 @@ export default function Home() {
                   }
                 }}
               >
-                <Icon
-                  name={
-                    ref === "docs" ? "globe" : ref === "aws" ? "layers" : "docs"
-                  }
-                  size={17}
-                />
+                {!home && (
+                  <Icon
+                    name={
+                      ref === "docs"
+                        ? "globe"
+                        : ref === "aws"
+                          ? "layers"
+                          : "docs"
+                    }
+                    size={17}
+                  />
+                )}
                 {ref === "docs"
                   ? "Tech docs"
                   : ref === "aws"
@@ -511,11 +551,18 @@ export default function Home() {
                   setMode(mode === "hybrid" ? "keyword" : "hybrid")
                 }
               >
-                <span aria-hidden="true" />
-                AI
+                <Icon
+                  name={mode === "hybrid" ? "sparkle" : "search"}
+                  size={24}
+                />
               </button>
             ) : (
               <Icon name="search" size={28} />
+            )}
+            {home && !draft && mode === "hybrid" && !editing && (
+              <span aria-hidden="true" className="typedHint" key={scope}>
+                {placeholder}
+              </span>
             )}
             <input
               ref={input}
@@ -523,14 +570,12 @@ export default function Home() {
               aria-label="Search developer documents"
               value={draft}
               placeholder={
-                docs
-                  ? "Search official documentation"
-                  : aws
-                    ? "Find an AWS operation or field"
-                    : mode === "hybrid"
-                      ? "Describe your coding problem"
-                      : "Search keywords or API names"
+                mode === "keyword"
+                  ? "Search keywords or API names"
+                  : placeholder
               }
+              onFocus={showHistory}
+              onClick={showHistory}
               maxLength={180}
               autoComplete="off"
               spellCheck={false}
@@ -571,7 +616,7 @@ export default function Home() {
                   }
                   if (e.key === "Enter" && options[active]) {
                     e.preventDefault();
-                    run(options[active], mode);
+                    chooseOption(active);
                     return;
                   }
                 }
@@ -607,32 +652,63 @@ export default function Home() {
             >
               {options.map((text, i) => (
                 <button
-                  key={text}
+                  key={recent[i]?.href || text}
                   type="button"
                   role="option"
                   tabIndex={-1}
                   onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => run(text, mode)}
+                  onClick={() => chooseOption(i)}
                   id={"choice-" + i}
                   aria-selected={i === active}
                 >
+                  {showRecent && <span className="recentTag">Recent · </span>}
                   {text}
                 </button>
               ))}
             </div>
           </form>
           <div className="examples" key={scope}>
-            {!home && <span>Try</span>}
-            {(docs ? library : aws ? cloud : examples)
+            <span>Try</span>
+            {(docs
+              ? library
+              : aws
+                ? cloud
+                : home
+                  ? [
+                      examples[1],
+                      examples[0],
+                      ["S3 GetObject", "s3 GetObject", "layers"] as const,
+                    ]
+                  : examples
+            )
               .slice(home ? 0 : 1, home ? 3 : 4)
               .map(([name, text, icon]) => (
-                <button key={name} onClick={() => run(text, mode)}>
+                <button
+                  key={name}
+                  onClick={() =>
+                    run(
+                      text,
+                      mode,
+                      true,
+                      text === "s3 GetObject" ? "aws" : scope,
+                    )
+                  }
+                >
                   {home && <Icon name={icon} />}
                   {name}
                 </button>
               ))}
           </div>
         </section>
+        {home && (
+          <ExampleAnswer
+            mode={mode}
+            saved={saved}
+            bookmark={bookmark}
+            copy={copy}
+            run={(question, id) => run(question, mode, true, "guides", id)}
+          />
+        )}
         {!home && (
           <section className="panel" aria-label="Results" aria-busy={busy}>
             {busy ? (

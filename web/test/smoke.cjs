@@ -8,6 +8,7 @@ const assert = require("node:assert/strict");
   try {
     const page = await browser.newPage();
     await require("./header.cjs")(browser);
+    await require("./home.cjs")(browser);
     await require("./sharing.cjs")(browser);
     await require("./sync.cjs")(browser);
     const errors = [];

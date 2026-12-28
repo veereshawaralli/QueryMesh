@@ -17,18 +17,26 @@ type Google = {
 };
 const google = () => (window as Window & { google?: Google }).google;
 
+export function useAccount(query: string, href: string) {
+  const [profile, setProfile] = useState({ name: "Guest", sub: "guest" });
+  const [token, setToken] = useState("");
+  const shelf = useLibrary(profile.sub, token, query, href);
+  return { profile, setProfile, setToken, shelf };
+}
+
 export default function Library({
+  accountState,
   query,
   href,
   result,
 }: {
+  accountState: ReturnType<typeof useAccount>;
   query: string;
   href: string;
   result?: Entry;
 }) {
   const modal = useRef<HTMLDialogElement>(null);
-  const [profile, setProfile] = useState({ name: "Guest", sub: "guest" });
-  const [token, setToken] = useState("");
+  const { profile, setProfile, setToken, shelf } = accountState;
   const generation = useRef(0);
   const {
     saved,
@@ -44,7 +52,7 @@ export default function Library({
     refresh,
     bookmark,
     clear,
-  } = useLibrary(profile.sub, token, query, href);
+  } = shelf;
   const [id, setId] = useState("");
   const [auth, setAuth] = useState<"loading" | "ready" | "failed" | "pending">(
     "loading",
@@ -275,6 +283,7 @@ export default function Library({
         >
           <path d="M5 4q0-2 2-2h10q2 0 2 2v18l-7-5-7 5Z" />
         </svg>
+        <span className="savedLabel">Saved</span>
       </button>
       <dialog
         aria-labelledby="savedtitle"

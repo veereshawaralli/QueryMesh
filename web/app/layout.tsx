@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./home.css";
 import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "QueryMesh | Search smarter. Scale further.",
