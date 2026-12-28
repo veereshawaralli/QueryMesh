@@ -9,7 +9,7 @@ import Library, { useAccount } from "./library";
 import ExampleAnswer from "./example-answer";
 import Dashboard from "./performance";
 import type { Sample } from "./stats";
-import Answer from "./answer";
+import Answer, { usePassages } from "./answer";
 import Icon from "./icons";
 import { get, link, pieces } from "./client";
 import type { Mode, Reply, Result, Info } from "./client";
@@ -169,6 +169,21 @@ export default function Home() {
   const manualCopy = useRef<HTMLDialogElement>(null);
   const copyField = useRef<HTMLTextAreaElement>(null);
   const item = reply?.results[selected];
+  const answerReply =
+    !docs && reply?.mode === "hybrid" && reply.results.length
+      ? reply
+      : undefined;
+  const lines = usePassages(answerReply);
+  const snippet = item?.snippet
+    .split(/(?<=[.!?])\s+/)
+    .filter(
+      (sentence) =>
+        sentence !== item.code &&
+        !lines?.some(
+          (line) => line.index === selected && line.text === sentence,
+        ),
+    )
+    .join(" ");
   const home = !query;
   const searchHref = link(query, mode, scope);
   const accountState = useAccount(reply?.query || "", searchHref);
@@ -183,9 +198,15 @@ export default function Home() {
         )
         .slice(0, 4)
     : [];
-  const options = showRecent ? recent.map((entry) => entry.q) : suggestions;
-  function showHistory() {
-    if (home && !draft) setEditing(true);
+  const shortcuts = docs ? library : aws ? cloud : examples;
+  const showShortcuts = !home && editing && !draft;
+  const options = showRecent
+    ? recent.map((entry) => entry.q)
+    : showShortcuts
+      ? shortcuts.map((entry) => entry[1])
+      : suggestions;
+  function showChoices() {
+    if (!draft) setEditing(true);
   }
   function chooseOption(index: number) {
     const entry = recent[index];
@@ -203,6 +224,7 @@ export default function Home() {
     );
   }
   const resultHref = link(query, mode, scope, item?.id);
+  const savedResult = saved.some((entry) => entry.href === resultHref);
   const [target, setTarget] = useState("");
   const missingResult = !!target && !!reply && item?.id !== target;
 
@@ -211,7 +233,7 @@ export default function Home() {
     if (target && item?.id === target) {
       document
         .getElementById("hit-" + selected)
-        ?.scrollIntoView({ block: "nearest" });
+        ?.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
   }, [item, selected, target]);
 
@@ -271,6 +293,7 @@ export default function Home() {
     manualCopy.current?.close();
     setBusy(!!q);
     if (!q) return;
+    input.current?.blur();
     const began = performance.now();
     function record(data?: Reply) {
       const sample = {
@@ -471,66 +494,84 @@ export default function Home() {
         </nav>
       </header>
       <main className="shell">
-        {home && (
-          <>
-            {!light && <NightSky />}
-            <CosmicOrbit light={light} />
-          </>
-        )}
+        {!light && <NightSky />}
+        <CosmicOrbit light={light} />
         <section className="intro">
-          {!home && <div className="vortex art" aria-hidden="true" />}
-          <h1>
-            {home ? (
-              <>
-                Find the code.
-                <br />
-                <span>See the source.</span>
-              </>
-            ) : (
-              <>
-                Find the <span>right API.</span>
-              </>
-            )}
-          </h1>
-          {!home && (
-            <p className="lede">
-              {aws
-                ? "Search operations, types and fields across 459 services."
-                : "Search developer docs in plain English."}
-            </p>
+          {home ? (
+            <h1>
+              Find the code.
+              <br />
+              <span>See the source.</span>
+            </h1>
+          ) : (
+            <h1 className="sr-only">Search results for {query}</h1>
           )}
-          <div className="scope" role="group" aria-label="Collection">
-            {home && <span className="scopeLead">Search</span>}
-            {["guides", "aws", "docs"].map((ref) => (
-              <button
-                key={String(ref)}
-                aria-pressed={ref === scope}
-                onClick={() => {
-                  if (ref !== scope) {
-                    run("", mode, true, ref);
-                    if (home) setDraft(draft);
-                  }
-                }}
-              >
-                {!home && (
-                  <Icon
-                    name={
-                      ref === "docs"
-                        ? "globe"
-                        : ref === "aws"
-                          ? "layers"
-                          : "docs"
+          <div className="searchControls">
+            <div className="scope" role="group" aria-label="Collection">
+              {home && <span className="scopeLead">Search</span>}
+              {["guides", "aws", "docs"].map((ref) => (
+                <button
+                  key={String(ref)}
+                  aria-pressed={ref === scope}
+                  onClick={() => {
+                    if (ref !== scope) {
+                      run("", mode, true, ref);
+                      if (home) setDraft(draft);
                     }
-                    size={17}
-                  />
-                )}
-                {ref === "docs"
-                  ? "Tech docs"
-                  : ref === "aws"
-                    ? "AWS reference"
-                    : "Coding guides"}
-              </button>
-            ))}
+                  }}
+                >
+                  {!home && (
+                    <Icon
+                      name={
+                        ref === "docs"
+                          ? "globe"
+                          : ref === "aws"
+                            ? "layers"
+                            : "docs"
+                      }
+                      size={17}
+                    />
+                  )}
+                  {ref === "docs"
+                    ? "Tech docs"
+                    : ref === "aws"
+                      ? "AWS reference"
+                      : "Coding guides"}
+                </button>
+              ))}
+            </div>
+            {!home &&
+              (info?.hybrid ? (
+                <div className="tabs" role="group" aria-label="Search mode">
+                  {(["keyword", "hybrid"] as Mode[]).map((m) => {
+                    const label =
+                      m === "keyword"
+                        ? "Keyword"
+                        : docs
+                          ? "Hybrid"
+                          : aws
+                            ? "AI answer"
+                            : "AI search";
+                    return (
+                      <button
+                        key={m}
+                        aria-label={label}
+                        title={label}
+                        aria-pressed={(reply?.mode ?? mode) === m}
+                        onClick={() => run(draft.trim() || query, m)}
+                      >
+                        <Icon
+                          name={m === "hybrid" ? "sparkle" : "search"}
+                          size={16}
+                        />
+                        <span>{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <span className="small">Keyword</span>
+              ))}
           </div>
           <form
             className="input"
@@ -557,11 +598,19 @@ export default function Home() {
                 />
               </button>
             ) : (
-              <Icon name="search" size={28} />
+              <Icon
+                name={(reply?.mode ?? mode) === "hybrid" ? "sparkle" : "search"}
+                size={24}
+              />
             )}
             {home && !draft && mode === "hybrid" && !editing && (
               <span aria-hidden="true" className="typedHint" key={scope}>
                 {placeholder}
+              </span>
+            )}
+            {!home && draft && (
+              <span aria-hidden="true" className="queryMirror">
+                {draft}
               </span>
             )}
             <input
@@ -574,8 +623,8 @@ export default function Home() {
                   ? "Search keywords or API names"
                   : placeholder
               }
-              onFocus={showHistory}
-              onClick={showHistory}
+              onFocus={showChoices}
+              onClick={showChoices}
               maxLength={180}
               autoComplete="off"
               spellCheck={false}
@@ -633,6 +682,8 @@ export default function Home() {
                 aria-label="Clear query"
                 onClick={() => {
                   setDraft("");
+                  setEditing(true);
+                  activate(-1);
                   input.current?.focus();
                 }}
               >
@@ -662,43 +713,44 @@ export default function Home() {
                   aria-selected={i === active}
                 >
                   {showRecent && <span className="recentTag">Recent · </span>}
+                  {showShortcuts && <span className="recentTag">Try · </span>}
                   {text}
                 </button>
               ))}
             </div>
           </form>
-          <div className="examples" key={scope}>
-            <span>Try</span>
-            {(docs
-              ? library
-              : aws
-                ? cloud
-                : home
-                  ? [
+          {home && (
+            <div className="examples" key={scope}>
+              <span>Try</span>
+              {(docs
+                ? library
+                : aws
+                  ? cloud
+                  : [
                       examples[1],
                       examples[0],
                       ["S3 GetObject", "s3 GetObject", "layers"] as const,
                     ]
-                  : examples
-            )
-              .slice(home ? 0 : 1, home ? 3 : 4)
-              .map(([name, text, icon]) => (
-                <button
-                  key={name}
-                  onClick={() =>
-                    run(
-                      text,
-                      mode,
-                      true,
-                      text === "s3 GetObject" ? "aws" : scope,
-                    )
-                  }
-                >
-                  {home && <Icon name={icon} />}
-                  {name}
-                </button>
-              ))}
-          </div>
+              )
+                .slice(0, 3)
+                .map(([name, text, icon]) => (
+                  <button
+                    key={name}
+                    onClick={() =>
+                      run(
+                        text,
+                        mode,
+                        true,
+                        text === "s3 GetObject" ? "aws" : scope,
+                      )
+                    }
+                  >
+                    <Icon name={icon} />
+                    {name}
+                  </button>
+                ))}
+            </div>
+          )}
         </section>
         {home && (
           <ExampleAnswer
@@ -762,136 +814,174 @@ export default function Home() {
                     </p>
                   )}
 
-                  {!docs &&
-                    reply.mode === "hybrid" &&
-                    reply.results.length > 0 && (
-                      <Answer reply={reply} open={openSource} />
-                    )}
                   <div className="bench">
                     <div className="list">
-                      <div className="flex items-center justify-between gap-3 listhead">
+                      <div className="listhead">
                         <strong aria-live="polite">
                           <Icon name="layers" />
                           {reply.results.length}{" "}
                           {reply.results.length === 1 ? "result" : "results"}
                         </strong>
-                        {info?.hybrid ? (
-                          <div className="tabs">
-                            {(["keyword", "hybrid"] as Mode[]).map((m) => (
-                              <button
-                                key={m}
-                                aria-pressed={reply.mode === m}
-                                onClick={() => run(query, m)}
-                              >
-                                {m === "hybrid"
-                                  ? docs
-                                    ? "Hybrid"
-                                    : aws
-                                      ? "AI answer"
-                                      : "AI search"
-                                  : "Keyword"}
-                              </button>
-                            ))}
-                          </div>
-                        ) : (
-                          <span className="small">Keyword</span>
-                        )}
+                        <button
+                          onClick={() =>
+                            copy(location.origin + searchHref, "Search link")
+                          }
+                          aria-label="Copy search link"
+                          title="Copy search link"
+                        >
+                          <Icon name="link" size={18} />
+                        </button>
                       </div>
                       <ol>
                         {reply.results.map((r, i) => (
                           <li key={r.id}>
                             <button
+                              title={r.title}
                               id={"hit-" + i}
                               aria-pressed={i === selected}
                               onClick={() => selectResult(i)}
                               onKeyDown={(e) => step(e, i)}
                             >
-                              <span className="num">
+                              <span className="num" aria-hidden="true">
                                 {String(i + 1).padStart(2, "0")}
                               </span>
                               <span className="truncate">
                                 {docs || aws ? r.title : r.api || r.title}
                               </span>
+                              <Icon name="right" size={16} />
                             </button>
                           </li>
                         ))}
                       </ol>
                     </div>
-                    {item ? (
-                      <article className="reader" key={item.id + reply.mode}>
-                        <div className="row">
-                          <div className="flex min-w-0 items-center gap-2">
-                            <Icon name="docs" />
-                            <span className="truncate">
-                              {item.source
-                                ? new URL(item.source).hostname
-                                : item.topic}{" "}
-                              {item.topic.includes("·") &&
-                                " / " + item.topic.split("·")[1]}
-                            </span>
+                    <div
+                      className={
+                        selected === 0
+                          ? "resultDetail"
+                          : "resultDetail alternate"
+                      }
+                    >
+                      {answerReply && (
+                        <Answer
+                          reply={answerReply}
+                          lines={lines}
+                          open={openSource}
+                        />
+                      )}
+                      {item ? (
+                        <article className="reader" key={item.id + reply.mode}>
+                          <div className="row">
+                            <div className="flex min-w-0 items-center gap-2">
+                              <Icon name="docs" />
+                              <span className="truncate">
+                                {item.source
+                                  ? new URL(item.source).hostname
+                                  : item.topic}{" "}
+                                {item.topic.includes("·") &&
+                                  " / " + item.topic.split("·")[1]}
+                              </span>
+                            </div>
+                            <div className="sourceActions">
+                              {docs ? (
+                                <a
+                                  href={item.source}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  Open docs ↗
+                                </a>
+                              ) : (
+                                <button onClick={() => openSource(item)}>
+                                  View source <Icon name="external" size={16} />
+                                </button>
+                              )}
+                              <button
+                                title="Copy result link"
+                                aria-label="Copy result link"
+                                onClick={() =>
+                                  copy(
+                                    location.origin + resultHref,
+                                    "Result link",
+                                  )
+                                }
+                              >
+                                <Icon name="link" size={18} />
+                              </button>
+                              <button
+                                aria-label={
+                                  savedResult ? "Unsave source" : "Save source"
+                                }
+                                title={
+                                  savedResult ? "Unsave source" : "Save source"
+                                }
+                                aria-pressed={savedResult}
+                                onClick={() =>
+                                  bookmark(
+                                    { q: item.title, href: resultHref },
+                                    savedResult,
+                                  )
+                                }
+                              >
+                                <Icon name="bookmark" size={19} />
+                              </button>
+                            </div>
                           </div>
-                          {docs ? (
-                            <a
-                              href={item.source}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              Open docs ↗
-                            </a>
+                          <h2>{item.title}</h2>
+                          {snippet && (
+                            <p className="snippet">
+                              {pieces(snippet, reply.tokens).map(
+                                ({ text, hit }, i) =>
+                                  hit ? <mark key={i}>{text}</mark> : text,
+                              )}
+                            </p>
+                          )}
+                          {item.code && (
+                            <div className="codebox">
+                              <Icon name="terminal" size={18} />
+                              <Code text={item.code} />
+                              <button
+                                aria-label="Copy code"
+                                onClick={() => copy(item.code, "Code")}
+                              >
+                                <Icon name="copy" />
+                              </button>
+                            </div>
+                          )}
+                          <Explain item={item} />
+                        </article>
+                      ) : (
+                        <div className="empty">
+                          {reply.semantic_check?.abstained ? (
+                            <div role="status">
+                              <b>
+                                No strong match
+                                {reply.complete
+                                  ? "."
+                                  : " on the available shards."}
+                              </b>
+                              <p>
+                                Try a specific API name or search the words
+                                directly.
+                              </p>
+                              <button onClick={() => run(query, "keyword")}>
+                                Try keyword search
+                              </button>
+                            </div>
                           ) : (
-                            <button onClick={() => openSource(item)}>
-                              View source <Icon name="external" size={16} />
-                            </button>
+                            <>
+                              <b>No matches found.</b> Try an API name or
+                              another example.
+                            </>
                           )}
                         </div>
-                        <h2>{item.title}</h2>
-                        <p className="snippet">
-                          {pieces(item.snippet, reply.tokens).map(
-                            ({ text, hit }, i) =>
-                              hit ? <mark key={i}>{text}</mark> : text,
-                          )}
-                        </p>
-                        {item.code && (
-                          <div className="codebox">
-                            <Code text={item.code} />
-                            <button
-                              aria-label="Copy code"
-                              onClick={() => copy(item.code, "Code")}
-                            >
-                              <Icon name="copy" />
-                            </button>
-                          </div>
-                        )}
-                        <Explain item={item} />
-                      </article>
-                    ) : (
-                      <div className="empty">
-                        {reply.semantic_check?.abstained ? (
-                          <div role="status">
-                            <b>
-                              No strong match
-                              {reply.complete
-                                ? "."
-                                : " on the available shards."}
-                            </b>
-                            <p>
-                              Try a specific API name or search the words
-                              directly.
-                            </p>
-                            <button onClick={() => run(query, "keyword")}>
-                              Try keyword search
-                            </button>
-                          </div>
-                        ) : (
-                          <>
-                            <b>No matches found.</b> Try an API name or another
-                            example.
-                          </>
-                        )}
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
-                  <div className="meta">
+                  <div
+                    className="meta"
+                    title={"Index version " + reply.version.slice(0, 7)}
+                  >
+                    <Icon name="clock" size={14} />
                     <span>
                       {reply.elapsed_ms.toFixed(1)} ms ·{" "}
                       {reply.cache && reply.cache !== "miss"
@@ -901,29 +991,8 @@ export default function Home() {
                         ? "Shards " + reply.responded.join(", ")
                         : docs
                           ? "Documentation index"
-                          : "Browser index"}{" "}
-                      · {reply.version.slice(0, 7)}
+                          : "Browser index"}
                     </span>
-                    <div className="shareLinks">
-                      <button
-                        onClick={() =>
-                          copy(location.origin + searchHref, "Search link")
-                        }
-                      >
-                        <Icon name="link" size={15} />
-                        Copy search link
-                      </button>
-                      {item && (
-                        <button
-                          onClick={() =>
-                            copy(location.origin + resultHref, "Result link")
-                          }
-                        >
-                          <Icon name="link" size={15} />
-                          Copy result link
-                        </button>
-                      )}
-                    </div>
                   </div>
                 </>
               )

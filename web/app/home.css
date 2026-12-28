@@ -415,27 +415,27 @@
   }
 }
 @media (max-width: 620px) {
-  .home .nav .brand {
+  .app .nav .brand {
     gap: 4px;
     font-size: clamp(14px, 4vw, 19px);
   }
-  .home .nav .brand span {
+  .app .nav .brand span {
     display: inline;
   }
-  .home .nav nav {
+  .app .nav nav {
     gap: clamp(9px, 2.75vw, 17px);
   }
 }
 @media (max-width: 405px) {
-  .home .nav nav a[aria-label="GitHub"] {
+  .app .nav nav a[aria-label="GitHub"] {
     display: none;
   }
 }
 @media (max-width: 354px) {
-  .home .nav .brand span {
+  .app .nav .brand span {
     display: none;
   }
-  .home .nav nav .googleSignIn {
+  .app .nav nav .googleSignIn {
     padding: 0 8px;
   }
 }

@@ -52,6 +52,7 @@ module.exports = async function checkHome(browser) {
       const result = page.locator(".reader code").first();
       await result.waitFor();
       assert.equal(await result.textContent(), code);
+      if (n === 2) await require("./results.cjs")(page);
       await page.getByLabel("QueryMesh home").click();
       await card.waitFor();
     }

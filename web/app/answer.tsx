@@ -1,3 +1,4 @@
+import Icon from "./icons";
 import { useEffect, useState } from "react";
 import Chat from "./chat";
 import type { Reply, Result } from "./client";
@@ -6,15 +7,13 @@ import { similarities } from "./semantic";
 type Passage = { text: string; index: number };
 
 // Extract only whole sentences. Each one retains a pointer to the search hit.
-export default function Answer({
-  reply,
-  open,
-}: {
-  reply: Reply;
-  open: (doc: Result) => void;
-}) {
+export function usePassages(reply?: Reply) {
   const [lines, setLines] = useState<Passage[] | null>(null);
   useEffect(() => {
+    if (!reply) {
+      setLines(null);
+      return;
+    }
     const controller = new AbortController();
     const candidates = reply.results.slice(0, 1).flatMap((d, index) =>
       d.snippet
@@ -56,6 +55,18 @@ export default function Answer({
       });
     return () => controller.abort();
   }, [reply]);
+  return lines;
+}
+
+export default function Answer({
+  reply,
+  lines,
+  open,
+}: {
+  reply: Reply;
+  lines: Passage[] | null;
+  open: (doc: Result) => void;
+}) {
   if (!lines)
     return (
       <p className="summary" role="status">
@@ -71,8 +82,12 @@ export default function Answer({
   const first = reply.results[lines[0].index];
   return (
     <aside className="summary" aria-label="AI answer">
-      <strong>AI answer</strong>
-      <small>Extracted from {first.api || first.title}</small>
+      <div className="answerTitle">
+        <strong>
+          <Icon name="sparkle" size={21} /> AI answer
+        </strong>
+        <small>Extracted from {first.api || first.title}</small>
+      </div>
       <p>
         {lines.map((p) => p.text).join(" ")}{" "}
         <button

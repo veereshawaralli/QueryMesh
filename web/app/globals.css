@@ -219,60 +219,6 @@ h1 span {
 .examples button:hover {
   border-color: var(--muted);
 }
-.art {
-  pointer-events: none;
-  position: absolute;
-  z-index: -1;
-}
-.results .intro {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: clamp(368px, 33vw, 590px);
-  padding: 28px 0 42px;
-}
-.results h1 {
-  font-size: clamp(42px, 5.45vw, 93px);
-}
-.results .lede {
-  color: var(--muted);
-  font-size: clamp(18px, 1.84vw, 32px);
-}
-.results .input {
-  width: 52%;
-  margin: clamp(18px, 2.55vw, 44px) 0 0;
-  max-width: none;
-}
-.results .input input {
-  font-size: clamp(16px, 1.65vw, 29px);
-  font-weight: 530;
-}
-.results .examples {
-  justify-content: start;
-  margin-top: clamp(14px, 1.75vw, 30px);
-  gap: 1vw;
-}
-.results .examples span {
-  padding: 0 3px 0.1em 0.45em;
-  color: var(--muted);
-  font-size: clamp(14px, 1.21vw, 20px);
-}
-.results .examples button {
-  font-size: clamp(13px, 1.14vw, 20px);
-}
-.vortex {
-  top: -2%;
-  right: calc((100% - 100vw) / 2);
-  width: min(46.34vw, 800px);
-  aspect-ratio: 735/493;
-
-  mask-image:
-    linear-gradient(90deg, transparent, #000 3%),
-    linear-gradient(0deg, transparent, #000 6%, #000 94%, transparent);
-  mask-composite: intersect;
-}
 .panel {
   border: 1px solid var(--line);
   border-radius: clamp(17px, 1.6vw, 29px);
@@ -539,17 +485,6 @@ dialog a {
   .home .input {
     max-width: 78vw;
   }
-  .results .input {
-    width: 61%;
-  }
-  .results .intro {
-    min-height: 320px;
-  }
-  .vortex {
-    top: 4%;
-    width: 46%;
-    opacity: 0.8;
-  }
   .input {
     height: 64px;
     gap: 12px;
@@ -611,8 +546,7 @@ dialog a {
     font-size: clamp(16px, 4.6vw, 22px);
     margin-top: 0.55em;
   }
-  .home .input,
-  .results .input {
+  .home .input {
     width: 100%;
     max-width: none;
     margin-top: 32px;
@@ -635,14 +569,12 @@ dialog a {
   .input button:first-of-type:not(.submit) svg {
     width: 16px;
   }
-  .examples,
-  .results .examples {
+  .examples {
     flex-wrap: wrap;
     gap: 7px;
     margin-top: 17px;
   }
-  .examples button,
-  .results .examples button {
+  .examples button {
     font-size: clamp(11px, 2.98vw, 14px);
     padding: 0.52em 0.84em;
     gap: 0.35em;
@@ -650,29 +582,6 @@ dialog a {
   .examples button svg {
     width: 14px;
     height: 14px;
-  }
-  .results .intro {
-    min-height: 0;
-    padding: 34px 0 25px;
-  }
-  .vortex {
-    opacity: 0.6;
-    top: 0;
-    width: 58vw;
-    right: -17vw;
-    mask-image:
-      linear-gradient(90deg, transparent, #000 52%),
-      linear-gradient(0deg, transparent, #000 44%, #000 91%, transparent);
-  }
-  .results h1 {
-    font-size: clamp(28px, 8.2vw, 49px);
-  }
-  .results .lede {
-    font-size: clamp(13px, 3.63vw, 18px);
-    margin-top: 0.4em;
-  }
-  .results .input {
-    margin-top: 22px;
   }
   .bench {
     display: block;
@@ -712,8 +621,7 @@ dialog a {
   }
 }
 @media (max-width: 375px) {
-  .examples svg,
-  .results .examples span {
+  .examples svg {
     display: none;
   }
   .nav nav {
@@ -727,9 +635,6 @@ dialog a {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .vortex {
-    animation: drift 9s ease-in-out infinite alternate;
-  }
   .panel {
     animation: reveal 0.32s ease-out;
   }
@@ -737,11 +642,6 @@ dialog a {
     from {
       opacity: 0;
       transform: translateY(7px);
-    }
-  }
-  @keyframes drift {
-    to {
-      transform: translate(0, 1.6%) rotate(-1.5deg);
     }
   }
 }
@@ -958,17 +858,10 @@ dialog a {
   border: 1px solid var(--spark);
   border-radius: 10px;
 }
-.bookmarkActions,
-.shareLinks {
+.bookmarkActions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 16px;
-}
-.shareLinks button {
-  min-height: 32px;
-}
-.shareLinks button:last-child {
-  color: var(--spark);
 }
 .bookmarkActions {
   margin: 14px 0;
@@ -1424,14 +1317,6 @@ dialog a {
 .app .list li button:before {
   background: var(--spectrum);
 }
-.vortex:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--spectrum);
-  mask: url(/vortex.png) right 17.83% / 215.7823% auto no-repeat;
-  mask-mode: luminance;
-}
 .light .input {
   box-shadow:
     0 12px 35px -10px #973a002b,
@@ -1483,10 +1368,5 @@ dialog a {
   }
   .home .scope {
     margin-top: 22px;
-  }
-}
-@media (max-width: 700px) {
-  .vortex {
-    opacity: 0.27;
   }
 }
