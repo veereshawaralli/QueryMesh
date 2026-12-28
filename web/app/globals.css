@@ -29,18 +29,6 @@ body {
   padding-bottom: 30px;
   -webkit-font-smoothing: antialiased;
 }
-.app.light {
-  color-scheme: light;
-  --ink: #131820;
-  --muted: #495260;
-  --low: #515c72;
-  --bg: #f6f7f8;
-  --card: #fff;
-  --line: #c4ccd7;
-  --button: #e5e9ef;
-  --highlight: #dbeafa;
-  --spark: #153f7c;
-}
 button,
 summary,
 a {
@@ -133,9 +121,6 @@ h1 span {
   background: linear-gradient(172deg, #fff 10%, #d9dce2 48%, #73777e 82%);
   background-clip: text;
   color: transparent;
-}
-.light h1 span {
-  background-image: linear-gradient(160deg, #161a20 25%, #828895);
 }
 .lede {
   font-size: clamp(20px, 2.35vw, 42px);
@@ -233,30 +218,11 @@ h1 span {
 .examples button:hover {
   border-color: var(--muted);
 }
-.light .input,
-.light .examples button {
-  background: var(--card);
-  border-color: var(--line);
-  box-shadow: 0 4px 14px #1731520a;
-}
-.light .submit {
-  background: #202634;
-  color: white;
-}
-.light .input kbd {
-  background: var(--button);
-  color: var(--muted);
-}
 .art {
   pointer-events: none;
   position: absolute;
   z-index: -1;
   mix-blend-mode: screen;
-}
-.light .art {
-  filter: invert(1);
-  mix-blend-mode: multiply;
-  opacity: 0.72;
 }
 .tide {
   inset: 0;
@@ -1156,15 +1122,6 @@ dialog a {
 .summary .chat[open] summary:before {
   content: "−";
 }
-.light .ambient {
-  filter: invert(1);
-}
-.light .input:focus-within {
-  border-color: #3962a0;
-}
-.light .scope button:after {
-  background: #496794;
-}
 @media (max-width: 760px) {
   .home .intro {
     padding-top: clamp(60px, 15svh, 180px);
@@ -1350,5 +1307,217 @@ dialog a {
   }
   .nav nav a[aria-label="GitHub"] {
     display: none;
+  }
+}
+
+/* Daylight — use the wave's luminance as a stencil for coloured light. */
+:root:has(.app.light) {
+  background: #f7faff;
+  color-scheme: light;
+}
+.app.light {
+  color-scheme: light;
+  --ink: #102142;
+  --muted: #485d7b;
+  --low: #506783;
+  --bg: #f4f8ff;
+  --card: #fff;
+  --line: #d6e1f1;
+  --button: #eaf2ff;
+  --highlight: #dbeaff;
+  --spark: #2356c9;
+  background:
+    radial-gradient(
+      ellipse 50% 66% at 50% 25%,
+      #fff 10%,
+      #ffffffa6 55%,
+      transparent 100%
+    ),
+    radial-gradient(ellipse 60% 60% at 0% 83%, #ace8ff99, transparent 87%),
+    radial-gradient(ellipse 58% 74% at 100% 77%, #c9caffaa, transparent 85%),
+    linear-gradient(174deg, #f5f9ff 12%, #eff6ff 64%, #dce8ff);
+}
+.light h1 span {
+  background-image: linear-gradient(
+    112deg,
+    #1353c9 5%,
+    #307bf2 48%,
+    #6652de 98%
+  );
+}
+.light .brand img {
+  filter: brightness(0.76) sepia(0.52) hue-rotate(180deg) saturate(2.4)
+    contrast(1.15);
+}
+.light .nav nav .googleSignIn,
+.light .profileButton {
+  border-color: var(--line);
+  box-shadow: 0 3px 8px #255fba0b;
+}
+.light .art {
+  background: none;
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+.light .art:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    #1277ed 0%,
+    #12a8de 22%,
+    #2978fa 45%,
+    #6955ee 75%,
+    #558bfb 100%
+  );
+  mask: url(/tide.png) center bottom / 100% 100% no-repeat;
+  mask-mode: luminance;
+}
+.light .tide {
+  top: 6%;
+  bottom: -2%;
+}
+@media (min-width: 961px) {
+  .light .tide {
+    mask-size: 100% 100%;
+    mask-composite: intersect, add, add, add;
+    mask-image:
+      linear-gradient(to bottom, transparent 10%, #000 22%),
+      linear-gradient(to top, #000 31%, transparent 36%),
+      radial-gradient(ellipse 19% 60% at 0% 79%, #000 62%, transparent 99%),
+      radial-gradient(ellipse 19% 80% at 100% 76%, #000 63%, transparent 99%);
+  }
+}
+.light .vortex {
+  mask-image:
+    linear-gradient(90deg, transparent, #000 8%),
+    linear-gradient(0deg, transparent 1%, #000 14%, #000 85%, transparent 98%);
+}
+.light .vortex:before {
+  mask-image: url(/vortex.png);
+  mask-size: 215.7823% auto;
+  mask-position: right 17.83%;
+  opacity: 0.92;
+}
+.light .ambient {
+  filter: invert(1) sepia(1) saturate(6) hue-rotate(175deg);
+  opacity: 0.52;
+}
+.light .scope button[aria-pressed="true"] {
+  color: #1a52c5;
+}
+.light .scope button:after {
+  background: linear-gradient(90deg, #368dff, #6354ed);
+}
+.app.light .input {
+  background:
+    linear-gradient(110deg, #fff 5%, #ffffffec) padding-box,
+    linear-gradient(108deg, #b8d3ff, #d6e4fa 48%, #c8caf7) border-box;
+  border-color: transparent;
+  box-shadow:
+    0 18px 45px -14px #2759b430,
+    0 4px 12px -5px #2159ac12,
+    inset 0 2px 0 #ffffff;
+}
+.light .input:before {
+  background: linear-gradient(90deg, transparent, #acd6ff, transparent);
+  filter: none;
+}
+.app.light .input:focus-within {
+  border-color: #6da2ff;
+  box-shadow:
+    0 0 0 4px #5685f21a,
+    0 16px 38px -12px #326ed839;
+}
+.light .input input::placeholder {
+  color: #5e7290;
+}
+.light .input .aiSwitch[aria-pressed="true"] {
+  background: #eaf2ff;
+  color: #1c52c0;
+  border-color: #cfe3ff;
+}
+.light .input .aiSwitch[aria-pressed="true"] span {
+  background: #3272ff;
+  box-shadow: 0 0 0 3px #3074fe18;
+}
+.light .input .submit {
+  background: linear-gradient(135deg, #2782f6, #385de4 62%, #5942df);
+  box-shadow:
+    0 5px 14px -3px #2857d460,
+    inset 0 1px 1px #ffffff50;
+  color: white;
+}
+.light .input kbd {
+  background: #f4f7fd;
+  color: #536688;
+  border: 1px solid #e2eaf5;
+}
+.app.light .examples button {
+  border-color: #d4e1f5;
+  background: #ffffffda;
+  box-shadow: 0 4px 12px -4px #365a9520;
+  color: #273e61;
+}
+.light .examples button svg {
+  color: #3065d7;
+}
+.app.light .examples button:hover {
+  color: var(--spark);
+  background: white;
+  border-color: #93b9fd;
+  box-shadow: 0 6px 16px -4px #2c67cd28;
+}
+.light #choices,
+.light dialog,
+.light .panel {
+  box-shadow:
+    0 20px 52px -20px #294d9133,
+    0 4px 14px #285aa409;
+}
+.light dialog::backdrop {
+  background: #182e5559;
+  backdrop-filter: blur(8px);
+}
+.light .panel {
+  background: #fff;
+}
+.light .summary {
+  background: linear-gradient(106deg, #f0f7ff, #faf9ff);
+}
+.light .summary strong,
+.light .tabs button[aria-pressed="true"] {
+  color: var(--spark);
+}
+.light .tabs button:before {
+  display: none;
+}
+.light .list li button[aria-pressed="true"] {
+  background: linear-gradient(100deg, #e5f0ff, #f3f6ff);
+  color: #1749ab;
+}
+.light .warning {
+  color: #75400b;
+  background: #fff6df;
+}
+.light .nodes [data-down="true"] b {
+  color: #aa2533;
+}
+@media (max-width: 960px) {
+  .light .tide:before {
+    mask-size: 120% 84%;
+  }
+}
+@media (max-width: 700px) {
+  .light .tide:before {
+    mask-size: 174% 79%;
+  }
+  .light .tide {
+    top: 0;
+    bottom: 0;
+  }
+  .light .vortex {
+    opacity: 0.38;
   }
 }

@@ -28,6 +28,23 @@ module.exports = async function checkHeader(browser) {
       exact: true,
     });
     await button.waitFor();
+    const appearance = () =>
+      test.locator(".app").evaluate((el) => ({
+        scheme: getComputedStyle(el).colorScheme,
+        background: getComputedStyle(el).backgroundImage,
+        wave: getComputedStyle(el.querySelector(".tide")).backgroundImage,
+      }));
+    const night = await appearance();
+    await test.getByLabel("Use light theme").click();
+    const day = await appearance();
+    assert.equal(day.scheme, "light");
+    assert.notEqual(day.background, night.background);
+    assert.equal(
+      await test
+        .locator(".tide")
+        .evaluate((el) => getComputedStyle(el, "::before").maskMode),
+      "luminance",
+    );
     for (const width of [1440, 961, 801, 701, 621, 500, 390, 375, 320]) {
       await test.setViewportSize({ width, height: 800 });
       const rect = await button.boundingBox();
@@ -50,6 +67,11 @@ module.exports = async function checkHeader(browser) {
           clip: { x: 0, y: 0, width, height: 110 },
         });
     }
+    await test.reload({ waitUntil: "networkidle" });
+    await test.getByLabel("Use dark theme").waitFor();
+    assert.deepEqual(await appearance(), day);
+    await test.getByLabel("Use dark theme").click();
+    assert.deepEqual(await appearance(), night);
     assert.equal(await test.locator("dialog[open]").count(), 0);
     await button.click();
     await test.getByRole("button", { name: "Account for Test User" }).click();
