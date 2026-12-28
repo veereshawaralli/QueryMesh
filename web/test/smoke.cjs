@@ -8,6 +8,7 @@ const assert = require("node:assert/strict");
   try {
     const page = await browser.newPage();
     await require("./header.cjs")(browser);
+    await require("./sharing.cjs")(browser);
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     page.setDefaultTimeout(30000);
@@ -23,12 +24,18 @@ const assert = require("node:assert/strict");
     await page.getByLabel("QueryMesh home").click();
     await page.getByText("Async timeout", { exact: true }).click();
     await page.locator(".summary > p button").waitFor();
+    const originalCode = await page.locator(".reader code").first().innerText();
+    await page.locator("#hit-1").click();
     console.log(await page.locator(".summary").innerText());
     await page.locator(".summary > p button").click();
     assert.ok(
       (await page.locator("dialog[open] p").first().innerText()).includes(
         "wait_for",
       ),
+    );
+    assert.equal(
+      await page.locator("dialog[open] code").innerText(),
+      originalCode,
     );
     await page.getByLabel("Close", { exact: true }).click();
     await page.locator(".chat summary").click();

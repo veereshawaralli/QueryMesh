@@ -42,11 +42,12 @@ export type Info = {
   workers: number[];
 };
 
-export function link(q: string, mode: Mode, scope = "guides") {
+export function link(q: string, mode: Mode, scope = "guides", result?: string) {
   if (!q.trim()) return scope === "guides" ? "/" : "/?scope=" + scope;
   const params = new URLSearchParams({ q: q.trim() });
   if (scope !== "guides") params.set("scope", scope);
   if (mode === "hybrid") params.set("mode", mode);
+  if (result) params.set("result", result);
   return "/?" + params.toString();
 }
 export function pieces(s: string, words: string[]) {

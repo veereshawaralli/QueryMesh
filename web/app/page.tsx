@@ -152,14 +152,38 @@ export default function Home() {
   const [reader, setReader] = useState<{
     title: string;
     body: string;
+    code?: string;
     source: string;
   } | null>(null);
   const request = useRef<AbortController | null>(null),
     input = useRef<HTMLInputElement>(null);
   const sourceRequest = useRef<AbortController | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const manualCopy = useRef<HTMLDialogElement>(null);
+  const copyField = useRef<HTMLTextAreaElement>(null);
   const item = reply?.results[selected];
   const home = !query;
+  const searchHref = link(query, mode, scope);
+  const resultHref = link(query, mode, scope, item?.id);
+  const [target, setTarget] = useState("");
+  const missingResult = !!target && !!reply && item?.id !== target;
+
+  // On a shared link, reveal the matching row even in the short mobile list.
+  useEffect(() => {
+    if (target && item?.id === target) {
+      document
+        .getElementById("hit-" + selected)
+        ?.scrollIntoView({ block: "nearest" });
+    }
+  }, [item, selected, target]);
+
+  function selectResult(i: number) {
+    const result = reply?.results[i];
+    if (!result) return;
+    choose(i);
+    setTarget(result.id);
+    history.replaceState(null, "", link(query, mode, scope, result.id));
+  }
 
   function step(e: React.KeyboardEvent, from: number) {
     if (!reply?.results.length || !["ArrowUp", "ArrowDown"].includes(e.key))
@@ -177,10 +201,16 @@ export default function Home() {
               from + (e.key === "ArrowDown" ? 1 : -1),
             ),
           );
-    choose(i);
+    selectResult(i);
     document.getElementById("hit-" + i)?.focus();
   }
-  function run(text: string, next: Mode, save = true, reference = scope) {
+  function run(
+    text: string,
+    next: Mode,
+    save = true,
+    reference = scope,
+    resultId = "",
+  ) {
     setScope(reference);
     setEditing(false);
     activate(-1);
@@ -195,9 +225,12 @@ export default function Home() {
     setError("");
     setReply(undefined);
     choose(0);
-    if (save && location.search !== link(q, next, reference).slice(1))
-      history.pushState(null, "", link(q, next, reference));
+    setTarget(resultId);
+    const href = link(q, next, reference, resultId);
+    if (save && location.search !== href.slice(1))
+      history.pushState(null, "", href);
     dialog.current?.close();
+    manualCopy.current?.close();
     setBusy(!!q);
     if (!q) {
       input.current?.focus();
@@ -233,6 +266,12 @@ export default function Home() {
       .then((data) => {
         if (!signal.aborted) {
           record(data);
+          choose(
+            Math.max(
+              0,
+              data.results.findIndex((r) => r.id === resultId),
+            ),
+          );
           setReply(data);
         }
       })
@@ -260,6 +299,7 @@ export default function Home() {
           : url.searchParams.get("scope") === "docs"
             ? "docs"
             : "guides",
+        url.searchParams.get("result") || "",
       );
     };
     function key(e: KeyboardEvent) {
@@ -301,7 +341,11 @@ export default function Home() {
       await navigator.clipboard.writeText(text);
       setNotice(what + " copied");
     } catch {
-      setNotice("Clipboard unavailable. Select the text to copy.");
+      if (!copyField.current || !manualCopy.current) return;
+      setNotice("");
+      copyField.current.value = text;
+      manualCopy.current.showModal();
+      copyField.current.select();
     }
   }
   async function openSource(doc: Result) {
@@ -325,7 +369,7 @@ export default function Home() {
           new URLSearchParams({ id: doc.id, version: reply!.version }),
         ctrl.signal,
       );
-      if (!ctrl.signal.aborted) setReader(article);
+      if (!ctrl.signal.aborted) setReader({ ...article, code: doc.code });
     } catch (e) {
       if (!ctrl.signal.aborted)
         setReader({
@@ -383,7 +427,11 @@ export default function Home() {
           >
             <Icon name={light ? "moon" : "sun"} size={23} />
           </button>
-          <Library query={reply?.query || ""} href={link(query, mode, scope)} />
+          <Library
+            query={reply?.query || ""}
+            href={searchHref}
+            result={item && { q: item.title, href: resultHref }}
+          />
         </nav>
       </header>
       <main className="shell">
@@ -605,16 +653,29 @@ export default function Home() {
               </p>
             ) : error ? (
               <div className="empty" role="alert">
-                {error} <button onClick={() => run(query, mode)}>Retry</button>
+                {error}{" "}
+                <button onClick={() => run(query, mode, true, scope, target)}>
+                  Retry
+                </button>
               </div>
             ) : (
               reply && (
                 <>
+                  {missingResult && (
+                    <p role="status" className="warning">
+                      The linked result is missing from this search. Showing the
+                      current matches.
+                    </p>
+                  )}
                   {!reply.complete && (
                     <div className="warning" role="alert">
                       Partial results · Responded {reply.responded.join(", ")} ·
                       Missing {reply.missing.join(", ")}{" "}
-                      <button onClick={() => run(query, mode)}>Retry</button>
+                      <button
+                        onClick={() => run(query, mode, true, scope, target)}
+                      >
+                        Retry
+                      </button>
                     </div>
                   )}
                   {reply.requested_mode !== reply.mode && (
@@ -665,7 +726,7 @@ export default function Home() {
                             <button
                               id={"hit-" + i}
                               aria-pressed={i === selected}
-                              onClick={() => choose(i)}
+                              onClick={() => selectResult(i)}
                               onKeyDown={(e) => step(e, i)}
                             >
                               <span className="num">
@@ -766,10 +827,26 @@ export default function Home() {
                           : "Browser index"}{" "}
                       · {reply.version.slice(0, 7)}
                     </span>
-                    <button onClick={() => copy(location.href, "Link")}>
-                      <Icon name="link" size={15} />
-                      Copy link
-                    </button>
+                    <div className="shareLinks">
+                      <button
+                        onClick={() =>
+                          copy(location.origin + searchHref, "Search link")
+                        }
+                      >
+                        <Icon name="link" size={15} />
+                        Copy search link
+                      </button>
+                      {item && (
+                        <button
+                          onClick={() =>
+                            copy(location.origin + resultHref, "Result link")
+                          }
+                        >
+                          <Icon name="link" size={15} />
+                          Copy result link
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </>
               )
@@ -780,6 +857,37 @@ export default function Home() {
       <div role="status" className="toast">
         {notice}
       </div>
+      <dialog
+        ref={manualCopy}
+        aria-labelledby="copyTitle"
+        onClick={(e) => {
+          if (e.target === manualCopy.current) manualCopy.current.close();
+        }}
+      >
+        <section>
+          <div className="row">
+            <strong id="copyTitle">Copy manually</strong>
+            <button
+              aria-label="Close copy dialog"
+              onClick={() => manualCopy.current?.close()}
+            >
+              <Icon name="close" />
+            </button>
+          </div>
+          <p>
+            Automatic copying is unavailable. Copy the selected text using your
+            device’s copy command.
+          </p>
+          <textarea
+            className="copyField"
+            aria-label="Text to copy"
+            readOnly
+            ref={copyField}
+            rows={4}
+            onFocus={(e) => e.currentTarget.select()}
+          />
+        </section>
+      </dialog>
       <dialog
         ref={dialog}
         aria-labelledby="dialogTitle"
@@ -799,9 +907,9 @@ export default function Home() {
           {reader ? (
             <>
               <p className="whitespace-pre-wrap">{reader.body}</p>
-              {item?.code && (
+              {reader.code && (
                 <div className="codebox">
-                  <Code text={item.code} />
+                  <Code text={reader.code} />
                 </div>
               )}
               {reader.source && (
@@ -820,7 +928,9 @@ export default function Home() {
               </p>
               <p>
                 Select a result to see a passage. Open “Why this result?” for
-                the scoring breakdown or “View source” for the full article.
+                the scoring breakdown or “View source” for the full article. Use
+                “Copy result link” to share the selected entry, or “Copy search
+                link” to share the entire search. Both links include your query.
               </p>
               <p>
                 Coding guides searches {info?.documents || 60} original articles

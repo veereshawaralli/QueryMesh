@@ -8,6 +8,12 @@ QueryMesh helps you find the right API when you remember the problem but have fo
 
 Try [resuming an interrupted file transfer](https://www.querymesh.tech/?q=How+can+I+continue+a+file+transfer+after+it+was+interrupted%3F&mode=hybrid). Compare AI search with Keyword and open **Why this result?** to see how the ranking changed.
 
+## Sharing and bookmarks
+
+Select a result with the mouse or arrow keys. **Copy result link** includes its identifier so the same entry opens even if its rank changes. **Copy search link** shares the query, collection and mode without selecting an entry. Both links include your search text. Use the bookmark icon to save either the result or the search in this browser.
+
+Links run a fresh search. If the selected entry has dropped out of the returned matches, QueryMesh shows a notice with the current results. AI citations still refer to the source named in the answer.
+
 ## QueryMesh V2
 
 - [Tech docs](https://www.querymesh.tech/?scope=docs&q=React+useState&mode=hybrid) searches official titles, symbols and links for Python, Java, React, Docker and Kubernetes. The initial snapshot contains 11,149 links. These are a directory of references, separate from AWS and the local guides.

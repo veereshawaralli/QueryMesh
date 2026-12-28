@@ -17,9 +17,11 @@ const google = () => (window as Window & { google?: Google }).google;
 export default function Library({
   query,
   href,
+  result,
 }: {
   query: string;
   href: string;
+  result?: Entry;
 }) {
   const modal = useRef<HTMLDialogElement>(null);
   const [profile, setProfile] = useState({ name: "Guest", sub: "guest" });
@@ -152,6 +154,15 @@ export default function Library({
     }
   }
   const marked = saved.some((e) => e.href === href);
+  const savedResult = saved.some((e) => e.href === result?.href);
+  function bookmark(entry: Entry, exists: boolean) {
+    save(
+      "saved",
+      exists
+        ? saved.filter((e) => e.href !== entry.href)
+        : recent(saved, entry, 100),
+    );
+  }
   return (
     <>
       <button
@@ -165,7 +176,7 @@ export default function Library({
           viewBox="0 0 24 24"
           stroke="currentColor"
           strokeWidth="1.7"
-          fill={marked ? "currentColor" : "none"}
+          fill={marked || savedResult ? "currentColor" : "none"}
         >
           <path d="M5 4q0-2 2-2h10q2 0 2 2v18l-7-5-7 5Z" />
         </svg>
@@ -190,19 +201,22 @@ export default function Library({
           <p>{profile.name} · Stored only in this browser</p>
           {message && <p role="alert">{message}</p>}
           {query && (
-            <button
-              className="saveAction"
-              onClick={() =>
-                save(
-                  "saved",
-                  marked
-                    ? saved.filter((e) => e.href !== href)
-                    : recent(saved, { q: query, href }, 100),
-                )
-              }
-            >
-              {marked ? "Remove bookmark" : "Bookmark this search"}
-            </button>
+            <div className="bookmarkActions">
+              <button
+                className="saveAction"
+                onClick={() => bookmark({ q: query, href }, marked)}
+              >
+                {marked ? "Remove saved search" : "Bookmark this search"}
+              </button>
+              {result && (
+                <button
+                  className="saveAction"
+                  onClick={() => bookmark(result, savedResult)}
+                >
+                  {savedResult ? "Remove saved result" : "Bookmark this result"}
+                </button>
+              )}
+            </div>
           )}
           {saved.length === 0 && (
             <p>Open a result page, then use this menu to bookmark it.</p>
