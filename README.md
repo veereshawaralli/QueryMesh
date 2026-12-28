@@ -10,7 +10,7 @@ Try [resuming an interrupted file transfer](https://www.querymesh.tech/?q=How+ca
 
 ## Sharing and bookmarks
 
-Select a result with the mouse or arrow keys. **Copy result link** includes its identifier so the same entry opens even if its rank changes. **Copy search link** shares the query, collection and mode without selecting an entry. Both links include your search text. Use the bookmark icon to save either the result or the search in this browser.
+Select a result with the mouse or arrow keys. **Copy result link** includes its identifier so the same entry opens even if its rank changes. **Copy search link** shares the query, collection and mode without selecting an entry. Both links include your search text. Use the bookmark icon to save either the result or the search.
 
 Links run a fresh search. If the selected entry has dropped out of the returned matches, QueryMesh shows a notice with the current results. AI citations still refer to the source named in the answer.
 
@@ -19,10 +19,22 @@ Links run a fresh search. If the selected entry has dropped out of the returned 
 - [Tech docs](https://www.querymesh.tech/?scope=docs&q=React+useState&mode=hybrid) searches official titles, symbols and links for Python, Java, React, Docker and Kubernetes. The initial snapshot contains 11,149 links. These are a directory of references, separate from AWS and the local guides.
 - The Python hybrid ranker combines text scores with 128-bit signatures from a TF-IDF latent semantic projection. The AWS operation matcher interprets service-specific verbs and nouns. Inspect the [local load test](ci/BENCHMARK.md) for the measured scope and limitations.
 - The AI answer starts with a sourced passage. Open the follow-up control to generate an answer using a supported browser's local LanguageModel API. A download may be needed. Other browsers use MiniLM passage matching. No paid inference API is used.
-- Use Sign in with Google in the top right to select your profile. Open the bookmark icon to save a search or enable history. Guest and Google profiles use separate browser storage. Google user info comes from the Google OAuth popup. Access tokens stay in memory during the profile request. This is a local profile selector, without a server session, cloud sync or private server resources. Anyone with access to browser storage can read saved entries.
+- Sign in with Google to access a separate profile. Bookmarks and history are local unless you enable cloud sync. Guests always stay local.
 - The Performance panel checks all three workers every 30 seconds while visible. The scheduled GitHub probe runs hourly. Cached results can be up to 60 seconds old. Health checks always query live workers.
 
+## Cloud sync
+
+1. Sign in with Google and open the account or bookmark menu. Choose **Enable cloud sync** and approve access to QueryMesh’s private Google Drive app data. Use the same account on each device and enable sync there too.
+2. Bookmarks include saved searches and individual results. **Remember and sync my last 25 searches** is optional. Turning it on includes existing local history for the signed-in profile. Guest entries are never merged into an account.
+3. Check for **Synced**. The app checks after local changes, on returning to the tab, when the network reconnects and every minute while visible. **Sync now** requests an immediate refresh. Reconnect if a token expires. Reloading the page requires signing in again.
+4. Removing a synced bookmark or clearing history while history sync is enabled propagates the change. Turning off sync pauses updates and leaves existing cloud copies intact. To remove history from Drive, clear it while history sync is on and wait for **Synced** before disconnecting. Offline changes retry while connected.
+
+The browser talks directly to Google using the OAuth token model. The app requests `openid profile` for sign-in and adds `https://www.googleapis.com/auth/drive.appdata` only when connecting sync. Tokens stay in memory. The Drive request uses the same account checked through Google userinfo. QueryMesh stores each entry’s label, relative search URL, random identifier and timestamp in the metadata of an app-private Drive file. Entries merge by URL, keeping the newest 100 bookmarks and 25 searches. Query text is included. Avoid private data. Local copies remain readable to people who can access this browser profile, including after sign-out.
+
 ## Deployment settings
+
+Enable the [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com) in the OAuth client’s project and configure the Drive app-data scope under Google Auth Platform → Data Access. No server storage credential is required. To verify with real accounts, use two separate browser profiles, add a bookmark and opt in to history in the first, then connect the second to the same Google account and verify additions and removals. The automated tests simulate Google consent and Drive responses without any real credentials.
+
 
 The public Google web client ID can be overridden with `GOOGLE_CLIENT_ID`. Register the site's exact HTTPS origin for Google Identity Services. While the OAuth app is in testing, check the test user list. Never commit a client secret.
 

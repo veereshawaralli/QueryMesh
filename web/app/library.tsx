@@ -1,13 +1,16 @@
 import { useRef, useState, useEffect } from "react";
-import { safe, recent, type Entry } from "./saved";
+import type { Entry } from "./saved";
+import { scope as driveScope } from "./drive";
+import useLibrary from "./use-library";
 type Google = {
   accounts: {
     oauth2: {
       initTokenClient: (o: {
         client_id: string;
         scope: string;
+        login_hint?: string;
         error_callback: (error: { type: string }) => void;
-        callback: (v: { access_token?: string }) => void;
+        callback: (v: { access_token?: string; scope?: string }) => void;
       }) => { requestAccessToken: () => void };
     };
   };
@@ -25,7 +28,23 @@ export default function Library({
 }) {
   const modal = useRef<HTMLDialogElement>(null);
   const [profile, setProfile] = useState({ name: "Guest", sub: "guest" });
-  const [message, say] = useState("");
+  const [token, setToken] = useState("");
+  const generation = useRef(0);
+  const {
+    saved,
+    history,
+    track,
+    include,
+    enabled,
+    active,
+    status,
+    message,
+    say,
+    settings,
+    refresh,
+    bookmark,
+    clear,
+  } = useLibrary(profile.sub, token, query, href);
   const [id, setId] = useState("");
   const [auth, setAuth] = useState<"loading" | "ready" | "failed" | "pending">(
     "loading",
@@ -33,41 +52,6 @@ export default function Library({
   const [authError, setAuthError] = useState("");
   const [attempt, retry] = useState(0);
   const account = useRef<HTMLDialogElement>(null);
-  const [saved, setSaved] = useState<Entry[]>([]);
-  const [history, setHistory] = useState<Entry[]>([]);
-  const [track, toggle] = useState(false);
-  const key = "qm.v2." + profile.sub + ".";
-  function save(type: string, data: Entry[]) {
-    try {
-      localStorage.setItem(key + type, JSON.stringify(data));
-      (type === "saved" ? setSaved : setHistory)(data);
-    } catch {
-      say("Browser storage is disabled.");
-    }
-  }
-  useEffect(() => {
-    try {
-      setSaved(safe(localStorage.getItem(key + "saved")));
-      setHistory(safe(localStorage.getItem(key + "history")));
-      toggle(localStorage.getItem(key + "remember") === "yes");
-    } catch {
-      say("Browser storage is disabled.");
-    }
-  }, [key]);
-  useEffect(() => {
-    if (!query) return;
-    try {
-      if (localStorage.getItem(key + "remember") === "yes")
-        save(
-          "history",
-          recent(
-            safe(localStorage.getItem(key + "history")),
-            { q: query, href },
-            25,
-          ),
-        );
-    } catch {}
-  }, [query, href, key]);
   // Prepare the popup before the click so it keeps the user's activation.
   useEffect(() => {
     const ctrl = new AbortController();
@@ -106,7 +90,9 @@ export default function Library({
       tag?.remove();
     };
   }, [attempt]);
-  function login() {
+  function login(connect = false) {
+    const request = ++generation.current;
+    say("");
     setAuthError("");
     if (auth === "failed" || !google()?.accounts?.oauth2) {
       setAuth("loading");
@@ -119,11 +105,15 @@ export default function Library({
       google()
         ?.accounts.oauth2.initTokenClient({
           client_id: id,
-          scope: "openid profile",
+          scope: connect ? "openid profile " + driveScope : "openid profile",
+          login_hint: connect ? profile.sub : undefined,
           error_callback: ({ type }) => {
+            if (request !== generation.current) return;
             setAuth("ready");
             if (type !== "popup_closed")
-              setAuthError("Allow pop-ups for QueryMesh and try again.");
+              (connect ? say : setAuthError)(
+                "Allow pop-ups for QueryMesh and try again.",
+              );
           },
           callback: async (res) => {
             try {
@@ -138,37 +128,142 @@ export default function Library({
               if (!r.ok) throw Error();
               const u = await r.json();
               if (typeof u.sub !== "string" || !u.sub) throw Error();
+              if (request !== generation.current) return;
+              if (u.sub === "guest") throw Error();
+              const allowed = res.scope?.split(/\s+/).includes(driveScope);
+              if (connect) {
+                if (u.sub !== profile.sub)
+                  return say(
+                    "Choose the same Google account you used to sign in.",
+                  );
+                if (!allowed)
+                  return say(
+                    "Drive permission was not granted. Your changes stay on this device.",
+                  );
+                settings("sync", true);
+                refresh();
+              }
+              setToken(allowed ? res.access_token : "");
               setProfile({ name: u.name || "Google user", sub: u.sub });
               say("");
             } catch {
-              setAuthError("Could not sign in. Please try again.");
+              if (request === generation.current) {
+                if (connect) say("Could not connect Google Drive. Try again.");
+                else setAuthError("Could not sign in. Please try again.");
+              }
             } finally {
-              setAuth("ready");
+              if (request === generation.current) setAuth("ready");
             }
           },
         })
         .requestAccessToken();
     } catch {
-      setAuth("failed");
-      setAuthError("Google sign-in is unavailable. Select Sign in to retry.");
+      setAuth(connect ? "ready" : "failed");
+      (connect ? say : setAuthError)(
+        "Google sign-in is unavailable. Try again.",
+      );
     }
   }
   const marked = saved.some((e) => e.href === href);
   const savedResult = saved.some((e) => e.href === result?.href);
-  function bookmark(entry: Entry, exists: boolean) {
-    save(
-      "saved",
-      exists
-        ? saved.filter((e) => e.href !== entry.href)
-        : recent(saved, entry, 100),
-    );
+  function open(e: React.MouseEvent<HTMLAnchorElement>, entry: Entry) {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+      return;
+    e.preventDefault();
+    modal.current?.close();
+    window.history.pushState(null, "", entry.href);
+    window.dispatchEvent(new PopStateEvent("popstate"));
   }
+  const needsLogin = enabled && (!active || status === "Reconnect");
+  const controls = profile.sub !== "guest" && (
+    <div className="syncBox">
+      <div className="row">
+        <strong>Cloud sync</strong>
+        <span role="status">
+          {needsLogin ? "Reconnect" : active ? status : "Off"}
+        </span>
+      </div>
+      <p>
+        {enabled
+          ? "Bookmarks sync through QueryMesh’s private Google Drive folder."
+          : "Sync this profile’s existing and future bookmarks across devices using private Google Drive app data."}
+      </p>
+      <label>
+        <input
+          type="checkbox"
+          checked={include && track}
+          onChange={(e) => {
+            if (e.target.checked) settings("remember", true);
+            settings("include", e.target.checked);
+          }}
+        />
+        Remember and sync my last 25 searches
+      </label>
+      {track && !include && <p>History is saved only in this browser.</p>}
+      {enabled && (
+        <p>
+          Turning sync off keeps existing cloud copies.
+          {include && track
+            ? " Clear history removes synced searches across devices."
+            : ""}
+        </p>
+      )}
+      {status === "Drive unavailable" && (
+        <p role="alert">
+          Drive access is unavailable. Check the Drive API and account
+          permissions. Changes remain on this device.
+        </p>
+      )}
+      {status === "Sync paused" && (
+        <p role="alert">Changes are saved here. Sync will retry when online.</p>
+      )}
+      {needsLogin && <p>Reconnect this account to resume updates.</p>}
+      <div className="bookmarkActions">
+        {!enabled || needsLogin ? (
+          <button
+            className="saveAction"
+            disabled={auth === "pending"}
+            onClick={() => login(true)}
+          >
+            {auth === "pending"
+              ? "Connecting…"
+              : needsLogin
+                ? "Reconnect Google"
+                : "Enable cloud sync"}
+          </button>
+        ) : (
+          <button
+            className="saveAction"
+            disabled={status === "Syncing…"}
+            onClick={refresh}
+          >
+            Sync now
+          </button>
+        )}
+        {enabled && (
+          <button
+            disabled={auth === "pending"}
+            onClick={() => {
+              settings("sync", false);
+              setToken("");
+              say("");
+            }}
+          >
+            Turn off sync
+          </button>
+        )}
+      </div>
+    </div>
+  );
   return (
     <>
       <button
         aria-label="Saved searches"
         title="Saved searches"
-        onClick={() => modal.current?.showModal()}
+        onClick={() => {
+          modal.current?.showModal();
+          if (active && status === "Synced") refresh();
+        }}
       >
         <svg
           width="19"
@@ -198,7 +293,11 @@ export default function Library({
               ✕
             </button>
           </div>
-          <p>{profile.name} · Stored only in this browser</p>
+          <p>
+            {profile.name}
+            {!enabled && " · Stored only in this browser"}
+          </p>
+          {controls}
           {message && <p role="alert">{message}</p>}
           {query && (
             <div className="bookmarkActions">
@@ -223,17 +322,10 @@ export default function Library({
           )}
           {saved.map((e) => (
             <div className="row" key={e.href}>
-              <a href={e.href}>{e.q}</a>
-              <button
-                onClick={() =>
-                  save(
-                    "saved",
-                    saved.filter((x) => x.href !== e.href),
-                  )
-                }
-              >
-                Remove
-              </button>
+              <a href={e.href} onClick={(event) => open(event, e)}>
+                {e.q}
+              </a>
+              <button onClick={() => bookmark(e, true)}>Remove</button>
             </div>
           ))}
           <label>
@@ -241,15 +333,8 @@ export default function Library({
               type="checkbox"
               checked={track}
               onChange={(e) => {
-                try {
-                  localStorage.setItem(
-                    key + "remember",
-                    e.target.checked ? "yes" : "no",
-                  );
-                  toggle(e.target.checked);
-                } catch {
-                  say("Storage unavailable.");
-                }
+                settings("remember", e.target.checked);
+                if (!e.target.checked) settings("include", false);
               }}
             />{" "}
             Remember my last 25 searches
@@ -258,13 +343,13 @@ export default function Library({
             <>
               <div className="row">
                 <strong>Recent</strong>
-                <button onClick={() => save("history", [])}>
-                  Clear history
-                </button>
+                <button onClick={clear}>Clear history</button>
               </div>
               {history.map((e) => (
                 <div key={e.href}>
-                  <a href={e.href}>{e.q}</a>
+                  <a href={e.href} onClick={(event) => open(event, e)}>
+                    {e.q}
+                  </a>
                 </div>
               ))}
             </>
@@ -277,7 +362,7 @@ export default function Library({
           aria-label="Sign in with Google"
           disabled={auth === "loading" || auth === "pending"}
           aria-busy={auth === "loading" || auth === "pending"}
-          onClick={login}
+          onClick={() => login()}
           title={
             auth === "failed"
               ? "Google is unavailable. Click to reconnect."
@@ -347,11 +432,15 @@ export default function Library({
               ✕
             </button>
           </div>
-          <p>Signed in with Google. Saved searches stay in this browser.</p>
+          {controls}
+          {message && <p role="alert">{message}</p>}
           <button
             className="saveAction"
             onClick={() => {
               account.current?.close();
+              generation.current++;
+              setToken("");
+              setAuth("ready");
               setProfile({ name: "Guest", sub: "guest" });
             }}
           >

@@ -942,8 +942,9 @@ export default function Home() {
               </p>
               <p>
                 Follow-ups use the built-in browser model where available, with
-                matching source sentences as a fallback. Bookmarks and optional
-                history stay on this device.
+                matching source sentences as a fallback. Sign in with Google to
+                enable private Drive sync for bookmarks. History sync is
+                optional. Guest data stays in this browser.
               </p>
               <p>
                 {info?.hybrid

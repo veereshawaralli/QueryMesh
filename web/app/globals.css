@@ -1545,3 +1545,37 @@ dialog a {
     opacity: 0.38;
   }
 }
+.library .syncBox {
+  background: var(--bg);
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.library .syncBox .row {
+  margin: 0;
+  color: var(--ink);
+}
+.syncBox [role="status"] {
+  color: var(--spark);
+  font-size: 13px;
+}
+.library .syncBox .bookmarkActions {
+  margin-bottom: 0;
+}
+.library .syncBox label {
+  gap: 10px;
+  cursor: pointer;
+}
+.library input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  accent-color: var(--spark);
+}
+.library .syncBox button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
