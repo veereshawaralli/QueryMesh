@@ -1403,7 +1403,7 @@ dialog a {
   bottom: -2%;
 }
 @media (min-width: 961px) {
-  .light .tide {
+  .app .tide {
     mask-size: 100% 100%;
     mask-composite: intersect, add, add, add;
     mask-image:
@@ -1537,7 +1537,7 @@ dialog a {
   .light .tide:before {
     mask-size: 174% 79%;
   }
-  .light .tide {
+  .app .tide {
     top: 0;
     bottom: 0;
   }
@@ -1578,4 +1578,258 @@ dialog a {
 .library .syncBox button:disabled {
   opacity: 0.65;
   cursor: wait;
+}
+/* Night sky. The mesh and its highlights use the same luminance stencil. */
+.app:not(.light) {
+  --ink: #f6f8ff;
+  --bg: #060a18;
+  --card: #0d1427;
+  --muted: #b1bfdc;
+  --line: #283551;
+  --low: #95a9cc;
+  --spark: #84dfff;
+  --highlight: #18395c;
+  --button: #19243e;
+  --spectrum: linear-gradient(
+    110deg,
+    #69f3ff 2%,
+    #52b5ff 32%,
+    #8d92ff 65%,
+    #dc9aff
+  );
+  background:
+    radial-gradient(ellipse 50% 56% at 50% 38%, #10235380, transparent),
+    radial-gradient(ellipse 47% 67% at -4% 71%, #003e7057, transparent),
+    radial-gradient(ellipse 48% 69% at 101% 65%, #5626af55, transparent),
+    linear-gradient(167deg, #040815, #06091a 55%, #09061b);
+}
+.nightSky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+.app:not(.light) h1 span {
+  background-image: var(--spectrum);
+}
+.home:not(.light) h1 {
+  filter: drop-shadow(0 0 36px #5288ff33);
+}
+.app:not(.light) .brand img {
+  filter: sepia(0.6) hue-rotate(168deg) saturate(2.65) brightness(1.12)
+    drop-shadow(0 0 10px #4cafff44);
+}
+.app:not(.light) .nav nav .googleSignIn,
+.app:not(.light) .profileButton {
+  background: #111a30;
+  border-color: #35415d;
+  color: var(--ink);
+  box-shadow: inset 0 1px #ffffff08;
+}
+.app:not(.light) .nav nav .googleSignIn:hover,
+.app:not(.light) .profileButton:hover {
+  background: #182442;
+  border-color: #82a2dc;
+}
+.app:not(.light) .art {
+  background: none;
+  --wave: url(/tide.png);
+  --size: 100% 100%;
+  --position: center bottom;
+  --color: linear-gradient(
+    111deg,
+    #2d84ff 0%,
+    #10edff 23%,
+    #198fff 40%,
+    #695aff 61%,
+    #b447ff 82%,
+    #ff8de1
+  );
+}
+.app:not(.light) .art:before,
+.app:not(.light) .art:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color);
+  mask: var(--wave) var(--position) / var(--size) no-repeat;
+  mask-mode: luminance;
+}
+.app:not(.light) .art:after {
+  background: linear-gradient(
+    112deg,
+    #d9ffff,
+    #8ceaff 36%,
+    #b7cdff 57%,
+    #ffbfff 82%,
+    #fff6fd
+  );
+  mask-image: var(--wave), var(--wave);
+  mask-mode: luminance, luminance;
+  mask-composite: intersect;
+  mix-blend-mode: screen;
+}
+.app:not(.light) .tide {
+  top: 5%;
+  bottom: -1%;
+  background:
+    radial-gradient(ellipse 28% 19% at 9% 62%, #008aff3d, transparent),
+    radial-gradient(ellipse 50% 21% at 50% 89%, #1236fb3a, transparent),
+    radial-gradient(ellipse 25% 44% at 97% 59%, #8527f548, transparent);
+}
+.app:not(.light) .vortex {
+  --wave: url(/vortex.png);
+  --position: right 17.83%;
+  --size: 215.7823% auto;
+  --color: linear-gradient(
+    60deg,
+    #09eaff 10%,
+    #398aff 42%,
+    #a25dff 70%,
+    #f98aff
+  );
+  background: radial-gradient(ellipse at 55% 50%, #541fff28, transparent 69%);
+}
+.app:not(.light) .scope button[aria-pressed="true"] {
+  color: #aeeaff;
+}
+.app:not(.light) .scope button:after {
+  background: var(--spectrum);
+  box-shadow: 0 0 10px #5299ff80;
+}
+.app:not(.light) .input {
+  background:
+    linear-gradient(122deg, #101f38, #0c1329 48%, #181530) padding-box,
+    linear-gradient(110deg, #62dbff, #4967ab 33%, #9695ff 64%, #c088ff)
+      border-box;
+  box-shadow:
+    0 16px 44px -14px #000a,
+    0 0 34px -6px #377fff54,
+    inset 0 1px 0 #ffffff18;
+}
+.app:not(.light) .input:before {
+  background: linear-gradient(90deg, transparent, #b5ecff, transparent);
+  filter: drop-shadow(0 0 6px #47cdff);
+}
+.app:not(.light) .input:focus-within {
+  border-color: #a3deff;
+  box-shadow:
+    0 0 0 4px #68acff1f,
+    0 0 45px #4464ff55;
+}
+.app:not(.light) .input .aiSwitch[aria-pressed="true"] {
+  background: #113452;
+  color: #9deeff;
+  border-color: #235579;
+}
+.app:not(.light) .aiSwitch[aria-pressed="true"] span {
+  background: #47ecff;
+  box-shadow: 0 0 9px #36eaff;
+}
+.app:not(.light) .input kbd {
+  background: #202541;
+  color: #cbd5f5;
+  border: 1px solid #374060;
+}
+.app:not(.light) .input .submit {
+  background: linear-gradient(135deg, #50caff, #5266ff 55%, #974de9);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 1px #ffffff85,
+    0 0 17px #7671ff66;
+}
+.app:not(.light) .examples button {
+  background: linear-gradient(135deg, #131f38e8, #10152bef);
+  border-color: #2e3e61;
+  box-shadow: inset 0 1px 0 #ffffff08;
+  color: #e2eaff;
+}
+.app:not(.light) .examples button svg {
+  color: var(--spark);
+}
+.app:not(.light) .examples button:nth-of-type(2) svg {
+  color: #a9b6ff;
+}
+.app:not(.light) .examples button:nth-of-type(3) svg {
+  color: #d7aaff;
+}
+.app:not(.light) .examples button:hover {
+  background: #192849;
+  border-color: #7f9ef6;
+}
+.app:not(.light) .panel,
+.app:not(.light) dialog,
+.app:not(.light) #choices {
+  background: linear-gradient(135deg, #111d35, #0a1122 46%, #10132a);
+  box-shadow:
+    0 18px 64px -18px #000a,
+    inset 0 1px 0 #ffffff08;
+}
+.app:not(.light) .summary {
+  background: linear-gradient(108deg, #093a543d, #38246355);
+}
+.app:not(.light) .summary strong,
+.app:not(.light) .tabs button[aria-pressed="true"] {
+  color: var(--spark);
+}
+.app:not(.light) .tabs button:before {
+  display: none;
+}
+.app:not(.light) .list li button[aria-pressed="true"] {
+  background: linear-gradient(100deg, #163456, #20214b);
+  color: #d2edff;
+}
+.app:not(.light) .list li button:before {
+  background: var(--spectrum);
+}
+@media (max-width: 960px) {
+  .app:not(.light) .tide {
+    --size: 120% 84%;
+    top: 0;
+    bottom: 0;
+  }
+}
+@media (max-width: 700px) {
+  .app:not(.light) .tide {
+    --size: 174% 79%;
+  }
+  .app:not(.light) .vortex {
+    opacity: 0.48;
+  }
+}
+@media (max-width: 960px) {
+  .app:not(.light) .tide {
+    mask-image:
+      linear-gradient(to top, #000 25%, transparent 31.1%),
+      radial-gradient(ellipse 12% 52% at 0% 82%, #000 56%, transparent 100%),
+      radial-gradient(ellipse 12% 66% at 100% 85%, #000 56%, transparent 100%);
+    mask-size: 100% 100%;
+  }
+}
+@media (max-width: 700px) {
+  .app:not(.light) .tide {
+    mask-image: linear-gradient(to top, #000 25%, transparent 29.5%);
+  }
+}
+@media (max-height: 650px) and (max-width: 700px) {
+  .app:not(.light) .tide {
+    --size: 174% 68%;
+    mask-image: linear-gradient(to top, #000 20%, transparent 25.3%);
+  }
+}
+@media (min-width: 701px) {
+  .app:not(.light) .vortex {
+    mask-image:
+      linear-gradient(90deg, transparent, #000 10%),
+      linear-gradient(0deg, transparent, #000 9%, #000 92%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app button,
+  .app a,
+  .app summary {
+    transition: none;
+  }
 }

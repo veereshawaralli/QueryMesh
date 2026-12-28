@@ -4,6 +4,7 @@ import { suggest } from "./suggest";
 import snapshot from "./snapshot.json";
 const guides = snapshot.docs.flatMap((d) => [d.api, d.title]);
 import Ambient from "./ambient";
+import NightSky from "./night-sky";
 import Library from "./library";
 import Dashboard from "./performance";
 import type { Sample } from "./stats";
@@ -437,6 +438,7 @@ export default function Home() {
       <main className="shell">
         {home && (
           <>
+            {!light && <NightSky />}
             <div className="tide art" aria-hidden="true" />
             <Ambient />
           </>

@@ -32,12 +32,29 @@ module.exports = async function checkHeader(browser) {
       test.locator(".app").evaluate((el) => ({
         scheme: getComputedStyle(el).colorScheme,
         background: getComputedStyle(el).backgroundImage,
-        wave: getComputedStyle(el.querySelector(".tide")).backgroundImage,
+        wave: getComputedStyle(el.querySelector(".tide"), "::before")
+          .backgroundImage,
+        stars: !!el.querySelector(".nightSky"),
+        title: getComputedStyle(el.querySelector("h1 span")).backgroundImage,
       }));
     const night = await appearance();
+    assert.equal(night.stars, true);
+    assert.match(night.wave, /gradient/);
+    assert.match(night.title, /gradient/);
+    for (const width of [1440, 961, 801, 701, 621, 500, 390, 375, 320]) {
+      await test.setViewportSize({ width, height: 800 });
+      assert.ok(
+        await test
+          .locator(".app")
+          .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+        "Night layout overflow at " + width,
+      );
+    }
     await test.getByLabel("Use light theme").click();
     const day = await appearance();
     assert.equal(day.scheme, "light");
+    assert.equal(day.stars, false);
+    assert.notEqual(day.title, night.title);
     assert.notEqual(day.background, night.background);
     assert.equal(
       await test
