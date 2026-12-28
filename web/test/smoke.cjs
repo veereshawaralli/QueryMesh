@@ -115,7 +115,7 @@ const assert = require("node:assert/strict");
     await page.getByLabel("QueryMesh home").click();
     assert.equal(
       await page
-        .locator(".tide")
+        .locator(".orbit")
         .evaluate((e) => getComputedStyle(e).animationName),
       "none",
     );

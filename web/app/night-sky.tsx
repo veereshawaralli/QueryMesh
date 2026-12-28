@@ -17,7 +17,7 @@ export default function NightSky() {
       let seed = 1947;
       const rand = () =>
         (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-      const count = Math.min(630, Math.round((w * h) / 3300));
+      const count = Math.min(630, Math.round((w * h) / 2100));
       for (let i = 0; i < count; i++) {
         const u = rand(),
           v = rand(),
@@ -28,9 +28,9 @@ export default function NightSky() {
           (v - 0.43) * 2.7,
         );
         const fade = Math.min(1, Math.max(0, (distance - 0.8) * 2.3));
-        if (!fade || v < 0.095) continue;
+        if (!fade || v < 0.095 || v > 0.76) continue;
         const bright = rand();
-        const tint = u < 0.52 ? "116,212,255" : "200,176,255";
+        const tint = u < 0.52 ? "255,218,182" : "255,194,137";
         if (bright > 0.958) {
           const r = 5 + rand() * 12;
           const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
@@ -47,7 +47,7 @@ export default function NightSky() {
           }
         }
         ctx.globalAlpha = fade * (0.22 + bright * 0.73);
-        ctx.fillStyle = bright > 0.8 ? "#f0f9ff" : "rgb(" + tint + ")";
+        ctx.fillStyle = bright > 0.8 ? "#fffbf7" : "rgb(" + tint + ")";
         ctx.beginPath();
         ctx.arc(x, y, 0.42 + bright ** 4 * 1.05, 0, Math.PI * 2);
         ctx.fill();

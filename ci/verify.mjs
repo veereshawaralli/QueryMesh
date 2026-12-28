@@ -12,7 +12,7 @@ for(const name of ['aws.vec','docs.vec','services.json','catalog.gz'])assert.ok(
 const html=read('public/index.html','utf8');
 assert.ok(html.includes("AWS reference") && html.includes("Tech docs"));
 for(const [,p] of html.matchAll(/(?:href|src)="(\/_next\/[^"]+)"/g))assert.ok(statSync("public"+p).size);
-for(const name of ["api-docs.html","openapi.json","operations.json","ai/run.js","ai/words.json","querymesh.svg"]){
+for(const name of ["api-docs.html","openapi.json","operations.json","ai/run.js","ai/words.json","querymesh.svg","orbit-day.webp","orbit-night.webp"]){
  assert.ok(read('web/public/'+name).equals(read('public/'+name)),name);
 }
 assert.equal(JSON.parse(read("public/operations.json")).length,meta.kinds.operation);

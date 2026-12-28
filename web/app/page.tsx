@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { suggest } from "./suggest";
 import snapshot from "./snapshot.json";
 const guides = snapshot.docs.flatMap((d) => [d.api, d.title]);
-import Ambient from "./ambient";
+import CosmicOrbit from "./cosmic-orbit";
 import NightSky from "./night-sky";
 import Library from "./library";
 import Dashboard from "./performance";
@@ -439,8 +439,7 @@ export default function Home() {
         {home && (
           <>
             {!light && <NightSky />}
-            <div className="tide art" aria-hidden="true" />
-            <Ambient />
+            <CosmicOrbit light={light} />
           </>
         )}
         <section className="intro">

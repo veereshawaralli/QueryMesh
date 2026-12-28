@@ -32,14 +32,29 @@ module.exports = async function checkHeader(browser) {
       test.locator(".app").evaluate((el) => ({
         scheme: getComputedStyle(el).colorScheme,
         background: getComputedStyle(el).backgroundImage,
-        wave: getComputedStyle(el.querySelector(".tide"), "::before")
-          .backgroundImage,
+        planet: getComputedStyle(el.querySelector(".orbit")).backgroundImage,
         stars: !!el.querySelector(".nightSky"),
         title: getComputedStyle(el.querySelector("h1 span")).backgroundImage,
       }));
     const night = await appearance();
     assert.equal(night.stars, true);
-    assert.match(night.wave, /gradient/);
+    assert.match(night.planet, /orbit-night\.webp/);
+    const frame = () => test.locator(".orbit").evaluate((el) => el.toDataURL());
+    async function checkMotion(reduced) {
+      await test.emulateMedia({
+        reducedMotion: reduced ? "reduce" : "no-preference",
+      });
+      await test.waitForTimeout(130);
+      const before = await frame();
+      await test.waitForTimeout(200);
+      assert.equal(
+        before === (await frame()),
+        reduced,
+        "Cosmic Orbit motion preference",
+      );
+    }
+    await checkMotion(false);
+    await checkMotion(true);
     assert.match(night.title, /gradient/);
     for (const width of [1440, 961, 801, 701, 621, 500, 390, 375, 320]) {
       await test.setViewportSize({ width, height: 800 });
@@ -56,12 +71,9 @@ module.exports = async function checkHeader(browser) {
     assert.equal(day.stars, false);
     assert.notEqual(day.title, night.title);
     assert.notEqual(day.background, night.background);
-    assert.equal(
-      await test
-        .locator(".tide")
-        .evaluate((el) => getComputedStyle(el, "::before").maskMode),
-      "luminance",
-    );
+    assert.match(day.planet, /orbit-day\.webp/);
+    await checkMotion(true);
+    await checkMotion(false);
     for (const width of [1440, 961, 801, 701, 621, 500, 390, 375, 320]) {
       await test.setViewportSize({ width, height: 800 });
       const rect = await button.boundingBox();
