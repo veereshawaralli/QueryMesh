@@ -2,11 +2,17 @@
 
 **[Search developer guides at querymesh.tech](https://querymesh.tech/)**
 
-QueryMesh helps you find the right API when you remember the problem but have forgotten the function name. Choose from 60 coding guides covering Python, Git, SQL and HTTP or search 102,000 distinct AWS API entries across 459 services. The AWS index contains 18,329 operations, 37,494 types and 46,177 fields from the pinned botocore 1.45.8 service models.
+QueryMesh helps you find the right API when you remember the problem but have forgotten the function name. Search 63 coding guides covering Python, data structures, Git, SQL and HTTP or explore 102,000 distinct AWS API entries across 459 services. The AWS index contains 18,329 operations, 37,494 types and 46,177 fields from the pinned botocore 1.45.8 service models.
 
 [Try S3 GetObject](https://www.querymesh.tech/?scope=aws&q=s3+GetObject&mode=hybrid) · [Developer API](https://www.querymesh.tech/api-docs.html) · [Health](https://www.querymesh.tech/api/health) · [Index build](ROADMAP.md)
 
 Try [resuming an interrupted file transfer](https://www.querymesh.tech/?q=How+can+I+continue+a+file+transfer+after+it+was+interrupted%3F&mode=hybrid). Compare AI search with Keyword and open **Why this result?** to see how the ranking changed.
+
+## Automatic collection selection
+
+Auto recognizes service names, API identifiers and framework keywords in your browser. It sends a submitted AWS or Tech docs query to the corresponding QueryMesh endpoint. Other searches use the browser index (60 embedded guides plus three direct topic matches). Pick a collection to override Auto. Existing shared searches without a collection still use Coding guides.
+
+Try **React useState** for Tech docs, **Upload file to S3** for AWS reference, or **Reverse linked list** and **Python async timeout** for Coding guides. Auto searches one collection at a time. It can miss ambiguous terms and does not search the open web.
 
 ## Sharing and bookmarks
 

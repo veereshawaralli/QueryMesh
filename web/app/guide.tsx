@@ -54,7 +54,12 @@ export default function Guide({
             <Icon name="down" />
           </summary>
           <p>
-            Coding guides searches {info?.documents || 60} articles in your
+            Auto chooses one collection in your browser. Select Coding guides to
+            keep search processing on this device, or choose a reference
+            collection yourself.
+          </p>
+          <p>
+            Coding guides searches {info?.documents || 63} articles in your
             browser.{" "}
             {info?.hybrid &&
               "AI search combines keyword matches and meaning using MiniLM. Your first AI search downloads about 23 MB. Choose Keyword for exact terms."}

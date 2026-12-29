@@ -1,3 +1,5 @@
+import { quickGuides } from "./quick-guides";
+import { missingTopic, collection } from "./routing";
 import { similarities, combine, order } from "./semantic";
 export type Mode = "keyword" | "hybrid";
 export type Contribution = { rank: number; score: number; points: number };
@@ -12,6 +14,7 @@ export type Result = {
   score: number;
   semantic?: number;
   inferred?: boolean;
+  direct?: boolean;
   terms: Record<string, number>;
   fusion?: Record<string, Contribution>;
 };
@@ -22,6 +25,7 @@ export type Reply = {
   query: string;
   elapsed_ms: number;
   cache?: string;
+  unsupported?: string;
   shard_ms?: Record<string, number>;
   results: Result[];
   semantic_check: {
@@ -43,7 +47,7 @@ export type Info = {
 };
 
 export function link(q: string, mode: Mode, scope = "guides", result?: string) {
-  if (!q.trim()) return scope === "guides" ? "/" : "/?scope=" + scope;
+  if (!q.trim()) return scope === "auto" ? "/" : "/?scope=" + scope;
   const params = new URLSearchParams({ q: q.trim() });
   if (scope !== "guides") params.set("scope", scope);
   if (mode === "hybrid") params.set("mode", mode);
@@ -63,7 +67,12 @@ export function pieces(s: string, words: string[]) {
 import snapshot from "./snapshot.json";
 const stop = new Set(snapshot.stop);
 const postings: Record<string, number[][]> = snapshot.postings;
-const info = { ...snapshot.meta, hybrid: true, workers: [0] };
+const info = {
+  ...snapshot.meta,
+  documents: snapshot.docs.length + quickGuides.length,
+  hybrid: true,
+  workers: [0],
+};
 export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   signal?.throwIfAborted();
   const start = performance.now();
@@ -73,13 +82,17 @@ export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   );
   if (pathname === "/health") return info as T;
   if (pathname === "/source") {
-    const doc = snapshot.docs.find((d) => d.id === params.get("id"));
+    const doc = [...snapshot.docs, ...quickGuides].find(
+      (d) => d.id === params.get("id"),
+    );
     if (!doc) throw new Error("Article unavailable.");
     return doc as T;
   }
   const query = params.get("q")?.trim() || "";
-  const docs = params.get("scope") === "docs";
-  if (docs || params.get("scope") === "aws") {
+  const scope = params.get("scope") || "guides";
+  const resolved = collection(scope, query);
+  const docs = resolved === "docs";
+  if (docs || resolved === "aws") {
     const res = await fetch(
       (docs ? "/api/docs?" : "/api/search?") +
         new URLSearchParams({
@@ -119,6 +132,41 @@ export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
     ),
   ];
   if (!tokens.length) throw new Error("Enter a searchable word or API name.");
+  const unsupported = scope === "auto" ? missingTopic(query) : "";
+  const guide = quickGuides.find((g) => g.matches(query));
+  if (unsupported || guide) {
+    const mode = params.get("mode") === "hybrid" ? "hybrid" : "keyword";
+    const results: Result[] = [];
+    if (guide && !unsupported) {
+      const { id, title, api, topic, code, body } = guide;
+      results.push({
+        id,
+        title,
+        api,
+        topic,
+        code,
+        source: "",
+        snippet: body,
+        score: 1,
+        terms: {},
+        direct: true,
+      });
+    }
+    return {
+      mode,
+      requested_mode: mode,
+      version: info.version,
+      query,
+      tokens,
+      unsupported,
+      elapsed_ms: performance.now() - start,
+      results,
+      semantic_check: null,
+      complete: true,
+      responded: [0],
+      missing: [],
+    } as T;
+  }
   const hits = new Map<
     number,
     { score: number; terms: Record<string, number> }

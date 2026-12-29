@@ -447,10 +447,24 @@
     gap: 9px;
   }
 }
-@media (max-width: 365px) {
+@media (max-width: 425px) {
   .results .searchControls {
     flex-wrap: wrap;
     justify-content: center;
     gap: 9px;
   }
+}
+.routeLabel {
+  color: var(--spark);
+  font-size: 0.86em;
+  font-weight: 500;
+}
+.retryExamples {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.results .searchControls {
+  flex-wrap: wrap;
 }

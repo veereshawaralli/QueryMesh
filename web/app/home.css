@@ -44,9 +44,6 @@
   letter-spacing: -0.02em;
   font-weight: 400;
 }
-.scopeLead {
-  color: var(--muted);
-}
 .home .scope button {
   font-weight: 450;
   padding: 4px 0 6px;
@@ -302,9 +299,6 @@
   .home .examples button {
     padding-inline: 0.75em;
   }
-  .scopeLead {
-    display: none;
-  }
   .answerPreview {
     padding: 1.2em;
   }
@@ -325,9 +319,6 @@
   .home .intro .scope,
   .home .examples {
     justify-content: center;
-  }
-  .scopeLead {
-    display: none;
   }
   .home .scope {
     gap: 18px;
@@ -437,5 +428,15 @@
   }
   .app .nav nav .googleSignIn {
     padding: 0 8px;
+  }
+}
+
+.app .scope button[data-preview="true"] {
+  color: var(--spark);
+}
+@media (max-width: 365px) {
+  .home .intro .scope {
+    gap: 8px;
+    font-size: 11.5px;
   }
 }

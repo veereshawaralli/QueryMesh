@@ -2,7 +2,12 @@
 import { useState, useEffect, useRef } from "react";
 import { suggest } from "./suggest";
 import snapshot from "./snapshot.json";
-const guides = snapshot.docs.flatMap((d) => [d.api, d.title]);
+import { quickGuides } from "./quick-guides";
+import { collection, labels, savedScope, scopes } from "./routing";
+const guides = [...snapshot.docs, ...quickGuides].flatMap((d) => [
+  d.api,
+  d.title,
+]);
 import CosmicOrbit from "./cosmic-orbit";
 import NightSky from "./night-sky";
 import Library, { useAccount } from "./library";
@@ -48,7 +53,12 @@ function Explain({ item }: { item: Result }) {
         <Icon name="info" size={17} /> Why this result?{" "}
         <Icon name="down" size={15} />
       </summary>
-      {item.fusion ? (
+      {item.direct ? (
+        <p>
+          Your question matched this guide’s topic directly. No ranking score
+          was needed.
+        </p>
+      ) : item.fusion ? (
         <>
           <p>
             Each list contributes 1 ÷ (60 + rank). Higher is better. The
@@ -124,30 +134,39 @@ function Code({ text }: { text: string }) {
 
 export default function Home() {
   const [samples, setSamples] = useState<Sample[]>([]);
-  const [scope, setScope] = useState("guides");
-  const aws = scope === "aws",
-    docs = scope === "docs";
+  const [scope, setScope] = useState("auto");
   const [draft, setDraft] = useState(""),
     [query, setQuery] = useState("");
-  const placeholder = docs
-    ? "Search official documentation"
-    : aws
-      ? "Find an AWS operation or field"
-      : "Describe your coding problem";
+  const resolved = collection(scope, query);
+  const aws = resolved === "aws",
+    docs = resolved === "docs";
+  const preview = collection(scope, draft);
+  const placeholder =
+    scope === "auto"
+      ? "Ask a coding or API question"
+      : docs
+        ? "Search official documentation"
+        : aws
+          ? "Find an AWS operation or field"
+          : "Describe your coding problem";
   const [cloudNames, setCloudNames] = useState<string[]>([]);
   const [editing, setEditing] = useState(false);
   const [active, activate] = useState(-1);
   useEffect(() => {
-    if (aws && !cloudNames.length)
+    if (preview === "aws" && !cloudNames.length)
       fetch("/operations.json")
         .then((r) => r.json())
         .then(setCloudNames)
         .catch(() => {});
-  }, [aws, cloudNames.length]);
+  }, [preview, cloudNames.length]);
   const suggestions = editing
     ? suggest(
         draft,
-        docs ? library.map((t) => t[1]) : aws ? cloudNames : guides,
+        preview === "docs"
+          ? library.map((t) => t[1])
+          : preview === "aws"
+            ? cloudNames
+            : guides,
       )
     : [];
   const [reply, setReply] = useState<Reply>(),
@@ -195,8 +214,8 @@ export default function Home() {
     ? previous
         .filter(
           (e) =>
-            (new URLSearchParams(e.href.slice(2)).get("scope") || "guides") ===
-            scope,
+            scope === "auto" ||
+            savedScope(new URLSearchParams(e.href.slice(2))) === scope,
         )
         .slice(0, 4)
     : [];
@@ -221,7 +240,7 @@ export default function Home() {
       params.get("q") || entry.q,
       params.get("mode") === "hybrid" ? "hybrid" : "keyword",
       true,
-      scope,
+      savedScope(params),
       params.get("result") || "",
     );
   }
@@ -297,14 +316,10 @@ export default function Home() {
     if (!q) return;
     input.current?.blur();
     const began = performance.now();
+    const route = collection(reference, q);
     function record(data?: Reply) {
       const sample = {
-        kind:
-          reference === "aws"
-            ? "AWS"
-            : reference === "docs"
-              ? "Docs"
-              : "Guides",
+        kind: route === "aws" ? "AWS" : route === "docs" ? "Docs" : "Guides",
         ms: performance.now() - began,
         failed: !data,
         partial: data?.complete === false,
@@ -354,11 +369,7 @@ export default function Home() {
           ? "hybrid"
           : "keyword",
         false,
-        url.searchParams.get("scope") === "aws"
-          ? "aws"
-          : url.searchParams.get("scope") === "docs"
-            ? "docs"
-            : "guides",
+        savedScope(url.searchParams),
         url.searchParams.get("result") || "",
       );
     };
@@ -450,7 +461,7 @@ export default function Home() {
           aria-label="QueryMesh home"
           onClick={(e) => {
             e.preventDefault();
-            run("", "hybrid", true, "guides");
+            run("", "hybrid", true, "auto");
           }}
         >
           <img src="/querymesh.svg" alt="" width="62" height="54" />
@@ -510,35 +521,42 @@ export default function Home() {
           )}
           <div className="searchControls">
             <div className="scope" role="group" aria-label="Collection">
-              {home && <span className="scopeLead">Search</span>}
-              {["guides", "aws", "docs"].map((ref) => (
+              {scopes.map((ref) => (
                 <button
                   key={String(ref)}
                   aria-pressed={ref === scope}
+                  data-preview={
+                    scope === "auto" && draft.trim() && preview === ref
+                      ? "true"
+                      : undefined
+                  }
+                  title={
+                    ref === "auto"
+                      ? "Choose a collection automatically. AWS and Tech docs searches go to QueryMesh."
+                      : undefined
+                  }
                   onClick={() => {
                     if (ref !== scope) {
                       run("", mode, true, ref);
-                      if (home) setDraft(draft);
+                      setDraft(draft);
                     }
                   }}
                 >
                   {!home && (
                     <Icon
                       name={
-                        ref === "docs"
-                          ? "globe"
-                          : ref === "aws"
-                            ? "layers"
-                            : "docs"
+                        ref === "auto"
+                          ? "sparkle"
+                          : ref === "docs"
+                            ? "globe"
+                            : ref === "aws"
+                              ? "layers"
+                              : "docs"
                       }
                       size={17}
                     />
                   )}
-                  {ref === "docs"
-                    ? "Tech docs"
-                    : ref === "aws"
-                      ? "AWS reference"
-                      : "Coding guides"}
+                  {labels[ref]}
                 </button>
               ))}
             </div>
@@ -619,6 +637,15 @@ export default function Home() {
               ref={input}
               type="text"
               aria-label="Search developer documents"
+              aria-description={
+                scope === "auto"
+                  ? preview === "guides"
+                    ? "Auto selects Coding guides on this device."
+                    : "Auto sends this search to QueryMesh for " +
+                      labels[preview] +
+                      "."
+                  : undefined
+              }
               value={draft}
               placeholder={
                 mode === "keyword"
@@ -731,21 +758,16 @@ export default function Home() {
                   : [
                       examples[1],
                       examples[0],
-                      ["S3 GetObject", "s3 GetObject", "layers"] as const,
+                      scope === "auto"
+                        ? (["S3 GetObject", "s3 GetObject", "layers"] as const)
+                        : examples[3],
                     ]
               )
                 .slice(0, 3)
                 .map(([name, text, icon]) => (
                   <button
                     key={name}
-                    onClick={() =>
-                      run(
-                        text,
-                        mode,
-                        true,
-                        text === "s3 GetObject" ? "aws" : scope,
-                      )
-                    }
+                    onClick={() => run(text, mode, true, scope)}
                   >
                     <Icon name={icon} />
                     {name}
@@ -756,11 +778,20 @@ export default function Home() {
         </section>
         {home && (
           <ExampleAnswer
+            scope={scope === "auto" ? "auto" : "guides"}
             mode={mode}
             saved={saved}
             bookmark={bookmark}
             copy={copy}
-            run={(question, id) => run(question, mode, true, "guides", id)}
+            run={(question, id) =>
+              run(
+                question,
+                mode,
+                true,
+                scope === "auto" ? "auto" : "guides",
+                id,
+              )
+            }
           />
         )}
         {!home && (
@@ -823,6 +854,12 @@ export default function Home() {
                           <Icon name="layers" />
                           {reply.results.length}{" "}
                           {reply.results.length === 1 ? "result" : "results"}
+                          {scope === "auto" && !reply.unsupported && (
+                            <span className="routeLabel">
+                              {" "}
+                              · {labels[resolved]}
+                            </span>
+                          )}
                         </strong>
                         <button
                           onClick={() =>
@@ -879,7 +916,8 @@ export default function Home() {
                                 {item.source
                                   ? new URL(item.source).hostname
                                   : item.topic}{" "}
-                                {item.topic.includes("·") &&
+                                {item.source &&
+                                  item.topic.includes("·") &&
                                   " / " + item.topic.split("·")[1]}
                               </span>
                             </div>
@@ -953,7 +991,39 @@ export default function Home() {
                         </article>
                       ) : (
                         <div className="empty">
-                          {reply.semantic_check?.abstained ? (
+                          {scope === "auto" ? (
+                            <div role="status">
+                              <b>
+                                {reply.unsupported
+                                  ? "We don’t cover " +
+                                    reply.unsupported +
+                                    " yet."
+                                  : "No strong match in " +
+                                    labels[resolved] +
+                                    "."}
+                              </b>
+                              <p>
+                                Try a specific API name, pick a collection
+                                above, or try one of these searches.
+                              </p>
+                              <div className="retryExamples">
+                                {(reply.unsupported === "GraphQL"
+                                  ? ["SQL pagination", "HTTP 204"]
+                                  : reply.unsupported
+                                    ? ["SQL ON CONFLICT", "SQL EXPLAIN"]
+                                    : [
+                                        "React useState",
+                                        "S3 GetObject",
+                                        "Reverse linked list",
+                                      ]
+                                ).map((q) => (
+                                  <button key={q} onClick={() => run(q, mode)}>
+                                    {q}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          ) : reply.semantic_check?.abstained ? (
                             <div role="status">
                               <b>
                                 No strong match

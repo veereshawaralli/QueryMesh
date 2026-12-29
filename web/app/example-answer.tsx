@@ -29,6 +29,7 @@ const examples = [
 }));
 
 type Props = {
+  scope: string;
   mode: Mode;
   run: (question: string, id: string) => void;
   copy: (code: string, label: string) => void;
@@ -37,6 +38,7 @@ type Props = {
 };
 
 export default function ExampleAnswer({
+  scope,
   mode,
   run,
   copy,
@@ -66,7 +68,7 @@ export default function ExampleAnswer({
   }, [paused]);
 
   const { id, question, guide, explanation } = examples[index];
-  const entry = { q: question, href: link(question, mode, "guides", id) };
+  const entry = { q: question, href: link(question, mode, scope, id) };
   const marked = saved.some((item) => item.href === entry.href);
   const git = guide.topic.startsWith("Git");
   return (
