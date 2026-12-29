@@ -2,12 +2,8 @@
 import { useState, useEffect, useRef } from "react";
 import { suggest } from "./suggest";
 import snapshot from "./snapshot.json";
-import { quickGuides } from "./quick-guides";
 import { collection, labels, savedScope, scopes } from "./routing";
-const guides = [...snapshot.docs, ...quickGuides].flatMap((d) => [
-  d.api,
-  d.title,
-]);
+const guides = snapshot.docs.flatMap((d) => [d.api, d.title]);
 import CosmicOrbit from "./cosmic-orbit";
 import NightSky from "./night-sky";
 import Library, { useAccount } from "./library";
@@ -53,12 +49,7 @@ function Explain({ item }: { item: Result }) {
         <Icon name="info" size={17} /> Why this result?{" "}
         <Icon name="down" size={15} />
       </summary>
-      {item.direct ? (
-        <p>
-          Your question matched this guide’s topic directly. No ranking score
-          was needed.
-        </p>
-      ) : item.fusion ? (
+      {item.fusion ? (
         <>
           <p>
             Each list contributes 1 ÷ (60 + rank). Higher is better. The
@@ -1007,15 +998,16 @@ export default function Home() {
                                 above, or try one of these searches.
                               </p>
                               <div className="retryExamples">
-                                {(reply.unsupported === "GraphQL"
-                                  ? ["SQL pagination", "HTTP 204"]
-                                  : reply.unsupported
-                                    ? ["SQL ON CONFLICT", "SQL EXPLAIN"]
-                                    : [
-                                        "React useState",
-                                        "S3 GetObject",
-                                        "Reverse linked list",
-                                      ]
+                                {(reply.unsupported
+                                  ? [
+                                      "GraphQL cursor pagination",
+                                      "SQL keyset pagination",
+                                    ]
+                                  : [
+                                      "React useState",
+                                      "S3 GetObject",
+                                      "Reverse linked list",
+                                    ]
                                 ).map((q) => (
                                   <button key={q} onClick={() => run(q, mode)}>
                                     {q}
@@ -1144,7 +1136,10 @@ export default function Home() {
                 )}
               </>
             ) : (
-              <Guide info={info} search={(q, ref) => run(q, mode, true, ref)} />
+              <Guide
+                info={info}
+                search={(q, ref, id) => run(q, mode, true, ref, id)}
+              />
             )}
           </div>
         </section>

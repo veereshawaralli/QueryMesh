@@ -1,3 +1,5 @@
+import snapshot from "./snapshot.json" with { type: "json" };
+
 // Run the model once per tab. Ignore superseded requests and fall back on failure.
 let worker: Worker | undefined;
 let sequence = 0;
@@ -7,7 +9,9 @@ export function similarities(
   passages?: string[],
 ): Promise<number[]> {
   signal?.throwIfAborted();
-  const target = (worker ??= new Worker("/ai/run.js?v=2"));
+  const target = (worker ??= new Worker(
+    "/ai/run.js?v=" + snapshot.meta.vectorHash,
+  ));
   const id = ++sequence;
   return new Promise((resolve, reject) => {
     const timer = setTimeout(fail, 60000);

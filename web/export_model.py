@@ -1,4 +1,4 @@
-"""Export MiniLM and the matching V2 vector matrix. Pass QueryMesh's .querymesh directory."""
+"""Export the MiniLM weights. Build guide embeddings with export_guides.py. Pass QueryMesh's .querymesh directory."""
 import sys, json, hashlib
 from pathlib import Path
 import numpy as np
@@ -32,8 +32,7 @@ for i in range(6):
         put(arrays[prefix+'.bias'])
         if part.endswith('output.dense'):
             norm(prefix[:-5]+'LayerNorm')
-version=json.load(open('app/snapshot.json'))['meta']['version']
-put(np.load(next(store.glob(version+'.*.npy'))))
+assert len(data)==23058408
 vocab=json.load(open(store/'model/tokenizer.json'))['model']['vocab']
 assert len(vocab)==30522
 (root/'words.json').write_text(json.dumps(vocab,ensure_ascii=False,separators=(',',':')))

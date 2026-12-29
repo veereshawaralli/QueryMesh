@@ -1,6 +1,6 @@
 // Six-layer, twelve-head MiniLM sentence encoder. Runs entirely in a dedicated worker.
 const width=384, F=Float32Array;
-function loadModel(buf,vocab){
+function loadModel(buf,vocab,articles){
   let offset=0;
   const read=n=>{const a=new F(buf,offset,n);offset+=n*4;return a};
   function weights(out,input){
@@ -42,8 +42,9 @@ function loadModel(buf,vocab){
     q:linear(),k:linear(),v:linear(),project:linear(),norm1:norm(),
     up:linear(width,1536),down:linear(1536,width),norm2:norm()
   }));
-  const articles=read(60*width);
-  if(offset!==buf.byteLength)throw Error("Model layout mismatch");
+  // The original model bundle has a legacy vector tail. Ignore it.
+  if(offset!==23058408 || !articles.length || articles.length%width)throw Error("Invalid guide index");
+
   function tokenize(text){
     const ids=[101];
     const parts=text.toLowerCase().normalize('NFD').replace(/\p{Mn}/gu,'')
@@ -121,13 +122,20 @@ async function boot(){
     if(!response.ok)throw Error("Download failed");
     return response;
   };
-  const [words,pieces]=await Promise.all([
+  const hash=new URL(self.location.href).searchParams.get("v");
+  const [guides,words,pieces]=await Promise.all([
+    get("guides.bin?v="+hash).then(r=>r.arrayBuffer()),
     get("words.json").then(r=>r.json()),
     Promise.all(Array.from({length:6},(_,i)=>get("mini-"+i+".bin").then(r=>r.arrayBuffer())))
   ]);
   const buf=await new Blob(pieces).arrayBuffer();
-  if(buf.byteLength!==23150568)throw Error("Incomplete model");
-  return loadModel(buf,words);
+  if(![23058408,23150568].includes(buf.byteLength))throw Error("Incomplete model");
+  if(self.crypto?.subtle){
+    const digest=await self.crypto.subtle.digest("SHA-256",guides);
+    const actual=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
+    if(actual!==hash)throw Error("Stale guide index");
+  }
+  return loadModel(buf,words,new F(guides));
 }
 let ready;
 self.onmessage=async({data})=>{

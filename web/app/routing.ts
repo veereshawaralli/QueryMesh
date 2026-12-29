@@ -48,7 +48,7 @@ export function collection(scope: string, query: string) {
   if (
     /\b(python|stdlib|asyncio|pathlib)\b/i.test(q) &&
     (/\b(docs?|documentation|reference|stdlib|api)\b/i.test(q) ||
-      /\b(pathlib\.path(?!\.rglob)|asyncio\.(run|create_task)|subprocess|argparse|logging|threading|multiprocessing|unittest|http\.server|os\.path)\b/i.test(
+      /\b(pathlib\.path(?!\.rglob)|asyncio\.create_task|subprocess|argparse|logging|threading|multiprocessing|unittest|http\.server|os\.path)\b/i.test(
         q,
       ) ||
       /^(python\s+)?(asyncio|pathlib)$/i.test(q))
@@ -58,11 +58,10 @@ export function collection(scope: string, query: string) {
 }
 
 export function missingTopic(query: string) {
-  if (/\bgraphql\b/i.test(query)) return "GraphQL";
   if (
-    /\bmigrat(?:e|ing|ions?)\b/i.test(query) &&
-    /\b(database|db|schema|sql|django|alembic|prisma)\b/i.test(query)
+    /\bgraphql\b/i.test(query) &&
+    !/\b(paginat\w*|cursors?|pageinfo|endcursor|hasnextpage)\b/i.test(query)
   )
-    return "database migrations";
+    return "other GraphQL topics beyond cursor pagination";
   return "";
 }

@@ -2,7 +2,7 @@
 
 **[Search developer guides at querymesh.tech](https://querymesh.tech/)**
 
-QueryMesh helps you find the right API when you remember the problem but have forgotten the function name. Search 63 coding guides covering Python, data structures, Git, SQL and HTTP or explore 102,000 distinct AWS API entries across 459 services. The AWS index contains 18,329 operations, 37,494 types and 46,177 fields from the pinned botocore 1.45.8 service models.
+QueryMesh helps you find the right API when you remember the problem but have forgotten the function name. Search 100 coding guides covering Python, algorithms and data structures, SQL, JavaScript, system design, Git and HTTP or explore 102,000 distinct AWS API entries across 459 services. The AWS index contains 18,329 operations, 37,494 types and 46,177 fields from the pinned botocore 1.45.8 service models.
 
 [Try S3 GetObject](https://www.querymesh.tech/?scope=aws&q=s3+GetObject&mode=hybrid) · [Developer API](https://www.querymesh.tech/api-docs.html) · [Health](https://www.querymesh.tech/api/health) · [Index build](ROADMAP.md)
 
@@ -10,7 +10,7 @@ Try [resuming an interrupted file transfer](https://www.querymesh.tech/?q=How+ca
 
 ## Automatic collection selection
 
-Auto recognizes service names, API identifiers and framework keywords in your browser. It sends a submitted AWS or Tech docs query to the corresponding QueryMesh endpoint. Other searches use the browser index (60 embedded guides plus three direct topic matches). Pick a collection to override Auto. Existing shared searches without a collection still use Coding guides.
+Auto recognizes service names, API identifiers and framework keywords in your browser. It sends a submitted AWS or Tech docs query to the corresponding QueryMesh endpoint. Coding guides use a local keyword and MiniLM index. Open **Docs → Browse all 100 coding guides** to explore a topic and open an example. Pick a collection to override Auto. Existing shared searches without a collection still use Coding guides.
 
 Try **React useState** for Tech docs, **Upload file to S3** for AWS reference, or **Reverse linked list** and **Python async timeout** for Coding guides. Auto searches one collection at a time. It can miss ambiguous terms and does not search the open web.
 

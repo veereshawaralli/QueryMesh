@@ -27,6 +27,20 @@ module.exports = async function checkAuto(browser) {
       ["React useState", "Tech docs", /React · useState/],
       ["Upload file to S3", "AWS reference", /s3 · PutObject/],
       ["Python async timeout", "Coding guides", /async|timeout/i],
+      [
+        "merge two dictionaries in Python",
+        "Coding guides",
+        /Merge two Python dictionaries/,
+      ],
+      ["SQL second highest salary", "Coding guides", /second highest/],
+      ["debounce search input", "Coding guides", /Debounce/],
+      ["how to design a rate limiter", "Coding guides", /rate limiter/],
+      ["GraphQL cursor pagination", "Coding guides", /GraphQL/],
+      [
+        "How do I roll back a database migration?",
+        "Coding guides",
+        /migration/,
+      ],
       ["Reverse linked list", "Coding guides", /singly linked list/],
     ]) {
       await search(q);
@@ -35,6 +49,11 @@ module.exports = async function checkAuto(browser) {
         (await page.locator(".routeLabel").innerText()).includes(route),
       );
       assert.match(await result.innerText(), title);
+      assert.equal(
+        await page.locator(".warning").count(),
+        0,
+        "Unexpected fallback for " + q,
+      );
       assert.equal(new URL(page.url()).searchParams.get("scope"), "auto");
     }
     await tab("View source").click();
@@ -43,12 +62,22 @@ module.exports = async function checkAuto(browser) {
       /return prev/,
     );
     await page.keyboard.press("Escape");
-    await search("Paginate a GraphQL query using cursors");
+    await search("GraphQL subscriptions");
     assert.match(await page.locator(".empty b").innerText(), /GraphQL/);
     assert.equal(await result.count(), 0);
     await page.goBack();
     await result.waitFor();
     assert.match(await result.innerText(), /singly linked list/);
+    await tab("Docs").click();
+    await page.getByText("Browse all 100 coding guides").click();
+    await page
+      .getByText("Data structures & algorithms", { exact: false })
+      .click();
+    await tab("Solve Two Sum with a hash map").click();
+    await result.waitFor();
+    assert.match(await result.innerText(), /Two Sum/);
+    assert.equal(new URL(page.url()).searchParams.get("result"), "two-sum");
+    await tab("Auto").click();
     await input.fill("React useState");
     await tab("Coding guides").click();
     assert.equal(await input.inputValue(), "React useState");

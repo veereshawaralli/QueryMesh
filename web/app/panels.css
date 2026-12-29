@@ -611,3 +611,37 @@ dialog.workspacePanel {
     width: 100%;
   }
 }
+.topicShelf {
+  margin-bottom: 12px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.topicShelf summary,
+.topicShelf button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.topicShelf summary span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.topicShelf button {
+  width: 100%;
+  padding: 9px 0;
+  text-align: left;
+  gap: 12px;
+  color: var(--muted);
+}
+.topicShelf button svg {
+  flex-shrink: 0;
+}
+.topicShelf button:hover,
+.topicShelf button:focus-visible {
+  color: var(--spark);
+}
+.guideTopics details[open] .topicShelf details:not([open]) summary {
+  color: var(--ink);
+}

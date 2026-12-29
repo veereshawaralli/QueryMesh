@@ -1,6 +1,5 @@
-import { quickGuides } from "./quick-guides";
-import { missingTopic, collection } from "./routing";
-import { similarities, combine, order } from "./semantic";
+import { missingTopic, collection } from "./routing.ts";
+import { similarities, combine, order } from "./semantic.ts";
 export type Mode = "keyword" | "hybrid";
 export type Contribution = { rank: number; score: number; points: number };
 export type Result = {
@@ -14,7 +13,6 @@ export type Result = {
   score: number;
   semantic?: number;
   inferred?: boolean;
-  direct?: boolean;
   terms: Record<string, number>;
   fusion?: Record<string, Contribution>;
 };
@@ -64,12 +62,11 @@ export function pieces(s: string, words: string[]) {
     }));
 }
 
-import snapshot from "./snapshot.json";
+import snapshot from "./snapshot.json" with { type: "json" };
 const stop = new Set(snapshot.stop);
 const postings: Record<string, number[][]> = snapshot.postings;
 const info = {
   ...snapshot.meta,
-  documents: snapshot.docs.length + quickGuides.length,
   hybrid: true,
   workers: [0],
 };
@@ -82,9 +79,7 @@ export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   );
   if (pathname === "/health") return info as T;
   if (pathname === "/source") {
-    const doc = [...snapshot.docs, ...quickGuides].find(
-      (d) => d.id === params.get("id"),
-    );
+    const doc = snapshot.docs.find((d) => d.id === params.get("id"));
     if (!doc) throw new Error("Article unavailable.");
     return doc as T;
   }
@@ -133,25 +128,8 @@ export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   ];
   if (!tokens.length) throw new Error("Enter a searchable word or API name.");
   const unsupported = scope === "auto" ? missingTopic(query) : "";
-  const guide = quickGuides.find((g) => g.matches(query));
-  if (unsupported || guide) {
+  if (unsupported) {
     const mode = params.get("mode") === "hybrid" ? "hybrid" : "keyword";
-    const results: Result[] = [];
-    if (guide && !unsupported) {
-      const { id, title, api, topic, code, body } = guide;
-      results.push({
-        id,
-        title,
-        api,
-        topic,
-        code,
-        source: "",
-        snippet: body,
-        score: 1,
-        terms: {},
-        direct: true,
-      });
-    }
     return {
       mode,
       requested_mode: mode,
@@ -160,7 +138,7 @@ export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
       tokens,
       unsupported,
       elapsed_ms: performance.now() - start,
-      results,
+      results: [],
       semantic_check: null,
       complete: true,
       responded: [0],

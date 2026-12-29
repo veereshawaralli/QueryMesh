@@ -1,3 +1,12 @@
+import snapshot from "./snapshot.json";
+const byTopic = new Map<string, typeof snapshot.docs>();
+for (const doc of snapshot.docs) {
+  const topic = doc.topic.includes("Data structures")
+    ? "DSA"
+    : doc.topic.split(" · ")[0];
+  if (!byTopic.has(topic)) byTopic.set(topic, []);
+  byTopic.get(topic)!.push(doc);
+}
 import Icon from "./icons";
 import type { Info } from "./client";
 
@@ -6,7 +15,7 @@ export default function Guide({
   search,
 }: {
   info?: Info;
-  search: (q: string, scope: string) => void;
+  search: (q: string, scope: string, id?: string) => void;
 }) {
   const examples = [
     [
@@ -50,6 +59,30 @@ export default function Guide({
       <div className="guideTopics">
         <details>
           <summary>
+            Browse all {snapshot.docs.length} coding guides <Icon name="down" />
+          </summary>
+          <div className="topicShelf">
+            {[...byTopic].map(([topic, docs]) => (
+              <details key={topic} name="guide-section">
+                <summary>
+                  {topic === "DSA" ? "Data structures & algorithms" : topic}{" "}
+                  <span>{docs.length}</span>
+                </summary>
+                {docs.map((doc) => (
+                  <button
+                    key={doc.id}
+                    onClick={() => search(doc.title, "guides", doc.id)}
+                  >
+                    {doc.title}
+                    <Icon name="arrow" size={15} />
+                  </button>
+                ))}
+              </details>
+            ))}
+          </div>
+        </details>
+        <details>
+          <summary>
             How search works
             <Icon name="down" />
           </summary>
@@ -59,7 +92,7 @@ export default function Guide({
             collection yourself.
           </p>
           <p>
-            Coding guides searches {info?.documents || 63} articles in your
+            Search {snapshot.docs.length} coding guides directly in your
             browser.{" "}
             {info?.hybrid &&
               "AI search combines keyword matches and meaning using MiniLM. Your first AI search downloads about 23 MB. Choose Keyword for exact terms."}
