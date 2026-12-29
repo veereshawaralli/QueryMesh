@@ -1,3 +1,5 @@
+import Icon from "./icons";
+import PanelHeader from "./panel-header";
 import { useRef, useState, useEffect } from "react";
 import type { Entry } from "./saved";
 import { scope as driveScope } from "./drive";
@@ -186,7 +188,9 @@ export default function Library({
   const controls = profile.sub !== "guest" && (
     <div className="syncBox">
       <div className="row">
-        <strong>Cloud sync</strong>
+        <h3>
+          <Icon name="cloud" /> Cloud sync
+        </h3>
         <span role="status">
           {needsLogin ? "Reconnect" : active ? status : "Off"}
         </span>
@@ -286,6 +290,7 @@ export default function Library({
         <span className="savedLabel">Saved</span>
       </button>
       <dialog
+        className="workspacePanel savedPanel"
         aria-labelledby="savedtitle"
         ref={modal}
         onClick={(e) => {
@@ -293,76 +298,133 @@ export default function Library({
         }}
       >
         <section className="library">
-          <div className="row">
-            <h2 id="savedtitle">Saved searches</h2>
-            <button
-              onClick={() => modal.current?.close()}
-              aria-label="Close saved searches"
-            >
-              ✕
-            </button>
-          </div>
-          <p>
-            {profile.name}
-            {!enabled && " · Stored only in this browser"}
-          </p>
-          {controls}
-          {message && <p role="alert">{message}</p>}
-          {query && (
-            <div className="bookmarkActions">
-              <button
-                className="saveAction"
-                onClick={() => bookmark({ q: query, href }, marked)}
-              >
-                {marked ? "Remove saved search" : "Bookmark this search"}
-              </button>
-              {result && (
+          <PanelHeader
+            id="savedtitle"
+            icon="bookmark"
+            title="Saved searches"
+            label="Library"
+            closeLabel="Close saved searches"
+            close={() => modal.current?.close()}
+          />
+          <div className="panelContent">
+            <div className="storageNote">
+              <Icon name={enabled ? "cloud" : "device"} size={17} />
+              {profile.name} ·{" "}
+              {enabled
+                ? active
+                  ? "Google Drive sync enabled"
+                  : "Sync needs attention"
+                : "Stored only in this browser"}
+            </div>
+            {message && <p role="alert">{message}</p>}
+            {query && (
+              <div className="bookmarkActions">
                 <button
+                  aria-pressed={marked}
                   className="saveAction"
-                  onClick={() => bookmark(result, savedResult)}
+                  onClick={() => bookmark({ q: query, href }, marked)}
                 >
-                  {savedResult ? "Remove saved result" : "Bookmark this result"}
+                  <Icon name={marked ? "check" : "search"} size={16} />
+                  {marked ? "Remove saved search" : "Bookmark this search"}
                 </button>
+                {result && (
+                  <button
+                    className="saveAction"
+                    aria-pressed={savedResult}
+                    onClick={() => bookmark(result, savedResult)}
+                  >
+                    <Icon name={savedResult ? "check" : "bookmark"} size={16} />
+                    {savedResult
+                      ? "Remove saved result"
+                      : "Bookmark this result"}
+                  </button>
+                )}
+              </div>
+            )}
+            <div className="sectionTitle">
+              <h3>
+                Bookmarks <span className="itemCount">{saved.length}</span>
+              </h3>
+            </div>
+            {saved.length === 0 ? (
+              <div className="panelEmpty">
+                <Icon name="bookmark" size={26} />
+                <div>
+                  <strong>No bookmarks yet</strong>
+                  <p>
+                    Save a search or tap the bookmark on a source to find it
+                    here.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <ul className="savedItems">
+                {saved.map((e) => {
+                  const isSource = new URLSearchParams(e.href.slice(2)).has(
+                    "result",
+                  );
+                  return (
+                    <li key={e.href}>
+                      <a href={e.href} onClick={(event) => open(event, e)}>
+                        <span className="panelIcon">
+                          <Icon name={isSource ? "docs" : "search"} size={17} />
+                        </span>
+                        <span>
+                          {e.q}
+                          <small aria-hidden="true">
+                            {isSource ? "Source" : "Search"}
+                          </small>
+                        </span>
+                      </a>
+                      <button
+                        title="Remove bookmark"
+                        aria-label={"Remove bookmark for " + e.q}
+                        onClick={() => bookmark(e, true)}
+                      >
+                        <Icon name="close" size={16} />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <div className="historyGroup">
+              <div className="sectionTitle">
+                <h3>
+                  <Icon name="clock" size={17} />
+                  Recent searches
+                </h3>
+                {history.length > 0 && (
+                  <button onClick={clear}>Clear history</button>
+                )}
+              </div>
+              <label className="trackToggle">
+                Remember my last 25 searches
+                <input
+                  type="checkbox"
+                  checked={track}
+                  onChange={(e) => {
+                    settings("remember", e.target.checked);
+                    if (!e.target.checked) settings("include", false);
+                  }}
+                />
+              </label>
+              {history.length > 0 && (
+                <ul className="savedItems recents">
+                  {history.map((e) => (
+                    <li key={e.href}>
+                      <a href={e.href} onClick={(event) => open(event, e)}>
+                        <Icon name="clock" size={15} />
+                        <span>{e.q}</span>
+                        <Icon name="right" size={16} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
-          )}
-          {saved.length === 0 && (
-            <p>Open a result page, then use this menu to bookmark it.</p>
-          )}
-          {saved.map((e) => (
-            <div className="row" key={e.href}>
-              <a href={e.href} onClick={(event) => open(event, e)}>
-                {e.q}
-              </a>
-              <button onClick={() => bookmark(e, true)}>Remove</button>
-            </div>
-          ))}
-          <label>
-            <input
-              type="checkbox"
-              checked={track}
-              onChange={(e) => {
-                settings("remember", e.target.checked);
-                if (!e.target.checked) settings("include", false);
-              }}
-            />{" "}
-            Remember my last 25 searches
-          </label>
-          {history.length > 0 && (
-            <>
-              <div className="row">
-                <strong>Recent</strong>
-                <button onClick={clear}>Clear history</button>
-              </div>
-              {history.map((e) => (
-                <div key={e.href}>
-                  <a href={e.href} onClick={(event) => open(event, e)}>
-                    {e.q}
-                  </a>
-                </div>
-              ))}
-            </>
-          )}
+            {controls}
+          </div>
         </section>
       </dialog>
       {profile.sub === "guest" ? (
@@ -425,6 +487,7 @@ export default function Library({
         </button>
       )}
       <dialog
+        className="workspacePanel"
         ref={account}
         aria-label="Google account"
         onClick={(e) => {
@@ -432,29 +495,30 @@ export default function Library({
         }}
       >
         <section className="library">
-          <div className="row">
-            <h2>{profile.name}</h2>
+          <PanelHeader
+            id="accountTitle"
+            title={profile.name}
+            label="Google account"
+            icon="cloud"
+            closeLabel="Close account"
+            close={() => account.current?.close()}
+          />
+          <div className="panelContent">
+            {controls}
+            {message && <p role="alert">{message}</p>}
             <button
-              aria-label="Close account"
-              onClick={() => account.current?.close()}
+              className="saveAction"
+              onClick={() => {
+                account.current?.close();
+                generation.current++;
+                setToken("");
+                setAuth("ready");
+                setProfile({ name: "Guest", sub: "guest" });
+              }}
             >
-              ✕
+              Sign out
             </button>
           </div>
-          {controls}
-          {message && <p role="alert">{message}</p>}
-          <button
-            className="saveAction"
-            onClick={() => {
-              account.current?.close();
-              generation.current++;
-              setToken("");
-              setAuth("ready");
-              setProfile({ name: "Guest", sub: "guest" });
-            }}
-          >
-            Sign out
-          </button>
         </section>
       </dialog>
     </>

@@ -1,4 +1,10 @@
 const shapes = {
+  pulse: <path d="M2 13h5l3-9 4 16 3-9h5" strokeWidth="1.9" />,
+  cloud: (
+    <path d="M7 18h11a4.5 4.5 0 0 0 0-9 6.5 6.5 0 0 0-12.5 1A4.2 4.2 0 0 0 7 18Z" />
+  ),
+  check: <path d="m4 12 5 5L20 6" strokeWidth="2" />,
+  device: <path d="M3 4h18v13H3zM8 21h8m-4-4v4" />,
   sparkle: (
     <path d="M10 3Q11 12 19 12Q11 13 10 22Q9 13 1 12Q9 11 10 3ZM19 1V7M16 4h6" />
   ),

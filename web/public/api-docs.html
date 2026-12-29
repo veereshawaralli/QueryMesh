@@ -1,44 +1,385 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Developer API · QueryMesh</title>
-<link rel="icon" href="/querymesh.svg">
-<style>
-:root{color-scheme:dark;font:17px/1.6 system-ui;background:#08090b;color:#eaebef}
-body{margin:5vh auto;padding:0 6%;max-width:780px}a{color:#c3dcff}h1{font-size:clamp(36px,6vw,64px);letter-spacing:-.05em;line-height:1.1}
-h2{margin:2em 0 .5em}p,li{color:#b2b7c0}pre,form{background:#13151a;border-radius:14px;padding:18px;border:1px solid #32363d;overflow:auto}
-form,header,header a{display:flex;align-items:center;gap:12px}header{justify-content:space-between}header a{text-decoration:none}input,button{padding:10px;font:inherit;border-radius:9px;border:0}input{width:100%;min-width:0}button{background:white;color:#101116;cursor:pointer}
-code{color:#d6e7ff}pre{font-size:14px;max-height:24em}footer{margin:36px 0}
-</style>
-<header><a href="/"><img alt="" width="44" src="/querymesh.svg">QueryMesh</a><a href="/openapi.json">OpenAPI 3.1 ↗</a></header>
-<main>
-<h1>Developer API</h1>
-<p>Search 102,000 entries from 459 AWS services. Public, read-only JSON over HTTPS. No API key required. Browser clients can use cross-origin GET requests.</p>
-<h2>GET /api/search</h2>
-<p>Pass <code>q</code> with 1–180 characters and at least one searchable term. The first 12 distinct terms are scored. Set <code>k</code> from 1 to 10 to limit results. The default is 8.</p>
-<pre>curl -G https://www.querymesh.tech/api/search \
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Developer API · QueryMesh</title>
+  <link rel="icon" href="/querymesh.svg" />
+  <script>
+    try {
+      document.documentElement.classList.toggle(
+        "light",
+        localStorage.getItem("qm-theme") === "light",
+      );
+    } catch {}
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --text: #fffaf6;
+      --quiet: #ccc1b8;
+      --edge: #46362d;
+      --bg: #090808;
+      --card: #161413;
+      --glow: #ff741526;
+      --accent: #ffad6c;
+      --halo: url("/orbit-night.webp");
+      --logo: sepia(1) saturate(3.8) hue-rotate(338deg) brightness(1.12);
+    }
+    :root.light {
+      color-scheme: light;
+      --text: #251c16;
+      --quiet: #63534a;
+      --edge: #e7d6c8;
+      --bg: #fffaf4;
+      --card: white;
+      --glow: #f7862721;
+      --accent: #aa4205;
+      --halo: url("/orbit-day.webp");
+      --logo: sepia(1) saturate(5) hue-rotate(335deg) brightness(0.75);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font:
+        16px/1.6 Inter,
+        "Segoe UI",
+        Arial,
+        sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      max-width: 1040px;
+      padding: 0 24px;
+      margin: auto;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 550;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    header,
+    footer,
+    header a,
+    nav,
+    form,
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    footer {
+      justify-content: space-between;
+      padding: 24px 0;
+    }
+    header a:first-child {
+      font-size: 23px;
+      letter-spacing: -0.045em;
+      color: var(--text);
+      font-weight: 700;
+    }
+    header img {
+      filter: var(--logo);
+    }
+    .hero {
+      isolation: isolate;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(115deg, var(--card), var(--glow)), var(--card);
+      padding: clamp(22px, 4vw, 42px);
+      border-radius: 24px;
+      border: 1px solid var(--edge);
+    }
+    .hero:after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 95%;
+      height: 150%;
+      bottom: -42%;
+      right: -36%;
+      background: var(--halo) center/100% 100% no-repeat;
+      transform: rotate(-12deg);
+      mask-image: linear-gradient(90deg, transparent, #000 52%);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .hero:after {
+        animation: rise 10s ease-in-out infinite alternate;
+      }
+      @keyframes rise {
+        to {
+          transform: translateY(-4%) rotate(-8deg);
+        }
+      }
+    }
+    h1,
+    h2 {
+      letter-spacing: -0.05em;
+      line-height: 1.16;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(38px, 5vw, 60px);
+    }
+    h1 span {
+      color: var(--accent);
+    }
+    .hero p {
+      max-width: 60%;
+      margin-bottom: 0;
+    }
+    nav {
+      gap: 18px;
+      flex-wrap: wrap;
+      margin: 22px 0;
+    }
+    nav a,
+    header a:last-child,
+    footer {
+      font-size: 14px;
+    }
+    section {
+      background: var(--card);
+      padding: clamp(18px, 3vw, 32px);
+      border-radius: 20px;
+      border: 1px solid var(--edge);
+      margin-bottom: 18px;
+      scroll-margin-top: 18px;
+    }
+    h2 {
+      font-size: clamp(21px, 3vw, 26px);
+      margin: 0;
+    }
+    h2 span {
+      font: 650 13px/1.5 monospace;
+      background: var(--glow);
+      color: var(--accent);
+      border-radius: 7px;
+      padding: 4px 9px;
+      letter-spacing: 0;
+    }
+    p,
+    li {
+      color: var(--quiet);
+    }
+    p:last-child,
+    ul {
+      margin-bottom: 0;
+    }
+    li + li {
+      margin-top: 8px;
+    }
+    ul {
+      padding-left: 20px;
+    }
+    code {
+      color: var(--accent);
+      font-size: 0.95em;
+    }
+    pre,
+    form {
+      background: var(--bg);
+      border-radius: 14px;
+      border: 1px solid var(--edge);
+    }
+    pre {
+      overflow: auto;
+      padding: 18px;
+      font:
+        14px/1.65 ui-monospace,
+        monospace;
+      max-height: 25em;
+      scrollbar-width: thin;
+    }
+    form {
+      padding: 8px 8px 8px 18px;
+      border-color: var(--accent);
+      box-shadow: 0 3px 22px var(--glow);
+    }
+    input,
+    button {
+      font: inherit;
+      border: 0;
+    }
+    input {
+      color: var(--text);
+      background: transparent;
+      width: 100%;
+      min-width: 0;
+    }
+    button {
+      background: linear-gradient(120deg, #ffaf62, #ff731a);
+      color: #231001;
+      cursor: pointer;
+      font-weight: 600;
+      padding: 8px 19px;
+      border-radius: 10px;
+    }
+    button:disabled {
+      opacity: 0.65;
+    }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    @media (max-width: 600px) {
+      body {
+        padding: 0 14px;
+        font-size: 15px;
+      }
+      header a:first-child {
+        font-size: 18px;
+        gap: 6px;
+      }
+      header img {
+        width: 34px;
+      }
+      .hero p {
+        max-width: none;
+      }
+      .hero {
+        padding-bottom: 75px;
+      }
+      .hero:after {
+        width: 150%;
+        bottom: -32px;
+        height: 156px;
+        right: -35%;
+        transform: rotate(0);
+        mask-image: linear-gradient(transparent 25%, #000 48%);
+        animation: none;
+      }
+      nav {
+        gap: 8px 15px;
+      }
+      nav a,
+      header a:last-child,
+      footer {
+        font-size: 13px;
+      }
+      footer {
+        flex-wrap: wrap;
+      }
+      pre {
+        font-size: 13px;
+      }
+      input {
+        font-size: 16px;
+      }
+    }
+  </style>
+  <header>
+    <a href="/"><img alt="" width="46" src="/querymesh.svg" />QueryMesh</a
+    ><a href="/openapi.json">OpenAPI 3.1 ↗</a>
+  </header>
+  <main>
+    <div class="hero">
+      <h1>Developer <span>API</span></h1>
+      <p>
+        Search 102,000 entries from 459 AWS services. Public, read-only JSON
+        over HTTPS. No API key required. Browser clients can use cross-origin
+        GET requests.
+      </p>
+    </div>
+    <nav aria-label="Endpoints">
+      <a href="#search">AWS search</a><a href="#docs">Technical docs</a
+      ><a href="#health">Service health</a>
+    </nav>
+    <section id="search">
+      <h2><span>GET</span> /api/search</h2>
+      <p>
+        Pass <code>q</code> with 1–180 characters and at least one searchable
+        term. The first 12 distinct terms are scored. Set <code>k</code> from 1
+        to 10 to limit results. The default is 8.
+      </p>
+      <pre>
+curl -G https://www.querymesh.tech/api/search \
   --data-urlencode 'q=s3 GetObject' -d k=1</pre>
-<form action="/api/search"><input name="q" aria-label="Query" required maxlength="180" value="s3 GetObject"><input type="hidden" name="k" value="1"><button>Run</button></form>
-<pre id="response" hidden aria-live="polite"></pre>
-<p>Results include an identifier, rank score, description excerpt and link to the versioned service model. Ranking uses BM25 with exact service and identifier boosts. The public endpoint returns references. The web interface separately extracts answers on the device.</p>
-<ul><li><b>200</b> Check <code>complete</code> before relying on results. <code>missing</code> lists unavailable workers. Times are in milliseconds.</li><li><b>400 or 414</b> Shorten the request or correct the parameters.</li><li><b>503</b> No worker responded. Retry with exponential backoff.</li></ul>
-<h2>GET /api/docs</h2>
-<p><a href="/api/docs?q=React+useState&amp;mode=hybrid">Try React useState</a>. Search titles and API names from Python, Java, React, Docker and Kubernetes. The returned links open official documentation.</p>
-<p>Both search endpoints accept <code>mode=keyword</code> (default) or <code>mode=hybrid</code>. Hybrid retrieval adds similarity from latent vectors. The AWS endpoint also matches common actions to operation names and can reuse complete responses for 60 seconds. A cached response contains no fresh worker timings.</p>
-<h2>GET /api/health</h2>
-<p><a href="/api/health">Check service health</a> with a known S3 lookup. HTTP 200 requires all workers and the expected first result. A degraded service returns 503.</p>
-<p>Keep secrets out of queries. URLs can appear in browser and service logs. Avoid bulk requests. No uptime guarantee is provided.</p>
-</main>
-<footer><a href="https://github.com/veereshawaralli/QueryMesh">Source &amp; licenses</a></footer>
-<script>
-const form=document.querySelector("form"), out=document.querySelector("#response");
-form.onsubmit=async e=>{
- e.preventDefault(); out.hidden=false; out.textContent="Searching…";form.querySelector("button").disabled=true;
- try { const result=await fetch(form.action+"?"+new URLSearchParams(new FormData(form)));
- out.textContent=JSON.stringify(await result.json(),null,2) }
- catch {out.textContent="The API is unavailable. Try again shortly."}
- finally {form.querySelector("button").disabled=false}
-}
-</script>
+      <form action="/api/search">
+        <input
+          name="q"
+          aria-label="Query"
+          required
+          maxlength="180"
+          value="s3 GetObject"
+        /><input type="hidden" name="k" value="1" /><button>Run</button>
+      </form>
+      <pre id="response" hidden aria-live="polite"></pre>
+      <p>
+        Results include an identifier, rank score, description excerpt and link
+        to the versioned service model. Ranking uses BM25 with exact service and
+        identifier boosts. The public endpoint returns references. The web
+        interface separately extracts answers on the device.
+      </p>
+      <ul>
+        <li>
+          <b>200</b> Check <code>complete</code> before relying on results.
+          <code>missing</code> lists unavailable workers. Times are in
+          milliseconds.
+        </li>
+        <li>
+          <b>400 or 414</b> Shorten the request or correct the parameters.
+        </li>
+        <li><b>503</b> No worker responded. Retry with exponential backoff.</li>
+      </ul>
+    </section>
+    <section id="docs">
+      <h2><span>GET</span> /api/docs</h2>
+      <p>
+        <a href="/api/docs?q=React+useState&amp;mode=hybrid"
+          >Try React useState</a
+        >. Search titles and API names from Python, Java, React, Docker and
+        Kubernetes. The returned links open official documentation.
+      </p>
+      <p>
+        Both search endpoints accept <code>mode=keyword</code> (default) or
+        <code>mode=hybrid</code>. Hybrid retrieval adds similarity from latent
+        vectors. The AWS endpoint also matches common actions to operation names
+        and can reuse complete responses for 60 seconds. A cached response
+        contains no fresh worker timings.
+      </p>
+    </section>
+    <section id="health">
+      <h2><span>GET</span> /api/health</h2>
+      <p>
+        <a href="/api/health">Check service health</a> with a known S3 lookup.
+        HTTP 200 requires all workers and the expected first result. A degraded
+        service returns 503.
+      </p>
+      <p>
+        Keep secrets out of queries. URLs can appear in browser and service
+        logs. Avoid bulk requests. No uptime guarantee is provided.
+      </p>
+    </section>
+  </main>
+  <footer>
+    <a href="/">← Back to search</a
+    ><a href="https://github.com/veereshawaralli/QueryMesh"
+      >Source &amp; licenses ↗</a
+    >
+  </footer>
+  <script>
+    const form = document.querySelector("form"),
+      out = document.querySelector("#response");
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      out.hidden = false;
+      out.textContent = "Searching…";
+      form.querySelector("button").disabled = true;
+      try {
+        const result = await fetch(
+          form.action + "?" + new URLSearchParams(new FormData(form)),
+        );
+        out.textContent = JSON.stringify(await result.json(), null, 2);
+      } catch {
+        out.textContent = "The API is unavailable. Try again shortly.";
+      } finally {
+        form.querySelector("button").disabled = false;
+      }
+    };
+  </script>
 </html>

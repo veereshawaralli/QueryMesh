@@ -41,17 +41,21 @@ export default function Monitor() {
   }, []);
   return (
     <div className="monitor" role="status">
-      <strong>Live infrastructure</strong>
-      <p>
-        {error
-          ? "Probe unavailable"
-          : data
-            ? data.status === "ok"
-              ? "All three workers online"
-              : "Service degraded"
-            : "Checking workers…"}{" "}
-        {stamp && "· " + stamp}
-      </p>
+      <div className="sectionTitle">
+        <h3>Live infrastructure</h3>
+        <span
+          className="probe"
+          data-state={error ? "offline" : (data?.status ?? "pending")}
+        >
+          {error
+            ? "Probe unavailable"
+            : data
+              ? data.status === "ok"
+                ? "All three workers online"
+                : "Service degraded"
+              : "Checking workers…"}
+        </span>
+      </div>
       {data && (
         <>
           <div className="nodes">
@@ -66,13 +70,16 @@ export default function Monitor() {
               </div>
             ))}
           </div>
-          <p>
+          <p className="panelNote" title={"Index version " + data.version}>
             {data.documents.toLocaleString("en-US")} AWS entries ·{" "}
-            {data.elapsed_ms} ms end to end · {data.version.slice(0, 7)}
+            {data.elapsed_ms} ms end to end
           </p>
         </>
       )}
-      <p>Uncached S3 lookup every 30 seconds while visible.</p>
+      <p className="panelNote">
+        Uncached S3 lookup every 30 seconds while visible.
+        {stamp && " Last check at " + stamp + "."}
+      </p>
     </div>
   );
 }

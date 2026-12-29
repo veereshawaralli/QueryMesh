@@ -86,7 +86,7 @@ module.exports = async function checkHeader(browser) {
       );
       assert.ok(
         await test
-          .locator("header")
+          .locator("header.nav")
           .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
         "Header overflow at " + width,
       );

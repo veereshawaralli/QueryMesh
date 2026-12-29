@@ -8,6 +8,7 @@ const assert = require("node:assert/strict");
   try {
     const page = await browser.newPage();
     await require("./header.cjs")(browser);
+    await require("./panels.cjs")(browser);
     await require("./home.cjs")(browser);
     await require("./sharing.cjs")(browser);
     await require("./sync.cjs")(browser);
@@ -52,7 +53,9 @@ const assert = require("node:assert/strict");
     assert.ok(
       (await page.locator(".chat div p").first().innerText()).length > 10,
     );
-    await page.getByText("AWS reference", { exact: true }).click();
+    await page
+      .getByRole("button", { name: "AWS reference", exact: true })
+      .click();
     await input.fill("s3 GetObejct");
     await page
       .getByRole("option", { name: "s3 GetObject", exact: true })

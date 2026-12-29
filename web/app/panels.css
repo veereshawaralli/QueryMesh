@@ -1,0 +1,613 @@
+/* Shared surface for navigation dialogs and their detail views. */
+body:has(.workspacePanel[open]) {
+  overflow: hidden;
+}
+dialog.workspacePanel {
+  --pad: clamp(18px, 3.2vw, 30px);
+  --tint: color-mix(in srgb, var(--orange) 22%, var(--line));
+  --tile: color-mix(in srgb, var(--card), var(--button) 38%);
+  width: min(620px, 94vw);
+  max-height: 91dvh;
+  padding: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+  border: 1px solid var(--tint);
+  border-radius: 25px;
+  background: var(--card);
+  box-shadow:
+    0 32px 110px #0005,
+    0 0 0 5px #ff8e3008;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  overscroll-behavior: contain;
+}
+.workspacePanel::backdrop {
+  background: #0a0705a8;
+  backdrop-filter: blur(9px);
+}
+.workspacePanel > section {
+  padding: 0;
+}
+.panelHeader {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 22px var(--pad) 24px;
+  border-bottom: 1px solid var(--line);
+  background:
+    linear-gradient(100deg, var(--card) 20%, var(--atmosphere)), var(--card);
+}
+.panelHeader:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 76%;
+  height: 170%;
+  right: -17%;
+  bottom: -54%;
+  background: var(--planet) center/100% 100% no-repeat;
+  transform: rotate(-13deg);
+  mask-image: linear-gradient(90deg, transparent, #000 58%);
+  pointer-events: none;
+}
+.panelHeader:after {
+  content: "";
+  z-index: -1;
+  position: absolute;
+  top: 40%;
+  right: -14%;
+  width: 63%;
+  height: 75%;
+  border-top: 1px solid var(--spark);
+  border-radius: 50%;
+  opacity: 0.64;
+  transform: rotate(-11deg);
+  mask-image: linear-gradient(90deg, transparent, #000 55%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workspacePanel[open] .panelHeader:before {
+    animation: orbitLift 9s ease-in-out infinite alternate;
+  }
+  @keyframes orbitLift {
+    to {
+      transform: translate(2%, -4%) rotate(-10deg);
+    }
+  }
+}
+.panelHeader h2 {
+  font-size: clamp(24px, 4.5vw, 33px);
+  letter-spacing: -0.047em;
+  margin: 6px 0 0;
+  line-height: 1.12;
+  max-width: 78%;
+  text-wrap: balance;
+}
+.panelLabel,
+.storageNote,
+.workspacePanel h3,
+.sectionTitle,
+.panelFooter,
+.panelEmpty,
+.keyTips,
+.keyTips span,
+.probe,
+.library label,
+.bookmarkActions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.panelLabel {
+  color: var(--spark);
+  font-weight: 600;
+  font-size: 13px;
+}
+.panelClose,
+.savedItems li button,
+.panelIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  flex-shrink: 0;
+}
+.panelClose {
+  position: absolute;
+  top: 18px;
+  right: var(--pad);
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.panelClose:hover,
+.savedItems li button:hover {
+  color: var(--spark);
+  background: var(--button);
+}
+.panelContent {
+  padding: 22px var(--pad) 24px;
+}
+.panelContent p,
+.panelContent a {
+  margin: 0;
+}
+.panelContent p {
+  line-height: 1.55;
+}
+.panelContent a,
+.panelContent button:not(.actionPrimary) {
+  transition:
+    color 0.15s,
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.panelContent h3 {
+  font-size: 17px;
+  letter-spacing: -0.03em;
+  font-weight: 620;
+}
+.panelContent small,
+.panelContent .panelNote,
+.storageNote,
+.keyTips,
+.panelEmpty p {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.sectionTitle,
+.panelFooter {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.sectionTitle {
+  margin-bottom: 12px;
+}
+.panelFooter {
+  margin-top: 20px;
+  font-size: 14px;
+  gap: 12px;
+}
+.panelFooter > a:not(.actionPrimary) {
+  color: var(--muted);
+  gap: 4px;
+}
+.panelFooter > a:hover {
+  color: var(--spark);
+}
+.panelContent .actionPrimary {
+  border-radius: 12px;
+  padding: 10px 15px;
+  color: #241104;
+  background: linear-gradient(122deg, #ffad5f, #ff741e 80%);
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px #ffffff6b,
+    0 4px 17px var(--shadow);
+  justify-content: center;
+}
+.panelContent .actionPrimary:hover {
+  filter: brightness(1.06);
+  color: #241104;
+}
+.panelContent .articleLink {
+  margin-top: 18px;
+}
+.workspacePanel .articleText {
+  line-height: 1.7;
+}
+.panelIcon,
+.itemCount {
+  background: var(--highlight);
+  color: var(--spark);
+}
+.panelEmpty,
+.savedItems,
+.guideExamples,
+.timing,
+.syncBox {
+  border-radius: 16px;
+  background: var(--tile);
+  border: 1px solid var(--line);
+}
+.panelEmpty {
+  padding: 20px;
+  gap: 16px;
+}
+.panelEmpty strong,
+.guideExamples strong {
+  font-weight: 600;
+  letter-spacing: -0.016em;
+}
+.panelEmpty > svg,
+.historyGroup h3 svg,
+.syncBox h3 svg,
+.storageNote svg {
+  color: var(--spark);
+}
+.panelEmpty p {
+  margin-top: 3px;
+}
+/* Guide */
+.guideExamples {
+  margin-top: 12px;
+  overflow: hidden;
+}
+.guideExamples button,
+.guideTopics summary {
+  width: 100%;
+  text-align: left;
+  gap: 13px;
+}
+.guideExamples button {
+  display: flex;
+  padding: 13px 16px;
+}
+.guideExamples button + button,
+.guideTopics details + details,
+.savedItems li + li {
+  border-top: 1px solid var(--line);
+}
+.guideExamples small,
+.savedItems small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+}
+.guideExamples button > svg,
+.guideTopics svg,
+.recents a svg:last-child {
+  margin-left: auto;
+  color: var(--low);
+}
+.guideExamples button:hover,
+.savedItems li:hover {
+  background: var(--button);
+}
+.guideExamples button:hover > svg,
+.guideTopics details[open] summary {
+  color: var(--spark);
+}
+.keyTips {
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 15px 0 21px;
+}
+.keyTips span {
+  gap: 5px;
+}
+.keyTips kbd {
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--tile);
+  color: var(--ink);
+  font:
+    12px/1.6 ui-monospace,
+    monospace;
+}
+.guideTopics {
+  border-block: 1px solid var(--line);
+}
+.guideTopics summary {
+  padding: 12px 1px;
+  font-weight: 550;
+  letter-spacing: -0.015em;
+}
+.guideTopics p {
+  font-size: 14px;
+  margin-bottom: 13px;
+}
+/* Infrastructure and session metrics */
+.monitor,
+.historyGroup {
+  padding-bottom: 19px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.probe {
+  font-size: 12px;
+  gap: 7px;
+  color: var(--spark);
+}
+.probe:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 8px currentColor;
+}
+.probe[data-state="ok"] {
+  color: #75deb4;
+}
+.light .probe[data-state="ok"] {
+  color: #13684b;
+}
+.nodes,
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 10px;
+}
+.nodes > div,
+.stats > div {
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--tile);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 11px 12px;
+}
+.nodes > div {
+  background:
+    linear-gradient(135deg, var(--atmosphere), transparent), var(--tile);
+}
+.nodes b,
+.stats strong {
+  display: block;
+  margin-top: 4px;
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  font-size: clamp(16px, 3vw, 20px);
+  color: var(--ink);
+}
+.nodes [data-down="true"] b {
+  color: #ff9c91;
+}
+.panelContent .panelNote {
+  margin-top: 4px;
+}
+.timing {
+  padding: 12px 15px;
+}
+.timing .sectionTitle {
+  color: var(--muted);
+  font-size: 13px;
+}
+.timing strong {
+  color: var(--spark);
+  font-size: 16px;
+}
+.chart {
+  height: 76px;
+  display: flex;
+  gap: 3px;
+  align-items: flex-end;
+  background: repeating-linear-gradient(
+    var(--line) 0 1px,
+    transparent 1px 33.333%
+  );
+  border-bottom: 1px solid var(--line);
+}
+.chart i {
+  flex: 1;
+  max-width: 30px;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(#ffb564, #ef5806);
+}
+.chart i[data-state="error"] {
+  background: #d75656;
+}
+.chart i[data-state="partial"] {
+  background: #b5871b;
+}
+/* Saved items and account preferences */
+.storageNote {
+  margin-bottom: 20px;
+}
+.bookmarkActions {
+  margin: 14px 0 20px;
+  flex-wrap: wrap;
+}
+.library .saveAction,
+.bookmarkActions > button {
+  border: 1px solid var(--line);
+  padding: 9px 13px;
+  color: var(--spark);
+  background: var(--tile);
+  border-radius: 11px;
+  justify-content: center;
+  font-size: 14px;
+}
+.bookmarkActions button {
+  flex: auto;
+}
+.library .saveAction:is(:hover, [aria-pressed="true"]) {
+  background: var(--highlight);
+  border-color: var(--tint);
+}
+.itemCount {
+  border-radius: 8px;
+  padding: 1px 7px;
+  font-size: 13px;
+}
+.savedItems {
+  max-height: min(32dvh, 320px);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.savedItems li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 14px;
+}
+.savedItems a {
+  color: var(--ink);
+  flex: 1;
+  min-width: 0;
+  gap: 12px;
+  padding: 11px 0;
+}
+.savedItems a:focus-visible,
+.savedItems button:focus-visible,
+.guideExamples button:focus-visible {
+  outline-offset: -3px;
+}
+.savedItems a:hover,
+.historyGroup button,
+.syncBox [role="status"] {
+  color: var(--spark);
+}
+.savedItems li button,
+.recents svg {
+  color: var(--muted);
+}
+.historyGroup {
+  border-top: 1px solid var(--line);
+  padding: 18px 0 0;
+  margin: 20px 0 0;
+  border-bottom: none;
+}
+.historyGroup button {
+  font-size: 13px;
+}
+.library label {
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.trackToggle {
+  justify-content: space-between;
+}
+.library input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  width: 39px;
+  height: 23px;
+  background: var(--button);
+  border: 1px solid var(--line);
+  border-radius: 25px;
+  cursor: pointer;
+}
+.library input[type="checkbox"]:before {
+  content: "";
+  display: block;
+  width: 15px;
+  height: 15px;
+  margin: 3px;
+  background: var(--muted);
+  border-radius: 50%;
+}
+.library input[type="checkbox"]:checked {
+  background: var(--orange);
+  border-color: var(--orange);
+}
+.library input[type="checkbox"]:checked:before {
+  background: #fff;
+  transform: translateX(16px);
+}
+.recents,
+.historyGroup + .syncBox,
+.syncBox + .saveAction {
+  margin-top: 15px;
+}
+.syncBox {
+  padding: 16px;
+}
+.syncBox .row {
+  color: var(--ink);
+  margin: 0;
+}
+.syncBox label,
+.syncBox p,
+.library [role="alert"] {
+  margin: 12px 0;
+  font-size: 14px;
+}
+.syncBox .bookmarkActions {
+  margin-bottom: 0;
+}
+.syncBox button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+@media (max-width: 550px) {
+  dialog.workspacePanel {
+    font-size: 14px;
+    --pad: 16px;
+    border-radius: 20px;
+  }
+  .panelHeader {
+    padding-block: 19px;
+  }
+  .panelHeader:before {
+    opacity: 0.55;
+    right: -28%;
+  }
+  .panelContent {
+    padding-block: 17px;
+  }
+  .panelClose {
+    right: 13px;
+    top: 15px;
+    width: 32px;
+    height: 32px;
+  }
+  .panelHeader h2 {
+    max-width: 86%;
+  }
+  .guideExamples button,
+  .panelEmpty {
+    padding: 12px;
+    gap: 10px;
+  }
+  .keyTips {
+    display: none;
+  }
+  .guideTopics {
+    margin-top: 17px;
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nodes,
+  .stats {
+    gap: 6px;
+  }
+  .nodes > div,
+  .stats > div {
+    font-size: 12px;
+    padding: 9px 7px;
+  }
+  .nodes b {
+    font-size: 15px;
+  }
+  .panelFooter {
+    font-size: 13px;
+  }
+  .panelContent .actionPrimary {
+    padding: 10px;
+  }
+  .panelContent h3 {
+    font-size: 16px;
+  }
+  .panelContent .panelNote,
+  .storageNote {
+    font-size: 12px;
+  }
+  .savedItems li {
+    padding-left: 10px;
+  }
+}
+@media (max-width: 375px) {
+  .panelFooter {
+    justify-content: center;
+  }
+  .panelFooter .actionPrimary {
+    width: 100%;
+  }
+}

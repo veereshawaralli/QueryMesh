@@ -11,6 +11,8 @@ import Dashboard from "./performance";
 import type { Sample } from "./stats";
 import Answer, { usePassages } from "./answer";
 import Icon from "./icons";
+import PanelHeader from "./panel-header";
+import Guide from "./guide";
 import { get, link, pieces } from "./client";
 import type { Mode, Reply, Result, Info } from "./client";
 
@@ -1036,6 +1038,7 @@ export default function Home() {
       </dialog>
       <dialog
         ref={dialog}
+        className="workspacePanel"
         aria-labelledby="dialogTitle"
         onClose={() => sourceRequest.current?.abort()}
         onClick={(e) => {
@@ -1043,68 +1046,37 @@ export default function Home() {
         }}
       >
         <section>
-          <div className="row">
-            <span>{reader ? "Indexed article" : "QueryMesh"}</span>
-            <button aria-label="Close" onClick={() => dialog.current?.close()}>
-              <Icon name="close" />
-            </button>
+          <PanelHeader
+            id="dialogTitle"
+            label={reader ? "Indexed article" : "Documentation"}
+            icon="docs"
+            title={reader ? reader.title : "Search guide"}
+            close={() => dialog.current?.close()}
+          />
+          <div className="panelContent">
+            {reader ? (
+              <>
+                <p className="articleText whitespace-pre-wrap">{reader.body}</p>
+                {reader.code && (
+                  <div className="codebox">
+                    <Code text={reader.code} />
+                  </div>
+                )}
+                {reader.source && (
+                  <a
+                    className="actionPrimary articleLink"
+                    href={reader.source}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Open reference
+                  </a>
+                )}
+              </>
+            ) : (
+              <Guide info={info} search={(q, ref) => run(q, mode, true, ref)} />
+            )}
           </div>
-          <h2 id="dialogTitle">{reader ? reader.title : "Search guide"}</h2>
-          {reader ? (
-            <>
-              <p className="whitespace-pre-wrap">{reader.body}</p>
-              {reader.code && (
-                <div className="codebox">
-                  <Code text={reader.code} />
-                </div>
-              )}
-              {reader.source && (
-                <a href={reader.source} target="_blank" rel="noreferrer">
-                  Open reference
-                </a>
-              )}
-            </>
-          ) : (
-            <>
-              <p>
-                Press / to focus search. Try an API name such as
-                asyncio.wait_for, a short question or one of the examples. Press
-                Enter to search and use the up and down arrow keys to move
-                through results.
-              </p>
-              <p>
-                Select a result to see a passage. Open “Why this result?” for
-                the scoring breakdown or “View source” for the full article. Use
-                “Copy result link” to share the selected entry, or “Copy search
-                link” to share the entire search. Both links include your query.
-              </p>
-              <p>
-                Coding guides searches {info?.documents || 60} original articles
-                in this browser. AWS reference searches 102,000 operations,
-                types and fields. Tech docs searches official page titles and
-                API names. AWS and Tech docs send your query to QueryMesh for
-                ranking. In hybrid mode they combine keyword matches and latent
-                vectors.
-              </p>
-              <p>
-                Follow-ups use the built-in browser model where available, with
-                matching source sentences as a fallback. Sign in with Google to
-                enable private Drive sync for bookmarks. History sync is
-                optional. Guest data stays in this browser.
-              </p>
-              <p>
-                {info?.hybrid
-                  ? "Coding guide AI search combines keyword scores and meaning with MiniLM. The first AI search downloads about 23 MB. Inference runs on your device. Select the AI button to toggle it, or choose Keyword in the results."
-                  : "Search runs in this browser."}
-              </p>
-              <p>
-                <a href="/api-docs.html">Developer API &amp; status ↗</a>
-              </p>
-              <a href="/ai/NOTICE.txt" target="_blank" rel="noreferrer">
-                Model credits
-              </a>
-            </>
-          )}
         </section>
       </dialog>
     </div>
