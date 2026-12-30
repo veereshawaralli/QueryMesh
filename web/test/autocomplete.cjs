@@ -28,6 +28,10 @@ module.exports = async function checkAutocomplete(browser) {
     );
     await input.fill("git stahs");
     await option("git stash").waitFor();
+    const announcement = page
+      .getByRole("status")
+      .filter({ hasText: "Use arrow keys" });
+    assert.match(await announcement.textContent(), /^1 suggestion\./);
     await input.press("ArrowDown");
     assert.equal(await input.getAttribute("aria-activedescendant"), "choice-0");
     await input.press("Tab");
@@ -35,6 +39,7 @@ module.exports = async function checkAutocomplete(browser) {
     assert.equal(await input.getAttribute("aria-expanded"), "false");
     assert.equal(new URL(page.url()).search, "");
     await input.fill("git re");
+    assert.match(await announcement.textContent(), /^[2-5] suggestions\./);
     await input.press("ArrowUp");
     assert.equal(
       await input.getAttribute("aria-activedescendant"),

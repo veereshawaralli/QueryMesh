@@ -782,8 +782,7 @@ export default function Home() {
             </button>
             <div className="sr-only" role="status">
               {options.length
-                ? options.length +
-                  " suggestions. Use arrow keys to choose, Tab to fill, or Enter to search."
+                ? `${options.length} ${options.length === 1 ? "suggestion" : "suggestions"}. Use arrow keys to choose, Tab to fill, Enter to search, or Escape to dismiss.`
                 : ""}
             </div>
             <div
