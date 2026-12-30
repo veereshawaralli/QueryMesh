@@ -9,7 +9,7 @@ export default function PanelHeader({
   closeLabel = "Close",
 }: {
   id: string;
-  icon: "docs" | "pulse" | "bookmark" | "cloud";
+  icon: "terminal" | "docs" | "pulse" | "bookmark" | "cloud";
   title: string;
   label: string;
   close: () => void;

@@ -13,6 +13,7 @@ const assert = require("node:assert/strict");
     await require("./panels.cjs")(browser);
     await require("./home.cjs")(browser);
     await require("./sharing.cjs")(browser);
+    await require("./playground.cjs")(browser);
     await require("./sync.cjs")(browser);
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));

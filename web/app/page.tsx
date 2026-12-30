@@ -20,6 +20,7 @@ import type { Sample } from "./stats";
 import Answer, { usePassages } from "./answer";
 import Icon from "./icons";
 import PanelHeader from "./panel-header";
+import Playground from "./playground";
 import Guide from "./guide";
 import { get, link, pieces } from "./client";
 import type { Mode, Reply, Result, Info } from "./client";
@@ -1082,6 +1083,13 @@ export default function Home() {
                                 <Icon name="copy" />
                               </button>
                             </div>
+                          )}
+                          {!aws && !docs && (
+                            <Playground
+                              id={item.id}
+                              snippet={item.code}
+                              title={item.title}
+                            />
                           )}
                           <Explain item={item} />
                         </article>

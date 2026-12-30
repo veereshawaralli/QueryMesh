@@ -8,6 +8,14 @@ QueryMesh helps you find the right API when you remember the problem but have fo
 
 Try [resuming an interrupted file transfer](https://www.querymesh.tech/?q=How+can+I+continue+a+file+transfer+after+it+was+interrupted%3F&mode=hybrid). Compare AI search with Keyword and open **Why this result?** to see how the ranking changed.
 
+## Python playground
+
+Open [Two Sum](https://www.querymesh.tech/?q=two+sum), choose **Try in Python**, then **Run** or Ctrl/⌘ + Enter. The sample returns `(0, 1)`. Replace the input with `3 2 4` on the first line and `6` on the next to get `(1, 2)`. Reset restores the example. The playground includes setup and sample calls for 42 Python guides. Shell, socket and thread examples are excluded.
+
+On the first run the browser downloads Pyodide 0.27.7 from jsDelivr with SHA-384 integrity checks. Each run gets a fresh worker in an opaque sandbox with network access blocked. Code and input stay in the browser. Files are temporary, only the bundled standard library is available, and edits disappear when you change results or refresh. Stop cancels a run. Execution is limited to five seconds after startup and output to 16,000 characters. Large allocations can still consume browser memory.
+
+The Playwright suite serves the same runtime files from the pinned npm development dependency so the tests can run without CDN access.
+
 ## Automatic collection selection
 
 Auto recognizes service names, API identifiers and framework keywords in your browser. It sends a submitted AWS or Tech docs query to the corresponding QueryMesh endpoint. Coding guides use a local keyword and MiniLM index. Open **Docs → Browse all 100 coding guides** to explore a topic and open an example. Pick a collection to override Auto. Existing shared searches without a collection still use Coding guides.
