@@ -12,6 +12,7 @@ import snapshot from "./snapshot.json";
 import { collection, labels, savedScope, scopes } from "./routing";
 const guides = guideIndex(snapshot.docs);
 import CosmicOrbit from "./cosmic-orbit";
+import LogoReveal from "./logo-reveal";
 import NightSky from "./night-sky";
 import Library, { useAccount } from "./library";
 import ExampleAnswer from "./example-answer";
@@ -491,6 +492,7 @@ export default function Home() {
     <div
       className={"app " + (home ? "home" : "results") + (light ? " light" : "")}
     >
+      <LogoReveal />
       <header className="nav shell">
         <a
           className="brand"
