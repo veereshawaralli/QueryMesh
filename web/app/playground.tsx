@@ -1,9 +1,15 @@
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import type { TestCase } from "./code-assistant";
+import type { Action } from "./python-review";
 import Icon from "./icons";
 import PanelHeader from "./panel-header";
 import { pythonExample } from "./python-examples";
 import { runPython, type RunState } from "./python-runner";
 
+const CodeAssistant = dynamic(() => import("./code-assistant"), {
+  loading: () => <div className="coach">Opening assistant…</div>,
+});
 const initial: RunState = { state: "idle", output: "" };
 const messages = {
   idle: "Run the code to see its output.",
@@ -24,13 +30,15 @@ export default function Playground({
   title: string;
 }) {
   const sample = pythonExample(id, snippet);
-  return sample ? <Editor sample={sample} title={title} /> : null;
+  return sample ? <Editor id={id} sample={sample} title={title} /> : null;
 }
 
 function Editor({
+  id,
   sample,
   title,
 }: {
+  id: string;
   sample: { code: string; input: string };
   title: string;
 }) {
@@ -43,6 +51,29 @@ function Editor({
   const [code, setCode] = useState(sample.code);
   const [input, setInput] = useState(sample.input);
   const [result, setResult] = useState(initial);
+  const [assistant, showAssistant] = useState<Action | null>(null);
+  const [test, setTest] = useState<TestCase>();
+  const editor = useRef<HTMLTextAreaElement>(null);
+  function select(line: number) {
+    const area = editor.current;
+    if (!area) return;
+    const lines = code.split("\n");
+    if (!lines[line - 1]) return;
+    const pos = lines.slice(0, line - 1).reduce((n, l) => n + l.length + 1, 0);
+    area.focus();
+    area.setSelectionRange(pos, pos + lines[line - 1].length);
+    area.scrollTop = Math.max(
+      0,
+      (line - 3) * parseFloat(getComputedStyle(area).lineHeight),
+    );
+  }
+  function load(t: TestCase) {
+    setTest(t);
+    setCode(t.code);
+    setInput(t.input);
+    setResult(initial);
+    showAssistant(null);
+  }
   const busy = result.state === "loading" || result.state === "running";
   useEffect(() => () => stop.current?.(), []);
   function cancel() {
@@ -51,11 +82,13 @@ function Editor({
     if (busy) setResult({ state: "stopped", output: "" });
   }
   function run() {
-    if (!busy && code.trim())
+    if (!busy && code.trim()) {
+      showAssistant(null);
       stop.current = runPython(code, input, (r) => {
         setResult(r);
         if (r.state === "done" || r.state === "error") stop.current = undefined;
       });
+    }
   }
   return (
     <>
@@ -91,10 +124,33 @@ function Editor({
             closeLabel="Close playground"
             close={() => modal.current?.close()}
           />
-          <div className="labGrid">
+          <div className="labSwitch" role="group" aria-label="Playground view">
+            <button
+              aria-pressed={!assistant}
+              onClick={() => showAssistant(null)}
+            >
+              <Icon name="terminal" size={16} />
+              Input &amp; output
+            </button>
+            <button
+              disabled={busy}
+              aria-pressed={!!assistant}
+              onClick={() =>
+                showAssistant(
+                  assistant ??
+                    (result.state === "error" ? "Errors" : "Explain"),
+                )
+              }
+            >
+              <Icon name="sparkle" size={16} />
+              Code assistant
+            </button>
+          </div>
+          <div className={"labGrid" + (assistant ? " reviewing" : "")}>
             <label className="labCode">
               Python code
               <textarea
+                ref={editor}
                 value={code}
                 readOnly={busy}
                 spellCheck={false}
@@ -104,39 +160,83 @@ function Editor({
                 onChange={(e) => {
                   setCode(e.target.value);
                   setResult(initial);
+                  setTest(undefined);
                 }}
               />
             </label>
-            <label>
-              Input <span>One line per input()</span>
-              <textarea
-                value={input}
-                readOnly={busy}
-                spellCheck={false}
-                autoCapitalize="off"
-                autoCorrect="off"
-                placeholder="Optional"
-                onChange={(e) => {
-                  setInput(e.target.value);
-                  setResult(initial);
-                }}
+            {assistant ? (
+              <CodeAssistant
+                id={id}
+                title={title}
+                initial={assistant}
+                select={select}
+                load={load}
+                code={code}
+                input={input}
+                sample={sample.code}
+                result={result}
               />
-            </label>
-            <div className="labOutput">
-              Output
-              <pre role="status" data-state={result.state}>
-                {result.output || messages[result.state]}
-              </pre>
-            </div>
+            ) : (
+              <>
+                <label>
+                  Input <span>One line per input()</span>
+                  <textarea
+                    value={input}
+                    readOnly={busy}
+                    spellCheck={false}
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    placeholder="Optional"
+                    onChange={(e) => {
+                      setInput(e.target.value);
+                      setResult(initial);
+                      setTest(undefined);
+                    }}
+                  />
+                </label>
+                <div className="labOutput">
+                  <div className="labOutputTitle">
+                    Output
+                    {result.state === "error" ? (
+                      <button
+                        className="labLink"
+                        onClick={() => showAssistant("Errors")}
+                      >
+                        Explain error
+                      </button>
+                    ) : test?.expected != null ? (
+                      <span>
+                        {result.state === "done"
+                          ? result.output.trimEnd() === test.expected
+                            ? "Test passed"
+                            : "Test failed"
+                          : test.label}
+                      </span>
+                    ) : null}
+                  </div>
+                  <pre role="status" data-state={result.state}>
+                    {test?.expected != null &&
+                    (result.state === "idle" ||
+                      (result.state === "done" &&
+                        result.output.trimEnd() !== test.expected))
+                      ? "Expected " + test.expected + "\n\n"
+                      : ""}
+                    {result.output || messages[result.state]}
+                  </pre>
+                </div>
+              </>
+            )}
           </div>
           <div className="labBar">
             <span>Runs locally · 5s limit</span>
             <button
               disabled={busy}
               onClick={() => {
+                showAssistant(null);
                 setCode(sample.code);
                 setInput(sample.input);
                 setResult(initial);
+                setTest(undefined);
               }}
             >
               Reset

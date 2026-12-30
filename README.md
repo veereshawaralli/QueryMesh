@@ -16,6 +16,17 @@ On the first run the browser downloads Pyodide 0.27.7 from jsDelivr with SHA-384
 
 The Playwright suite serves the same runtime files from the pinned npm development dependency so the tests can run without CDN access.
 
+### Code assistant
+
+Open **Try in Python → Code assistant**. Night mode is the default, including on devices set to light mode. A manual theme choice survives reloads.
+
+- **Explain** gives a local walkthrough. Select a row to highlight its source line.
+- **Errors** checks syntax with Lezer. After a failed run, **Explain error** links the traceback to the editor and suggests a fix for common Python exceptions.
+- **Optimize** and **Complexity** use reviewed notes for the 42 original examples. Edited programs get syntax-based hints. These are estimates and can miss work inside calls or recursion.
+- **Tests** offers 55 additional cases across the guides. Load an input or code variant and select **Run** to compare the output. Reset restores the original example. Suggestions for edited code do not assume an expected answer.
+
+On compatible devices, **Ask AI** sends the selected task, code and relevant input or error context to the browser’s on-device language model. The first use may require a large model download. Generated suggestions appear as text and are never executed automatically. Browsers without a local generator use **Match** to search Python guides with MiniLM. Local checks work without either model.
+
 ## Automatic collection selection
 
 Auto recognizes service names, API identifiers and framework keywords in your browser. It sends a submitted AWS or Tech docs query to the corresponding QueryMesh endpoint. Coding guides use a local keyword and MiniLM index. Open **Docs → Browse all 100 coding guides** to explore a topic and open an example. Pick a collection to override Auto. Existing shared searches without a collection still use Coding guides.

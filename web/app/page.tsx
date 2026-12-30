@@ -422,6 +422,7 @@ export default function Home() {
         input.current?.select();
       }
     }
+    // New visitors start in night mode, regardless of the system theme.
     setLight(localStorage.getItem("qm-theme") === "light");
     get<Info>("/health")
       .then(setInfo)

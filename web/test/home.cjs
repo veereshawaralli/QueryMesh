@@ -12,6 +12,12 @@ module.exports = async function checkHome(browser) {
     await page.goto(process.env.SITE || "http://127.0.0.1:8080/", {
       waitUntil: "networkidle",
     });
+    // Start a fresh rotation interval after hydration. Loading the page may
+    // already have consumed part of the first interval on a busy CI runner.
+    await button("Show example 1").click();
+    await button("Play examples").click();
+    await page.mouse.move(1, 1);
+    await button("Pause examples").waitFor();
     await page.clock.fastForward(10500);
     await button("Show example 2")
       .and(page.locator("[aria-pressed=true]"))

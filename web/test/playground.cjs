@@ -55,6 +55,13 @@ module.exports = async function checkPlayground(browser) {
       await state("error"),
       /hello QueryMesh[\s\S]*ZeroDivisionError/,
     );
+    await button("Explain error").click();
+    await button("Go to line 2").click();
+    assert.match(
+      await page.locator(".coachBody").innerText(),
+      /divisor is zero/,
+    );
+    await button("Input & output").click();
     await code.fill("while True: pass");
     await button("Run").click();
     await state("running");
@@ -75,6 +82,16 @@ module.exports = async function checkPlayground(browser) {
     await button("Reset").click();
     assert.equal(await stdin.inputValue(), "2 7 11 15\n9");
     assert.match(await code.inputValue(), /def two_sum/);
+    await button("Code assistant").click();
+    await button("Tests").click();
+    await page
+      .locator(".coachTest")
+      .filter({ hasText: "No pair" })
+      .getByRole("button")
+      .click();
+    await button("Run").click();
+    assert.equal(await state("done"), "None");
+    await page.getByText("Test passed").waitFor();
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 780 });
       assert.ok(

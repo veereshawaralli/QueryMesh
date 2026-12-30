@@ -151,3 +151,228 @@ dialog.pythonLab {
     padding-block: 14px;
   }
 }
+.labSwitch,
+.coachActions,
+.reviewAI form,
+.labOutputTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.labSwitch {
+  padding: 10px var(--pad) 0;
+  border-bottom: 1px solid var(--line);
+  gap: 20px;
+}
+.labSwitch button {
+  padding: 6px 0 12px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
+}
+.labSwitch button[aria-pressed="true"] {
+  color: var(--spark);
+  border-color: var(--orange);
+}
+.labSwitch button:disabled {
+  opacity: 0.5;
+}
+.labOutputTitle {
+  grid-column: 1/-1;
+  justify-content: space-between;
+}
+.labLink,
+.labOutputTitle span {
+  font-size: 13px;
+  color: var(--spark);
+  font-weight: 600;
+}
+.labGrid.reviewing {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+}
+.coach {
+  grid-row: span 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.coachActions {
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.coachActions button {
+  font-size: 13px;
+  min-height: 31px;
+  border-radius: 8px;
+  padding: 4px 8px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.coachActions button[aria-pressed="true"],
+.reviewAI button {
+  background: var(--highlight);
+  color: var(--spark);
+  border-color: var(--edge);
+}
+.coachBody {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding-right: 5px;
+  overscroll-behavior: contain;
+}
+.coachBody p {
+  margin: 5px 0 10px;
+  line-height: 1.5;
+}
+.coachBody small {
+  display: block;
+  font-size: 12px;
+  color: var(--low);
+  margin-top: 6px;
+}
+.coachBody strong {
+  white-space: pre-wrap;
+}
+.reviewAI {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+.reviewAI input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 9px 10px;
+}
+.reviewAI button {
+  border-radius: 10px;
+  padding: 9px 11px;
+  gap: 5px;
+  flex: none;
+}
+.reviewAI button:disabled {
+  opacity: 0.65;
+}
+.reviewAnswer {
+  white-space: pre-wrap;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--button);
+}
+.lineHint {
+  align-items: start;
+  text-align: left;
+  width: 100%;
+  border-radius: 9px;
+  padding: 9px 6px;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.lineHint b {
+  color: var(--spark);
+  min-width: 25px;
+}
+.lineHint code {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.lineHint:hover,
+.coachActions button:hover {
+  background: var(--button);
+}
+.costTiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 12px;
+}
+.costTiles div,
+.coachTest {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--tile);
+}
+.costTiles b {
+  color: var(--spark);
+  display: block;
+  font-size: 16px;
+  margin-top: 4px;
+}
+.coachTest {
+  margin: 8px 0;
+}
+.coachTest pre {
+  height: auto;
+  margin: 5px 0;
+  padding: 7px 10px;
+  white-space: pre-wrap;
+}
+.coachTest code {
+  white-space: pre-wrap;
+}
+.coachTest button {
+  margin-top: 8px;
+}
+@media (max-width: 720px) {
+  .labSwitch {
+    gap: 12px;
+    padding-top: 4px;
+    justify-content: space-between;
+  }
+  .labSwitch button {
+    font-size: 13px;
+    gap: 4px;
+    padding-block: 9px;
+  }
+  .labGrid.reviewing .labCode textarea {
+    height: 18dvh;
+    min-height: 104px;
+  }
+  .coachBody {
+    max-height: 40dvh;
+    overscroll-behavior: auto;
+  }
+  .coachActions button {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .reviewAI input {
+    font-size: 16px;
+  }
+  .coachTest pre {
+    height: auto;
+  }
+}
+@media (max-width: 370px) {
+  .labSwitch svg {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .coachActions {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .coachActions button {
+    grid-column: span 2;
+    justify-content: center;
+    min-height: 34px;
+  }
+  .coachActions button:nth-last-child(-n + 2) {
+    grid-column: span 3;
+  }
+}
