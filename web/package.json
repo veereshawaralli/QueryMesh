@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
+    "prebuild": "node export-suggestions.mjs",
     "build": "next build --webpack && node export-site.mjs",
     "test": "node --experimental-strip-types --test test/*.test.ts"
   },

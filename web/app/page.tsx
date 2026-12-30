@@ -1,9 +1,16 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
-import { suggest } from "./suggest";
+import { useState, useEffect, useRef, useMemo } from "react";
+import {
+  complete,
+  guideIndex,
+  docsIndex,
+  awsIndex,
+  hintSource,
+  type DocNames,
+} from "./suggest";
 import snapshot from "./snapshot.json";
 import { collection, labels, savedScope, scopes } from "./routing";
-const guides = snapshot.docs.flatMap((d) => [d.api, d.title]);
+const guides = guideIndex(snapshot.docs);
 import CosmicOrbit from "./cosmic-orbit";
 import NightSky from "./night-sky";
 import Library, { useAccount } from "./library";
@@ -131,7 +138,8 @@ export default function Home() {
   const resolved = collection(scope, query);
   const aws = resolved === "aws",
     docs = resolved === "docs";
-  const preview = collection(scope, draft);
+  const [filledScope, setFilledScope] = useState<string>();
+  const preview = collection(filledScope ?? scope, draft);
   const placeholder =
     scope === "auto"
       ? "Ask a coding or API question"
@@ -140,26 +148,37 @@ export default function Home() {
         : aws
           ? "Find an AWS operation or field"
           : "Describe your coding problem";
-  const [cloudNames, setCloudNames] = useState<string[]>([]);
   const [editing, setEditing] = useState(false);
-  const [active, activate] = useState(-1);
+  const [highlight, setHighlight] = useState(-1);
+  const [operations, setOperations] = useState<ReturnType<typeof awsIndex>>();
+  const [topics, setTopics] = useState<ReturnType<typeof docsIndex>>();
+  const source = hintSource(scope, preview, draft);
+  const index =
+    source === "docs" ? topics : source === "aws" ? operations : guides;
+  const load = editing && draft.trim().length >= 2 && !index;
   useEffect(() => {
-    if (preview === "aws" && !cloudNames.length)
-      fetch("/operations.json")
-        .then((r) => r.json())
-        .then(setCloudNames)
-        .catch(() => {});
-  }, [preview, cloudNames.length]);
-  const suggestions = editing
-    ? suggest(
-        draft,
-        preview === "docs"
-          ? library.map((t) => t[1])
-          : preview === "aws"
-            ? cloudNames
-            : guides,
-      )
-    : [];
+    if (!load) return;
+    const controller = new AbortController();
+    const path = source === "aws" ? "/operations.json" : "/doc-names.json";
+    fetch(path, { signal: controller.signal })
+      .then((r) => {
+        if (!r.ok) throw Error("Could not load suggestions");
+        return r.json();
+      })
+      .then((names) => {
+        if (controller.signal.aborted) return;
+        if (source === "aws") setOperations(awsIndex(names));
+        else setTopics(docsIndex(names as DocNames));
+      })
+      .catch(() => {
+        /* Search still works without optional completions. */
+      });
+    return () => controller.abort();
+  }, [load, source]);
+  const suggestions = useMemo(
+    () => (editing && index ? complete(draft, index) : []),
+    [editing, index, draft],
+  );
   const [reply, setReply] = useState<Reply>(),
     [info, setInfo] = useState<Info>();
   const [selected, choose] = useState(0),
@@ -216,14 +235,38 @@ export default function Home() {
     ? recent.map((entry) => entry.q)
     : showShortcuts
       ? shortcuts.map((entry) => entry[1])
-      : suggestions;
+      : suggestions.map((s) => s.text);
+  const active = highlight < options.length ? highlight : -1;
+  useEffect(() => {
+    if (active >= 0)
+      document
+        .getElementById("choice-" + active)
+        ?.scrollIntoView({ block: "nearest" });
+  }, [active]);
   function showChoices() {
-    if (!draft) setEditing(true);
+    if (!draft || draft !== query) setEditing(true);
   }
-  function chooseOption(index: number) {
+  function chooseOption(index: number, fillOnly = false) {
+    const text = options[index];
+    if (!text) return;
     const entry = recent[index];
+    // A selected reference must open in the same collection that supplied it.
+    const destination = entry
+      ? savedScope(new URLSearchParams(entry.href.slice(2)))
+      : suggestions[index]?.source;
+    const ref =
+      destination && collection(scope, text) !== destination
+        ? destination
+        : scope;
+    if (fillOnly) {
+      setDraft(text);
+      setEditing(false);
+      setHighlight(-1);
+      setFilledScope(ref);
+      return;
+    }
     if (!entry) {
-      run(options[index], mode);
+      run(text, mode, true, ref);
       return;
     }
     const params = new URLSearchParams(entry.href.slice(2));
@@ -280,12 +323,13 @@ export default function Home() {
     text: string,
     next: Mode,
     save = true,
-    reference = scope,
+    reference = text === draft ? (filledScope ?? scope) : scope,
     resultId = "",
   ) {
+    setFilledScope(undefined);
     setScope(reference);
     setEditing(false);
-    activate(-1);
+    setHighlight(-1);
     const q = text.trim().slice(0, 180);
     request.current?.abort();
     const controller = new AbortController();
@@ -657,30 +701,49 @@ export default function Home() {
               }
               onBlur={() => {
                 setEditing(false);
-                activate(-1);
+                setHighlight(-1);
               }}
               onChange={(e) => {
+                setFilledScope(undefined);
                 setDraft(e.target.value);
                 setEditing(true);
-                activate(-1);
+                setHighlight(-1);
               }}
               onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing) return;
+                if (!editing && draft !== query && e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setEditing(true);
+                  return;
+                }
                 if (options.length) {
+                  if (
+                    e.key === "Tab" &&
+                    active >= 0 &&
+                    !e.shiftKey &&
+                    !e.altKey &&
+                    !e.ctrlKey &&
+                    !e.metaKey
+                  ) {
+                    e.preventDefault();
+                    chooseOption(active, true);
+                    return;
+                  }
                   if (e.key === "Escape") {
                     e.preventDefault();
                     setEditing(false);
-                    activate(-1);
+                    setHighlight(-1);
                     return;
                   }
                   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                     e.preventDefault();
-                    activate(
+                    const next =
                       e.key === "ArrowDown"
                         ? (active + 1) % options.length
                         : active <= 0
                           ? options.length - 1
-                          : active - 1,
-                    );
+                          : active - 1;
+                    setHighlight(next);
                     return;
                   }
                   if (e.key === "Enter" && options[active]) {
@@ -691,6 +754,7 @@ export default function Home() {
                 }
                 if (draft === query) step(e, -1);
                 if (e.key === "Escape") {
+                  setFilledScope(undefined);
                   setDraft("");
                   input.current?.focus();
                 }
@@ -701,9 +765,10 @@ export default function Home() {
                 type="button"
                 aria-label="Clear query"
                 onClick={() => {
+                  setFilledScope(undefined);
                   setDraft("");
                   setEditing(true);
-                  activate(-1);
+                  setHighlight(-1);
                   input.current?.focus();
                 }}
               >
@@ -715,6 +780,12 @@ export default function Home() {
             <button className="submit" type="submit" aria-label="Search">
               <Icon name={draft ? "arrow" : "search"} size={24} />
             </button>
+            <div className="sr-only" role="status">
+              {options.length
+                ? options.length +
+                  " suggestions. Use arrow keys to choose, Tab to fill, or Enter to search."
+                : ""}
+            </div>
             <div
               id="choices"
               role="listbox"
@@ -731,10 +802,45 @@ export default function Home() {
                   onClick={() => chooseOption(i)}
                   id={"choice-" + i}
                   aria-selected={i === active}
+                  aria-label={text}
+                  aria-description={
+                    showRecent
+                      ? "Recent search"
+                      : showShortcuts
+                        ? "Example"
+                        : suggestions[i] &&
+                          (suggestions[i].corrected
+                            ? "Spelling suggestion, "
+                            : "") + suggestions[i].label
+                  }
+                  title={text}
                 >
-                  {showRecent && <span className="recentTag">Recent · </span>}
-                  {showShortcuts && <span className="recentTag">Try · </span>}
-                  {text}
+                  <Icon
+                    name={
+                      showRecent
+                        ? "clock"
+                        : suggestions[i]?.source === "aws"
+                          ? "cloud"
+                          : suggestions[i]?.source === "docs"
+                            ? "docs"
+                            : "search"
+                    }
+                    size={17}
+                  />
+                  <span className="choiceText">
+                    {suggestions[i]?.corrected && (
+                      <span className="spelling">Did you mean </span>
+                    )}
+                    {text}
+                  </span>
+                  <span className="choiceLabel" aria-hidden="true">
+                    {showRecent
+                      ? "Recent"
+                      : showShortcuts
+                        ? "Try"
+                        : suggestions[i]?.label}
+                  </span>
+                  <Icon name="arrow" size={16} />
                 </button>
               ))}
             </div>

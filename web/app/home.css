@@ -87,9 +87,6 @@
 .typedHint {
   display: none;
 }
-.recentTag {
-  color: var(--spark);
-}
 .home .examples {
   justify-content: flex-start;
   margin-top: clamp(14px, 2.4svh, 28px);

@@ -14,6 +14,12 @@ Auto recognizes service names, API identifiers and framework keywords in your br
 
 Try **React useState** for Tech docs, **Upload file to S3** for AWS reference, or **Reverse linked list** and **Python async timeout** for Coding guides. Auto searches one collection at a time. It can miss ambiguous terms and does not search the open web.
 
+## Search suggestions
+
+Try typing `py dup`, `js dup`, `git stahs`, `react useEff` or `s3 upload file`. QueryMesh suggests up to five matches in the current collection. It matches prefixes, individual terms, common aliases and a single spelling edit. A correction only replaces your input when you choose it.
+
+Use ↑ or ↓ to select a suggestion, Tab to fill the search box, Enter to search, or Escape to dismiss. Typing can download a static list of documentation names or AWS operations. The text stays in your browser until you submit a reference search or choose a reference suggestion. Guide search runs locally.
+
 ## Sharing and bookmarks
 
 Select a result with the mouse or arrow keys. **Copy result link** includes its identifier so the same entry opens even if its rank changes. **Copy search link** shares the query, collection and mode without selecting an entry. Both links include your search text. Use the bookmark icon to save either the result or the search.

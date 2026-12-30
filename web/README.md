@@ -13,3 +13,7 @@ node ci/verify.mjs
 ```
 
 Commit the updated source, snapshot, guide vectors and production export together. The generator sorts by document ID, uses the local BM25 engine, and writes one 384-dimensional float32 vector per guide. The worker uses the vector checksum to version its cache and checks downloaded vectors in secure contexts. A mismatch triggers keyword fallback. The model weights remain reusable across corpus updates.
+
+## Autocomplete
+
+The frontend prebuild extracts documentation names from the current `mesh/data/catalog.gz` into `web/public/doc-names.json`. Rebuild the frontend after a documentation refresh to include changes in suggestions. The AWS operation dictionary comes from `python -m pipeline.operations`. Both dictionaries are loaded on demand and the 100 guide titles and API names come from the existing browser snapshot.

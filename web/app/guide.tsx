@@ -87,6 +87,12 @@ export default function Guide({
             <Icon name="down" />
           </summary>
           <p>
+            Type a few words, such as “js dup” or “python csv”. Use ↑ and ↓ to
+            choose a suggestion, Tab to fill the box, Enter to search, or Esc to
+            dismiss. Suggestions use local names and never send your keystrokes
+            to a search endpoint.
+          </p>
+          <p>
             Auto chooses one collection in your browser. Select Coding guides to
             keep search processing on this device, or choose a reference
             collection yourself.
