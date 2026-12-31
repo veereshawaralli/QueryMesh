@@ -3,6 +3,7 @@ import "./home.css";
 import "./results.css";
 import "./panels.css";
 import "./playground.css";
+import "./practice.css";
 import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "QueryMesh | Search smarter. Scale further.",

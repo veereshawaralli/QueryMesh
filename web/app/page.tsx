@@ -22,6 +22,7 @@ import Answer, { usePassages } from "./answer";
 import Icon from "./icons";
 import PanelHeader from "./panel-header";
 import Playground from "./playground";
+import Practice from "./practice";
 import Guide from "./guide";
 import { get, link, pieces } from "./client";
 import type { Mode, Reply, Result, Info } from "./client";
@@ -516,6 +517,7 @@ export default function Home() {
             <Icon name="docs" />
             Docs
           </button>
+          <Practice />
           <Dashboard rows={samples} />
           <a
             href="https://github.com/veereshawaralli/QueryMesh"

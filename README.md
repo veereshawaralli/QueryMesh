@@ -8,6 +8,12 @@ QueryMesh helps you find the right API when you remember the problem but have fo
 
 Try [resuming an interrupted file transfer](https://www.querymesh.tech/?q=How+can+I+continue+a+file+transfer+after+it+was+interrupted%3F&mode=hybrid). Compare AI search with Keyword and open **Why this result?** to see how the ranking changed.
 
+## Interview practice
+
+Open [Practice](https://www.querymesh.tech/?practice=1) from the navigation bar. Pick one of six Python challenges across Easy, Medium and Hard. Replace `pass` in the starter function with your solution. Return an integer and choose **Check solution** or press Ctrl/⌘ + Enter. QueryMesh calls your function on five cases in separate browser sandboxes. A failed submission shows the first failing case and its output. You can use a hint, edit the function and retry.
+
+The timer starts when you open a challenge. The time target is optional. The clock pauses during grading and while you are away from the editor in the challenge list or search view. Pass all five cases to mark the problem solved. Your best times stay in this browser, separate from Google Drive sync. Unfinished drafts are kept in memory until you reload or leave the page. This is self-practice with a fixed set of cases, so passing them does not guarantee correctness on every input.
+
 ## Python playground
 
 Open [Two Sum](https://www.querymesh.tech/?q=two+sum), choose **Try in Python**, then **Run** or Ctrl/⌘ + Enter. The sample returns `(0, 1)`. Replace the input with `3 2 4` on the first line and `6` on the next to get `(1, 2)`. Reset restores the example. The playground includes setup and sample calls for 42 Python guides. Shell, socket and thread examples are excluded.

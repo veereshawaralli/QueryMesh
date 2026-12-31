@@ -1,0 +1,343 @@
+@media (max-width: 960px) {
+  .practiceLabel {
+    display: none;
+  }
+}
+@media (min-width: 961px) and (max-width: 1199px) {
+  .app .nav nav {
+    gap: 16px;
+  }
+  .nav .theme {
+    padding-left: 16px;
+  }
+}
+@media (max-width: 850px) {
+  .app .nav .perfLabel {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .app .nav nav {
+    gap: 10px;
+  }
+}
+@media (max-width: 480px) {
+  .app .nav nav a[aria-label="GitHub"] {
+    display: none;
+  }
+}
+@media (max-width: 440px) {
+  .app .nav .brand {
+    font-size: 14px;
+  }
+  .app .nav nav {
+    gap: 8px;
+  }
+  .app .nav nav .googleSignIn {
+    padding: 0 8px;
+  }
+}
+@media (max-width: 389px) {
+  .app .nav .brand span {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .app .nav nav {
+    gap: 7px;
+  }
+}
+dialog.practice {
+  width: min(605px, 94vw);
+}
+dialog.practice:has(.attempt) {
+  width: min(920px, 95vw);
+}
+.practiceRoom:focus {
+  outline: none;
+}
+.practiceRoom {
+  overflow-wrap: anywhere;
+}
+.practiceList,
+.attempt {
+  padding: 20px var(--pad) 22px;
+}
+.practiceProgress,
+.practiceBar,
+.practiceBar [role="timer"],
+.practiceFilters,
+.challengeRow {
+  display: flex;
+  align-items: center;
+}
+.practiceProgress,
+.practiceBar {
+  justify-content: space-between;
+  gap: 12px;
+}
+.practiceProgress > div {
+  display: flex;
+  gap: 4px;
+  width: 48%;
+}
+.practiceProgress span {
+  flex: 1;
+  background: var(--line);
+  height: 5px;
+  border-radius: 5px;
+}
+.practiceProgress span[data-done="true"] {
+  background: var(--spectrum);
+}
+.practiceFilters {
+  margin: 17px 0 8px;
+  gap: 6px;
+}
+.practiceFilters button {
+  font-size: 13px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  color: var(--muted);
+}
+.practiceFilters button:is([aria-pressed="true"], :hover) {
+  color: var(--spark);
+  background: var(--highlight);
+  border-color: var(--edge);
+}
+.challengeRow {
+  width: 100%;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  padding: 13px 0;
+  gap: 14px;
+}
+.challengeRow > span:nth-child(2) {
+  flex: 1;
+}
+.challengeRow small,
+.practiceList p,
+.practiceBar small,
+.practiceEditor small,
+.practicePrompt small {
+  display: block;
+  font-size: 13px;
+  color: var(--low);
+  font-weight: 400;
+}
+.challengeRow strong {
+  font-weight: 600;
+}
+.practiceIndex {
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: var(--tile);
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.practiceIndex[data-done="true"],
+.challengeRow:hover .practiceIndex {
+  background: var(--highlight);
+  color: var(--spark);
+  border-color: var(--edge);
+}
+[data-level="Easy"] {
+  color: #7bddb6;
+}
+[data-level="Medium"] {
+  color: #ffb76f;
+}
+[data-level="Hard"] {
+  color: #ffa29a;
+}
+.light [data-level="Easy"] {
+  color: #176341;
+}
+.light [data-level="Medium"] {
+  color: #98400a;
+}
+.light [data-level="Hard"] {
+  color: #ac2921;
+}
+.bestTime {
+  width: 75px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.practiceBar [role="timer"] {
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.practiceGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: 30px;
+  margin: 20px 0;
+}
+.practiceGrid p {
+  margin: 6px 0 15px;
+}
+.practiceRoom code,
+.practiceRoom pre {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  margin-top: 5px;
+}
+.practicePrompt code {
+  padding: 10px 12px;
+  background: var(--tile);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.practicePrompt summary {
+  color: var(--spark);
+  margin-top: 18px;
+  font-size: 14px;
+}
+.practicePrompt summary:before {
+  content: "+";
+}
+.practicePrompt details[open] summary:before {
+  content: "−";
+}
+.practiceEditor label {
+  font-weight: 600;
+  font-size: 14px;
+}
+.practiceEditor textarea {
+  display: block;
+  margin: 7px 0;
+  width: 100%;
+  height: clamp(200px, 31dvh, 360px);
+  resize: vertical;
+  line-height: 1.6;
+  font-family: ui-monospace, monospace;
+  font-size: 15px;
+  tab-size: 4;
+  padding: 16px;
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.practiceEditor textarea:focus {
+  outline: 1px solid var(--edge);
+}
+.practiceCheck {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  font-size: 14px;
+}
+.practiceCheck .practiceRun {
+  border-radius: 12px;
+  background: var(--spectrum);
+  color: #210e02;
+  font-weight: 700;
+  padding: 11px 16px;
+  white-space: nowrap;
+}
+.practiceRun:hover {
+  filter: brightness(1.08);
+}
+.practiceRun:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.practiceFailure {
+  margin-top: 16px;
+  background: var(--tile);
+  border-radius: 14px;
+  padding: 14px;
+}
+.practiceFailure strong {
+  color: var(--spark);
+}
+.practiceFailure pre {
+  max-height: 150px;
+  overflow: auto;
+}
+@media (max-width: 700px) {
+  .practiceGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin: 12px 0;
+  }
+  .practiceEditor textarea {
+    height: 22dvh;
+    min-height: 145px;
+    font-size: 16px;
+    padding: 10px;
+  }
+  .practiceRoom .panelHeader {
+    padding-block: 16px;
+  }
+  .practiceRoom .panelHeader h2 {
+    font-size: 23px;
+  }
+  .practicePrompt summary {
+    margin-top: 9px;
+  }
+  .practiceGrid p {
+    margin-bottom: 7px;
+  }
+  .practiceCheck {
+    position: sticky;
+    bottom: 0;
+    background: var(--card);
+    padding: 10px 0;
+    box-shadow: 0 12px 0 var(--card);
+  }
+  .practiceCheck .practiceRun {
+    padding: 10px 12px;
+  }
+}
+@media (max-width: 460px) {
+  .practiceList,
+  .attempt {
+    padding: 14px;
+  }
+  .practiceFilters button {
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+  .practiceProgress,
+  .practiceCheck,
+  .challengeRow {
+    font-size: 14px;
+  }
+  .practiceCheck {
+    font-size: 12px;
+  }
+  .challengeRow {
+    gap: 8px;
+    padding: 11px 0;
+  }
+  .challengeRow small,
+  .practiceList p {
+    font-size: 12px;
+  }
+  .practiceIndex {
+    width: 28px;
+    height: 28px;
+  }
+  .bestTime {
+    width: 42px;
+  }
+  .practiceBar {
+    gap: 6px;
+  }
+}
+
+.light .practiceRun {
+  background: #ad3c00;
+  color: white;
+}
