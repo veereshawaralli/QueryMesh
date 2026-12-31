@@ -23,9 +23,17 @@ Open **Try in Python → Code assistant**. Night mode is the default, including 
 - **Explain** gives a local walkthrough. Select a row to highlight its source line.
 - **Errors** checks syntax with Lezer. After a failed run, **Explain error** links the traceback to the editor and suggests a fix for common Python exceptions.
 - **Optimize** and **Complexity** use reviewed notes for the 42 original examples. Edited programs get syntax-based hints. These are estimates and can miss work inside calls or recursion.
-- **Tests** offers 55 additional cases across the guides. Load an input or code variant and select **Run** to compare the output. Reset restores the original example. Suggestions for edited code do not assume an expected answer.
+- **Tests** includes 55 cases across the 42 Python guides. Choose **Use input** or **Load code variant** to try one case, or **Run all** to check the current guide.
 
 On compatible devices, **Ask AI** sends the selected task, code and relevant input or error context to the browser’s on-device language model. The first use may require a large model download. Generated suggestions appear as text and are never executed automatically. Browsers without a local generator use **Match** to search Python guides with MiniLM. Local checks work without either model.
+
+### Run a test suite
+
+Open [Two Sum](https://www.querymesh.tech/?q=two+sum) and choose **Try in Python → Code assistant → Tests → Run all**. The original solution should pass all three cases. To try another, choose **+ Add test**, enter `2 3` and `5` on separate lines, set the expected output to `(0, 1)`, then choose **Add to tests** and **Run all**.
+
+Each case runs separately in the browser with a five-second execution limit. A failure doesn't stop the batch. Choose **First failure** to compare expected and actual output. The comparison normalizes Windows line endings and ignores one final newline. Other whitespace matters. **Stop tests** cancels the active case and skips the remaining cases.
+
+Running the suite leaves your editor and input unchanged. Input cases use your edited code, so keep the guide's input format. Cases that modify the example source are available only with the original code. Exploratory inputs without an expected answer are ungraded. Custom tests stay in memory until you leave the result or reload the page.
 
 ## Automatic collection selection
 

@@ -376,3 +376,90 @@ dialog.pythonLab {
     grid-column: span 3;
   }
 }
+
+.suiteTools,
+.caseHeading,
+.testLinks {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+}
+.suiteTools {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+  padding: 4px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.suiteTools .suiteRun {
+  color: #200d00;
+  border-radius: 10px;
+  background: var(--spectrum);
+  padding: 8px 11px;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.coach button:disabled {
+  cursor: default;
+  opacity: 0.58;
+}
+.testPanel progress {
+  accent-color: var(--orange);
+  width: 100%;
+  height: 7px;
+}
+.testPanel .coachTest {
+  scroll-margin-top: 64px;
+}
+.failureLink {
+  margin-left: 15px;
+}
+.addTest {
+  padding: 4px 0 6px;
+}
+.caseHeading span {
+  color: var(--low);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.caseHeading [data-verdict="passed"] {
+  color: #6adfac;
+}
+.light .caseHeading [data-verdict="passed"] {
+  color: #126448;
+}
+.caseHeading :is([data-verdict="failed"], [data-verdict="error"]) {
+  color: #ff9380;
+}
+.light .caseHeading :is([data-verdict="failed"], [data-verdict="error"]) {
+  color: #ad2818;
+}
+.testLinks button:last-child:not(:first-child) {
+  font-size: 13px;
+  color: var(--muted);
+}
+.newTest {
+  border: 1px solid var(--line);
+  background: var(--tile);
+  padding: 12px;
+  border-radius: 12px;
+}
+.labGrid .newTest label {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 9px;
+  font-size: 13px;
+}
+.labGrid .newTest textarea {
+  height: 72px;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+.testPanel .coachTest pre {
+  max-height: 145px;
+  height: auto;
+  overflow-wrap: anywhere;
+}

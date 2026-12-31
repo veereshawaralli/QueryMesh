@@ -14,12 +14,9 @@ import { guideTests, reviews } from "./guide-review";
 import type { RunState } from "./python-runner";
 import Icon from "./icons";
 
-export type TestCase = {
-  label: string;
-  code: string;
-  input: string;
-  expected?: string;
-};
+import { testCases, type TestCase } from "./test-suite";
+import TestPanel from "./test-panel";
+import type { Suite } from "./use-suite";
 const engine = () =>
   (window as Window & { LanguageModel?: LanguageAPI }).LanguageModel;
 function ReviewAI({
@@ -167,6 +164,7 @@ function ReviewAI({
 }
 
 export default function CodeAssistant({
+  suite,
   id,
   title,
   code,
@@ -177,6 +175,7 @@ export default function CodeAssistant({
   load,
   initial,
 }: {
+  suite: Suite;
   id: string;
   title: string;
   code: string;
@@ -191,11 +190,10 @@ export default function CodeAssistant({
   const analysis = useMemo(() => analyze(code), [code]);
   const unchanged = code === sample;
   const review = unchanged ? reviews[id] : undefined;
-  const tests: TestCase[] = unchanged
-    ? guideTests(id, code)
-    : analysis.reads && input.length < 2000
-      ? extraInputs(input).map((t) => ({ ...t, code }))
-      : [];
+  const tests = testCases(guideTests(id, sample), sample, code, suite.custom);
+  if (!unchanged && analysis.reads && !tests.length && input.length < 2000) {
+    tests.push(...extraInputs(input).map((t) => ({ ...t, code })));
+  }
   const error = result.state === "error" ? result.output : "";
   const issue = diagnose(error);
   const panel = useRef<HTMLDivElement>(null);
@@ -208,6 +206,7 @@ export default function CodeAssistant({
       >
         {actions.map((a) => (
           <button
+            disabled={suite.busy}
             key={a}
             aria-pressed={a === action}
             onClick={() => {
@@ -328,30 +327,7 @@ export default function CodeAssistant({
                 </div>
               ))}
             {action === "Tests" && (
-              <div>
-                {!unchanged && (
-                  <small>
-                    {tests.length
-                      ? "Suggested inputs for your edit. Check that they fit the input format."
-                      : "Try a smallest valid value, a repeated value and an empty collection in the code. Run each separately."}
-                  </small>
-                )}
-                {tests.map((t) => (
-                  <div className="coachTest" key={t.label}>
-                    <strong>{t.label}</strong>
-                    {t.code === code && <pre>{t.input}</pre>}
-                    {t.expected != null && (
-                      <div>
-                        Expected <code>{t.expected}</code>
-                      </div>
-                    )}
-                    <button className="labLink" onClick={() => load(t)}>
-                      {t.code === code ? "Use input" : "Load code variant"}{" "}
-                      <Icon name="arrow" size={14} />
-                    </button>
-                  </div>
-                ))}
-              </div>
+              <TestPanel suite={suite} tests={tests} code={code} load={load} />
             )}
           </>
         )}

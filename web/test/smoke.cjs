@@ -15,6 +15,7 @@ const assert = require("node:assert/strict");
     await require("./home.cjs")(browser);
     await require("./sharing.cjs")(browser);
     await require("./playground.cjs")(browser);
+    await require("./test-suite.cjs")(browser);
     await require("./assistant.cjs")(browser);
     await import("./guide-cases.mjs");
     await require("./sync.cjs")(browser);

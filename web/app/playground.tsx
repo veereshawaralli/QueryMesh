@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import type { TestCase } from "./code-assistant";
+import { sameOutput, type TestCase } from "./test-suite";
+import { useSuite } from "./use-suite";
 import type { Action } from "./python-review";
 import Icon from "./icons";
 import PanelHeader from "./panel-header";
@@ -52,6 +53,7 @@ function Editor({
   const [input, setInput] = useState(sample.input);
   const [result, setResult] = useState(initial);
   const [assistant, showAssistant] = useState<Action | null>(null);
+  const suite = useSuite();
   const [test, setTest] = useState<TestCase>();
   const editor = useRef<HTMLTextAreaElement>(null);
   function select(line: number) {
@@ -68,15 +70,21 @@ function Editor({
     );
   }
   function load(t: TestCase) {
+    suite.clear();
     setTest(t);
     setCode(t.code);
     setInput(t.input);
     setResult(initial);
     showAssistant(null);
   }
-  const busy = result.state === "loading" || result.state === "running";
+  const busy =
+    suite.busy || result.state === "loading" || result.state === "running";
   useEffect(() => () => stop.current?.(), []);
   function cancel() {
+    if (suite.busy) {
+      suite.stop();
+      return;
+    }
     stop.current?.();
     stop.current = undefined;
     if (busy) setResult({ state: "stopped", output: "" });
@@ -110,7 +118,11 @@ function Editor({
             setOpen(false);
           }}
           onKeyDown={(e) => {
-            if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+            if (
+              (e.metaKey || e.ctrlKey) &&
+              e.key === "Enter" &&
+              !(e.target as HTMLElement).closest("form")
+            ) {
               e.preventDefault();
               run();
             }
@@ -126,6 +138,7 @@ function Editor({
           />
           <div className="labSwitch" role="group" aria-label="Playground view">
             <button
+              disabled={suite.busy}
               aria-pressed={!assistant}
               onClick={() => showAssistant(null)}
             >
@@ -161,11 +174,13 @@ function Editor({
                   setCode(e.target.value);
                   setResult(initial);
                   setTest(undefined);
+                  suite.clear();
                 }}
               />
             </label>
             {assistant ? (
               <CodeAssistant
+                suite={suite}
                 id={id}
                 title={title}
                 initial={assistant}
@@ -191,6 +206,7 @@ function Editor({
                       setInput(e.target.value);
                       setResult(initial);
                       setTest(undefined);
+                      suite.clear();
                     }}
                   />
                 </label>
@@ -207,7 +223,7 @@ function Editor({
                     ) : test?.expected != null ? (
                       <span>
                         {result.state === "done"
-                          ? result.output.trimEnd() === test.expected
+                          ? sameOutput(result.output, test.expected)
                             ? "Test passed"
                             : "Test failed"
                           : test.label}
@@ -218,7 +234,7 @@ function Editor({
                     {test?.expected != null &&
                     (result.state === "idle" ||
                       (result.state === "done" &&
-                        result.output.trimEnd() !== test.expected))
+                        !sameOutput(result.output, test.expected)))
                       ? "Expected " + test.expected + "\n\n"
                       : ""}
                     {result.output || messages[result.state]}
@@ -237,6 +253,7 @@ function Editor({
                 setInput(sample.input);
                 setResult(initial);
                 setTest(undefined);
+                suite.clear();
               }}
             >
               Reset
