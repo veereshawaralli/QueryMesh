@@ -11,6 +11,7 @@ const assert = require("node:assert/strict");
     await require("./reveal.cjs")(browser);
     await require("./autocomplete.cjs")(browser);
     await require("./auto.cjs")(browser);
+    await require("./unified.cjs")(browser);
     await require("./panels.cjs")(browser);
     await require("./home.cjs")(browser);
     await require("./sharing.cjs")(browser);

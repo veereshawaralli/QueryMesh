@@ -18,6 +18,7 @@ export default function Guide({
   search: (q: string, scope: string, id?: string) => void;
 }) {
   const examples = [
+    ["all", "search", "All collections", "Python S3 csv.DictReader"],
     [
       "guides",
       "terminal",
@@ -93,9 +94,10 @@ export default function Guide({
             to a search endpoint.
           </p>
           <p>
-            Auto chooses one collection in your browser. Select Coding guides to
-            keep search processing on this device, or choose a reference
-            collection yourself.
+            All searches the three collections together and sends your submitted
+            query to QueryMesh. Auto chooses one collection in your browser.
+            Select Coding guides to keep search processing on this device, or
+            choose a reference collection yourself.
           </p>
           <p>
             Search {snapshot.docs.length} coding guides directly in your

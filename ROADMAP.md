@@ -1,6 +1,8 @@
 # QueryMesh release stages
 
-Each stage is checked and pushed separately. The production branch receives the verified release.
+QueryMesh is a developer search engine. Its primary task is to turn a question into relevant, verifiable APIs, examples and documentation. The playground and interview tools are supporting features.
+
+## Original search release
 
 1. Crawl documentation from allowlisted sources.
 2. Deduplicate and index more than 100,000 real reference entries.
@@ -11,6 +13,39 @@ Each stage is checked and pushed separately. The production branch receives the 
 7. Publish a documented developer API.
 8. Add containers, continuous checks, deployment verification and monitoring.
 
+## Shipped extensions
+
+| Phases | Work |
+| --- | --- |
+| 9–12 | On-device follow-ups, technical documentation directory, vector retrieval and guarded data refreshes |
+| 13–16 | Response caching, accounts, worker health and local load tests |
+| 17–18, first series | AWS intent ranking and the V2 interface |
+| 17–18, second series | Automatic collection selection and expansion to 100 guides |
+| 19 | Language-aware autocomplete and typo suggestions |
+| 20–23 | Python playground, code assistance, batch tests and interview practice |
+
+The two series labelled 17–18 reflect historical commit names. Use the phase number and description together when referring to those changes.
+
+## Phase 24 — Unified search
+
+[All collections](https://www.querymesh.tech/?q=Python+S3+csv.DictReader&scope=all&mode=hybrid) runs local guide search alongside the two reference requests. The browser ranks the returned candidates together. Each result carries its collection and original rank. Selecting a result keeps its source, citation, actions and shared URL together. A slow or failed reference request leaves usable results visible with a retry action. Auto remains available for single-collection routing.
+
+The release checks cover ranking across different score scales, duplicate identifiers, cancellation, timeouts, partial AWS shards, source failure, retry, mobile layouts and shared links. The current weights are heuristics. A larger relevance evaluation is still needed.
+
+## Planned search work
+
+| Phase | Goal | How to check it |
+| --- | --- | --- |
+| 25 | Improve cross-collection ranking | Compare changes against Phase 24 on a fixed set of judged queries. |
+| 26 | Incremental crawling and indexing | Compare added, changed and removed entries against a clean rebuild. |
+| 27 | Distributed cache optimization | Measure hit rates and latency, and verify invalidation across index versions. |
+| 28 | Replication and failover | Take a worker offline and verify coverage and recovery. |
+| 29 | Multi-source answers with citations | Check each claim against its linked passages and handle insufficient evidence. |
+| 30 | Search quality evaluation | Report nDCG, MRR, recall and false matches on held-out questions. |
+| 31 | Scale toward one million documents | Count distinct licensed entries and track build time, memory and storage. |
+| 32 | Load testing and performance | Report cold and warm latency percentiles, throughput and errors under concurrency. |
+| 33 | Production observability and architecture | Document request paths, service objectives, alerts and recovery procedures. |
+
 ## Import
 
 Run `python -m pipeline.crawl` from the repository root to crawl the pinned AWS SDK reference release. The importer follows the release metadata to the wheel, verifies its hash and reads only the latest service models. No SDK code is run. Use `python -m pipeline.crawl --python-pages 3` for a bounded crawl of the Python library documentation. It honors robots.txt and writes a separate local article collection. Import that optional collection with the local CLI. Raw crawl output stays outside Git.
@@ -19,7 +54,7 @@ Run `python -m pipeline.crawl` from the repository root to crawl the pinned AWS 
 
 Run `python -m pipeline.build` after the SDK crawl. The release indexes 102,000 distinct reference entries. Descriptions are deduplicated case-insensitively, prioritizing API operations and structures before deterministically sampling fields. The snapshot is content-versioned. Three shards share IDF and average document length. Each shard reads compressed posting lists and only decompresses the result blocks it needs. Exact identifier and service boosts prevent short cross-references from outranking long API contracts. The matching tests check S3 GetObject, Lambda Invoke and DynamoDB PutItem.
 
-The SDK reference text comes from botocore 1.45.8. See `mesh/data/NOTICE` and `mesh/data/LICENSE.txt`. The entries are sections in service models, not separate web pages. They are separate from the 60 hand-written guides.
+The SDK reference text comes from botocore 1.45.8. See `mesh/data/NOTICE` and `mesh/data/LICENSE.txt`. The entries are sections in service models. The browser separately indexes 100 coding guides.
 
 After rebuilding run `python -m pipeline.operations` to export the autocomplete dictionary, then rebuild the UI as described in the README. Keep the pinned release, manifest, counts, licenses and documentation synchronized.
 

@@ -1,8 +1,10 @@
+import { unified, type Placement, type Coverage } from "./unified.ts";
 import { missingTopic, collection } from "./routing.ts";
 import { similarities, combine, order } from "./semantic.ts";
 export type Mode = "keyword" | "hybrid";
 export type Contribution = { rank: number; score: number; points: number };
 export type Result = {
+  placement?: Placement;
   id: string;
   title: string;
   api: string;
@@ -17,6 +19,7 @@ export type Result = {
   fusion?: Record<string, Contribution>;
 };
 export type Reply = {
+  coverage?: Coverage;
   mode: Mode;
   requested_mode: Mode;
   version: string;
@@ -85,6 +88,20 @@ export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   }
   const query = params.get("q")?.trim() || "";
   const scope = params.get("scope") || "guides";
+  if (scope === "all") {
+    if (!/[\p{L}\p{N}]/u.test(query))
+      throw Error("Enter a searchable word or API name.");
+    return (await unified(
+      query,
+      params.get("mode") === "hybrid" ? "hybrid" : "keyword",
+      (index, mode, child) =>
+        get<Reply>(
+          "/search?" + new URLSearchParams({ q: query, scope: index, mode }),
+          child,
+        ),
+      signal,
+    )) as T;
+  }
   const resolved = collection(scope, query);
   const docs = resolved === "docs";
   if (docs || resolved === "aws") {

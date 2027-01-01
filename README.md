@@ -8,6 +8,14 @@ QueryMesh helps you find the right API when you remember the problem but have fo
 
 Try [resuming an interrupted file transfer](https://www.querymesh.tech/?q=How+can+I+continue+a+file+transfer+after+it+was+interrupted%3F&mode=hybrid). Compare AI search with Keyword and open **Why this result?** to see how the ranking changed.
 
+## Unified search
+
+Select **All** beside **Auto** or [try Python, S3 and csv.DictReader together](https://www.querymesh.tech/?q=Python+S3+csv.DictReader&scope=all&mode=hybrid). All searches coding guides, AWS and technical docs in parallel. The results show their collection. Select a guide to try its example, an AWS entry to inspect the SDK reference, or a technical doc to open its official page. **Why this result?** shows the original rank and matching terms. Switching to All from a completed search reruns that query.
+
+The browser considers up to eight candidates per collection and returns up to eight distinct matches. It combines within-collection rank, API and title matches, query terms, intent and a small preference for source variety. A collection can contribute zero matches. Results are merged in the browser, and the existing reference API endpoints retain their individual rankings.
+
+**Privacy and availability.** All sends the submitted query to both QueryMesh reference endpoints. Choose **Coding guides** to keep retrieval local. Auto remains the default. In All, each lookup has an eight-second budget. If MiniLM is slow, guide retrieval falls back to keywords. If a source fails, use **Retry** above the remaining results. [See the search roadmap](ROADMAP.md).
+
 ## Interview practice
 
 Open [Practice](https://www.querymesh.tech/?practice=1) from the navigation bar. Pick one of six Python challenges across Easy, Medium and Hard. Replace `pass` in the starter function with your solution. Return an integer and choose **Check solution** or press Ctrl/⌘ + Enter. QueryMesh calls your function on five cases in separate browser sandboxes. A failed submission shows the first failing case and its output. You can use a hint, edit the function and retry.

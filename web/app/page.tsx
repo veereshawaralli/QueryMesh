@@ -59,6 +59,20 @@ function Explain({ item }: { item: Result }) {
         <Icon name="info" size={17} /> Why this result?{" "}
         <Icon name="down" size={15} />
       </summary>
+      {item.placement && (
+        <p>
+          Ranked #{item.placement.rank} within {labels[item.placement.index]}.
+          {item.placement.exact
+            ? " Exact API or title match."
+            : item.placement.matched.length
+              ? " Name matches " + item.placement.matched.join(", ") + "."
+              : ""}
+          {item.placement.preferred &&
+            " This collection matches the query type."}{" "}
+          All combines these signals with text matches and source variety.
+          Scores below apply within this collection.
+        </p>
+      )}
       {item.fusion ? (
         <>
           <p>
@@ -138,13 +152,15 @@ export default function Home() {
   const [scope, setScope] = useState("auto");
   const [draft, setDraft] = useState(""),
     [query, setQuery] = useState("");
+  const all = scope === "all";
   const resolved = collection(scope, query);
-  const aws = resolved === "aws",
-    docs = resolved === "docs";
+  const aws = !all && resolved === "aws",
+    docs = !all && resolved === "docs";
   const [filledScope, setFilledScope] = useState<string>();
   const preview = collection(filledScope ?? scope, draft);
-  const placeholder =
-    scope === "auto"
+  const placeholder = all
+    ? "Search all collections"
+    : scope === "auto"
       ? "Ask a coding or API question"
       : docs
         ? "Search official documentation"
@@ -155,7 +171,7 @@ export default function Home() {
   const [highlight, setHighlight] = useState(-1);
   const [operations, setOperations] = useState<ReturnType<typeof awsIndex>>();
   const [topics, setTopics] = useState<ReturnType<typeof docsIndex>>();
-  const source = hintSource(scope, preview, draft);
+  const source = hintSource(all ? "auto" : scope, preview, draft);
   const index =
     source === "docs" ? topics : source === "aws" ? operations : guides;
   const load = editing && draft.trim().length >= 2 && !index;
@@ -203,10 +219,20 @@ export default function Home() {
   const manualCopy = useRef<HTMLDialogElement>(null);
   const copyField = useRef<HTMLTextAreaElement>(null);
   const item = reply?.results[selected];
-  const answerReply =
-    !docs && reply?.mode === "hybrid" && reply.results.length
-      ? reply
-      : undefined;
+  const currentIndex = item?.placement?.index ?? resolved;
+  // In a mixed list, a citation must follow the selected source. Directory
+  // entries contain links, not article text suitable for answer extraction.
+  const answerReply = useMemo(() => {
+    if (
+      !reply ||
+      reply.mode !== "hybrid" ||
+      !item ||
+      currentIndex === "docs" ||
+      reply.coverage?.fallback.includes(currentIndex)
+    )
+      return undefined;
+    return all ? { ...reply, results: [item] } : reply;
+  }, [reply, item, currentIndex, all]);
   const lines = usePassages(answerReply);
   const snippet = item?.snippet
     .split(/(?<=[.!?])\s+/)
@@ -214,7 +240,8 @@ export default function Home() {
       (sentence) =>
         sentence !== item.code &&
         !lines?.some(
-          (line) => line.index === selected && line.text === sentence,
+          (line) =>
+            line.index === (all ? 0 : selected) && line.text === sentence,
         ),
     )
     .join(" ");
@@ -258,7 +285,7 @@ export default function Home() {
       ? savedScope(new URLSearchParams(entry.href.slice(2)))
       : suggestions[index]?.source;
     const ref =
-      destination && collection(scope, text) !== destination
+      !all && destination && collection(scope, text) !== destination
         ? destination
         : scope;
     if (fillOnly) {
@@ -357,7 +384,14 @@ export default function Home() {
     const route = collection(reference, q);
     function record(data?: Reply) {
       const sample = {
-        kind: route === "aws" ? "AWS" : route === "docs" ? "Docs" : "Guides",
+        kind:
+          reference === "all"
+            ? "All"
+            : route === "aws"
+              ? "AWS"
+              : route === "docs"
+                ? "Docs"
+                : "Guides",
         ms: performance.now() - began,
         failed: !data,
         partial: data?.complete === false,
@@ -462,7 +496,7 @@ export default function Home() {
     sourceRequest.current?.abort();
     const ctrl = new AbortController();
     sourceRequest.current = ctrl;
-    if (aws || docs) {
+    if ((doc.placement?.index ?? resolved) !== "guides") {
       setReader({ title: doc.title, body: doc.snippet, source: doc.source });
       dialog.current?.showModal();
       return;
@@ -572,12 +606,21 @@ export default function Home() {
                       : undefined
                   }
                   title={
-                    ref === "auto"
-                      ? "Choose a collection automatically. AWS and Tech docs searches go to QueryMesh."
-                      : undefined
+                    ref === "all"
+                      ? "Search all three collections. Submitted queries go to QueryMesh."
+                      : ref === "auto"
+                        ? "Choose a collection automatically. AWS and Tech docs searches go to QueryMesh."
+                        : undefined
                   }
                   onClick={() => {
-                    if (ref !== scope) {
+                    if (
+                      ref !== scope &&
+                      query &&
+                      draft.trim() === query &&
+                      (all || ref === "all")
+                    ) {
+                      run(query, mode, true, ref);
+                    } else if (ref !== scope) {
                       run("", mode, true, ref);
                       setDraft(draft);
                     }
@@ -586,13 +629,15 @@ export default function Home() {
                   {!home && (
                     <Icon
                       name={
-                        ref === "auto"
-                          ? "sparkle"
-                          : ref === "docs"
-                            ? "globe"
-                            : ref === "aws"
-                              ? "layers"
-                              : "docs"
+                        ref === "all"
+                          ? "search"
+                          : ref === "auto"
+                            ? "sparkle"
+                            : ref === "docs"
+                              ? "globe"
+                              : ref === "aws"
+                                ? "layers"
+                                : "docs"
                       }
                       size={17}
                     />
@@ -679,13 +724,15 @@ export default function Home() {
               type="text"
               aria-label="Search developer documents"
               aria-description={
-                scope === "auto"
-                  ? preview === "guides"
-                    ? "Auto selects Coding guides on this device."
-                    : "Auto sends this search to QueryMesh for " +
-                      labels[preview] +
-                      "."
-                  : undefined
+                all
+                  ? "All searches local guides and sends the submitted query to QueryMesh for AWS and technical docs."
+                  : scope === "auto"
+                    ? preview === "guides"
+                      ? "Auto selects Coding guides on this device."
+                      : "Auto sends this search to QueryMesh for " +
+                        labels[preview] +
+                        "."
+                    : undefined
               }
               value={draft}
               placeholder={
@@ -850,20 +897,36 @@ export default function Home() {
               ))}
             </div>
           </form>
+          {home && all && (
+            <p className="allNote">
+              All sends your query to QueryMesh when you search. Choose Coding
+              guides to search on this device.
+            </p>
+          )}
           {home && (
             <div className="examples" key={scope}>
               <span>Try</span>
-              {(docs
-                ? library
-                : aws
-                  ? cloud
-                  : [
-                      examples[1],
-                      examples[0],
-                      scope === "auto"
-                        ? (["S3 GetObject", "s3 GetObject", "layers"] as const)
-                        : examples[3],
-                    ]
+              {(all
+                ? ([
+                    ["S3 + CSV", "Python S3 csv.DictReader", "layers"],
+                    ["Async timeout", "Python async timeout", "clock"],
+                    ["JSON", "Python json.loads", "docs"],
+                  ] as const)
+                : docs
+                  ? library
+                  : aws
+                    ? cloud
+                    : [
+                        examples[1],
+                        examples[0],
+                        scope === "auto"
+                          ? ([
+                              "S3 GetObject",
+                              "s3 GetObject",
+                              "layers",
+                            ] as const)
+                          : examples[3],
+                      ]
               )
                 .slice(0, 3)
                 .map(([name, text, icon]) => (
@@ -880,7 +943,7 @@ export default function Home() {
         </section>
         {home && (
           <ExampleAnswer
-            scope={scope === "auto" ? "auto" : "guides"}
+            scope={all ? "all" : scope === "auto" ? "auto" : "guides"}
             mode={mode}
             saved={saved}
             bookmark={bookmark}
@@ -890,7 +953,7 @@ export default function Home() {
                 question,
                 mode,
                 true,
-                scope === "auto" ? "auto" : "guides",
+                all ? "all" : scope === "auto" ? "auto" : "guides",
                 id,
               )
             }
@@ -900,7 +963,18 @@ export default function Home() {
           <section className="panel" aria-label="Results" aria-busy={busy}>
             {busy ? (
               <p role="status" className="empty">
-                {docs ? (
+                {all ? (
+                  <>
+                    Searching guides, AWS and technical docs…{" "}
+                    {mode === "hybrid" && (
+                      <button
+                        onClick={() => run(query, "keyword", true, "all")}
+                      >
+                        Use keywords now
+                      </button>
+                    )}
+                  </>
+                ) : docs ? (
                   "Searching official documentation…"
                 ) : aws ? (
                   "Searching three AWS reference shards…"
@@ -933,14 +1007,47 @@ export default function Home() {
                   )}
                   {!reply.complete && (
                     <div className="warning" role="alert">
-                      Partial results · Responded {reply.responded.join(", ")} ·
-                      Missing {reply.missing.join(", ")}{" "}
+                      {reply.coverage ? (
+                        <>
+                          Partial results ·{" "}
+                          {[
+                            ...reply.coverage.unavailable.map(
+                              (key) => labels[key] + " unavailable",
+                            ),
+                            ...(reply.missing.length
+                              ? [
+                                  "Missing AWS shards " +
+                                    reply.missing.join(", "),
+                                ]
+                              : []),
+                          ].join(" · ")}{" "}
+                        </>
+                      ) : (
+                        <>
+                          Partial results · Responded{" "}
+                          {reply.responded.join(", ")} · Missing{" "}
+                          {reply.missing.join(", ")}{" "}
+                        </>
+                      )}
                       <button
                         onClick={() => run(query, mode, true, scope, target)}
                       >
                         Retry
                       </button>
                     </div>
+                  )}
+                  {reply.coverage?.fallback.includes("guides") && (
+                    <p className="warning">
+                      Coding guides used keywords because the local model wasn’t
+                      ready.{" "}
+                      <button
+                        onClick={() =>
+                          run(query, "hybrid", true, "all", target)
+                        }
+                      >
+                        Retry AI search
+                      </button>
+                    </p>
                   )}
                   {reply.requested_mode !== reply.mode && (
                     <p className="warning">
@@ -956,6 +1063,13 @@ export default function Home() {
                           <Icon name="layers" />
                           {reply.results.length}{" "}
                           {reply.results.length === 1 ? "result" : "results"}
+                          {reply.coverage && (
+                            <span className="routeLabel">
+                              {" "}
+                              · {3 - reply.coverage.unavailable.length} of 3
+                              searched
+                            </span>
+                          )}
                           {scope === "auto" && !reply.unsupported && (
                             <span className="routeLabel">
                               {" "}
@@ -987,7 +1101,20 @@ export default function Home() {
                                 {String(i + 1).padStart(2, "0")}
                               </span>
                               <span className="truncate">
-                                {docs || aws ? r.title : r.api || r.title}
+                                {r.placement ? (
+                                  <>
+                                    <small className="resultOrigin">
+                                      {labels[r.placement.index]}
+                                    </small>
+                                    {r.placement.index === "guides"
+                                      ? r.api || r.title
+                                      : r.title}
+                                  </>
+                                ) : docs || aws ? (
+                                  r.title
+                                ) : (
+                                  r.api || r.title
+                                )}
                               </span>
                               <Icon name="right" size={16} />
                             </button>
@@ -1024,7 +1151,7 @@ export default function Home() {
                               </span>
                             </div>
                             <div className="sourceActions">
-                              {docs ? (
+                              {currentIndex === "docs" ? (
                                 <a
                                   href={item.source}
                                   target="_blank"
@@ -1089,7 +1216,7 @@ export default function Home() {
                               </button>
                             </div>
                           )}
-                          {!aws && !docs && (
+                          {currentIndex === "guides" && (
                             <Playground
                               id={item.id}
                               snippet={item.code}
@@ -1100,7 +1227,14 @@ export default function Home() {
                         </article>
                       ) : (
                         <div className="empty">
-                          {scope === "auto" ? (
+                          {all ? (
+                            <div role="status">
+                              <b>
+                                No strong match in the available collections.
+                              </b>
+                              <p>Try an API name or a more specific phrase.</p>
+                            </div>
+                          ) : scope === "auto" ? (
                             <div role="status">
                               <b>
                                 {reply.unsupported
@@ -1169,11 +1303,13 @@ export default function Home() {
                       {reply.cache && reply.cache !== "miss"
                         ? reply.cache + " cache · "
                         : ""}
-                      {reply.responded.length + reply.missing.length > 1
-                        ? "Shards " + reply.responded.join(", ")
-                        : docs
-                          ? "Documentation index"
-                          : "Browser index"}
+                      {all
+                        ? "Unified search"
+                        : reply.responded.length + reply.missing.length > 1
+                          ? "Shards " + reply.responded.join(", ")
+                          : docs
+                            ? "Documentation index"
+                            : "Browser index"}
                     </span>
                   </div>
                 </>

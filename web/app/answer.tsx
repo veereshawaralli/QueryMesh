@@ -8,12 +8,13 @@ type Passage = { text: string; index: number };
 
 // Extract only whole sentences. Each one retains a pointer to the search hit.
 export function usePassages(reply?: Reply) {
-  const [lines, setLines] = useState<Passage[] | null>(null);
+  const [result, setResult] = useState<{ reply: Reply; lines: Passage[] }>();
   useEffect(() => {
     if (!reply) {
-      setLines(null);
+      setResult(undefined);
       return;
     }
+    const setLines = (lines: Passage[]) => setResult({ reply, lines });
     const controller = new AbortController();
     const candidates = reply.results.slice(0, 1).flatMap((d, index) =>
       d.snippet
@@ -55,7 +56,7 @@ export function usePassages(reply?: Reply) {
       });
     return () => controller.abort();
   }, [reply]);
-  return lines;
+  return result && result.reply === reply ? result.lines : null;
 }
 
 export default function Answer({

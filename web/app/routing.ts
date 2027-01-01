@@ -3,6 +3,7 @@ const serviceNames = new Set(services);
 
 export const labels = {
   auto: "Auto",
+  all: "All",
   guides: "Coding guides",
   aws: "AWS reference",
   docs: "Tech docs",
@@ -18,7 +19,7 @@ export function savedScope(params: URLSearchParams): Scope {
   );
 }
 
-// Choose one index locally. Avoid broad service names such as "account",
+// Choose a single index or the preferred index for All. Avoid broad service names such as "account",
 // "connect" and "backup" that also appear in everyday coding questions.
 export function collection(scope: string, query: string) {
   if (scope === "aws" || scope === "docs" || scope === "guides") return scope;

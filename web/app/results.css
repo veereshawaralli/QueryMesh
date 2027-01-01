@@ -468,3 +468,52 @@
 .results .searchControls {
   flex-wrap: wrap;
 }
+.resultOrigin {
+  display: block;
+  color: var(--low);
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: 0;
+  margin-bottom: 3px;
+}
+.results .list li button[aria-pressed="true"] .resultOrigin {
+  color: var(--spark);
+}
+@media (max-width: 1000px) {
+  .results .scope button svg {
+    display: none;
+  }
+  .results .scope {
+    gap: 13px;
+  }
+}
+@media (max-width: 535px) {
+  .results .searchControls {
+    justify-content: center;
+  }
+  .app .intro .scope {
+    gap: clamp(7px, 2.4vw, 12px);
+    font-size: clamp(11px, 3.12vw, 14px);
+  }
+}
+@media (max-width: 365px) {
+  .app .intro .scope {
+    gap: 7px;
+    font-size: 11px;
+    letter-spacing: -0.03em;
+  }
+}
+@media (min-width: 801px) and (max-width: 1000px) {
+  .home .intro .scope {
+    gap: 10px;
+    font-size: 13px;
+  }
+}
+
+.allNote {
+  color: var(--low);
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
