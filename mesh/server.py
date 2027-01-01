@@ -136,7 +136,7 @@ def route(role, target, urls=NODES):
         from mesh.cache import cached
 
         return cached(
-            [META["version"], urls, q, k, hybrid],
+            ["ranking-25", META["version"], urls, q, k, hybrid],
             q,
             list(dict.fromkeys(words(q)))[:12],
             lambda: search(q, int(k), urls, hybrid=hybrid),

@@ -104,6 +104,17 @@ module.exports = async function checkUnified(browser) {
     await page.goto(home + "?q=S3+GetObject&scope=all&mode=hybrid");
     await title.waitFor({ timeout: 30000 });
     assert.equal(await title.innerText(), "s3 · GetObject");
+    for (const [query, expected] of [
+      ["React use effect", "React · useEffect"],
+      ["Python docs asyncio.wait_for", "Python · asyncio.wait_for"],
+    ]) {
+      await input.fill(query);
+      await input.press("Enter");
+      await title.filter({ hasText: expected }).waitFor();
+      assert.equal(await title.innerText(), expected);
+    }
+    await page.locator(".reader .explain summary").click();
+    await page.getByText(/You asked for documentation/).waitFor();
     assert.deepEqual(errors, []);
     console.log(
       "Unified search passed mixed results, reader actions, mobile, share links, source loss and retry",

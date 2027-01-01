@@ -23,6 +23,8 @@ def probe():
     assert result["version"] == health["version"]
     docs = json.loads(get("/api/docs?q=React+useState&mode=hybrid"))
     assert docs["results"][0]["source"].startswith("https://react.dev/")
+    symbol = json.loads(get("/api/docs?q=Python+docs+asyncio.wait_for&mode=hybrid&k=1"))
+    assert symbol["results"][0]["api"] == "asyncio.wait_for"
     assert b"Developer API" in get("/api-docs.html")
     print(url, health, result["elapsed_ms"], "ms")
 

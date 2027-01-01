@@ -30,13 +30,18 @@ The two series labelled 17–18 reflect historical commit names. Use the phase n
 
 [All collections](https://www.querymesh.tech/?q=Python+S3+csv.DictReader&scope=all&mode=hybrid) runs local guide search alongside the two reference requests. The browser ranks the returned candidates together. Each result carries its collection and original rank. Selecting a result keeps its source, citation, actions and shared URL together. A slow or failed reference request leaves usable results visible with a retry action. Auto remains available for single-collection routing.
 
-The release checks cover ranking across different score scales, duplicate identifiers, cancellation, timeouts, partial AWS shards, source failure, retry, mobile layouts and shared links. The current weights are heuristics. A larger relevance evaluation is still needed.
+The release checks cover ranking across different score scales, duplicate identifiers, cancellation, timeouts, partial AWS shards, source failure, retry, mobile layouts and shared links.
+
+## Phase 25 — Advanced ranking and relevance optimization
+
+The unified ranker matches identifiers across camel case, spaces and underscores, accounts for service names and request type, and uses the cosine score of each guide individually. The technical directory rewards complete names and discriminative terms. The AWS ranker recognizes S3 object transfers described by file format. The result explanation shows which signals contributed.
+
+[Compare Phase 24 and Phase 25 on 48 fixed queries](ci/RELEVANCE.md). The weights are heuristic. Phase 30 will need a larger independent collection, graded relevance labels and explicit tests for searches without an answer.
 
 ## Planned search work
 
 | Phase | Goal | How to check it |
 | --- | --- | --- |
-| 25 | Improve cross-collection ranking | Compare changes against Phase 24 on a fixed set of judged queries. |
 | 26 | Incremental crawling and indexing | Compare added, changed and removed entries against a clean rebuild. |
 | 27 | Distributed cache optimization | Measure hit rates and latency, and verify invalidation across index versions. |
 | 28 | Replication and failover | Take a worker offline and verify coverage and recovery. |

@@ -57,6 +57,15 @@ def infer(q, services):
         if t not in ACTIONS
         for w in [t.removesuffix("s")]
     }
+    # A file format can stand in for an S3 object in a transfer request.
+    # Avoid guessing when a bucket or its configuration is the target.
+    if (
+        service == "s3"
+        and verb in {"get", "put"}
+        and nouns & {"csv", "json", "pdf", "parquet", "image", "zip", "txt", "xml"}
+        and not nouns & {"bucket", "policy", "acl", "tag", "tagging", "version"}
+    ):
+        nouns.add("object")
     if service == "sns" and verb in {"send", "publish"} and "message" in nouns:
         return {(service, "publish")}
     if service == "lambda" and verb in {"invoke", "run"}:

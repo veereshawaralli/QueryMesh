@@ -1,20 +1,28 @@
 import gzip, json, time, hashlib
 from functools import lru_cache
-from mesh.index import ROOT, words, top
+from collections import Counter
+from math import log
+from mesh.index import CAMEL, ROOT, words, top
+import re
+
+
+def identifier(text):
+    # Preserve stop words in symbols such as asyncio.wait_for.
+    return " ".join(re.findall(r"[a-z0-9]+", CAMEL.sub(" ", text).lower()))
 
 
 @lru_cache(maxsize=1)
 def load():
     raw = gzip.decompress((ROOT / "catalog.gz").read_bytes())
     rows = json.loads(raw)
-    return [(f, t, u, set(words(t))) for f, t, u in rows], hashlib.sha256(
-        raw
-    ).hexdigest()[:16]
+    entries = [(f, t, u, set(words(t)), identifier(t)) for f, t, u in rows]
+    df = Counter(term for _, _, _, terms, _ in entries for term in terms)
+    return entries, hashlib.sha256(raw).hexdigest()[:16], df
 
 
 def find(q, k, hybrid=False):
     start = time.monotonic()
-    rows, version = load()
+    rows, version, df = load()
     terms = list(dict.fromkeys(words(q)))[:12]
     from mesh.vectors import store
 
@@ -24,17 +32,24 @@ def find(q, k, hybrid=False):
         x.lower() for x in ("Python", "React", "Docker", "Java", "Kubernetes")
     } & set(terms)
     keys = set(terms) - feeds
-    for i, (feed, title, url, tokens) in enumerate(rows):
+    # A discriminative term (e.g. csv) should beat a common verb such as
+    # read on ties. Bound IDF so it cannot outweigh covering several terms.
+    rarity = {t: log((1 + len(rows)) / (1 + df[t])) for t in keys}
+    phrase = " " + identifier(q) + " "
+    for i, (feed, title, url, tokens, name) in enumerate(rows):
         if feeds and feed.lower() not in feeds:
             continue
-        count = len(keys & tokens)
+        matched = keys & tokens
+        count = len(matched)
         if keys and not count and semantic.get(i, 0) < 0.875:
             continue
         score = (
             3 * semantic.get(i, 0)
             + count * 10
             + count / (1 + len(tokens))
+            + min(4, sum(rarity[t] for t in matched) / 2)
             + (5 if q.lower() in title.lower() else 0)
+            + (6 + min(4, name.count(" ")) if name and f" {name} " in phrase else 0)
         )
         matches.append(
             dict(

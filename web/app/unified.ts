@@ -9,6 +9,7 @@ export type Placement = {
   matched: string[];
   exact: boolean;
   preferred: boolean;
+  reasons: string[];
 };
 export type Coverage = {
   unavailable: IndexName[];
@@ -24,7 +25,7 @@ const words = (s: string) => [
   ),
 ];
 const noise = new Set(
-  "a an and are as at be by can do does for from how i in is it my of on or the this to using what when where which with you your use was after docs documentation api".split(
+  "a an and are as at be by can do does for from how i in is it my of on or the this to using what when where which with you your use was after doc docs documentation reference api".split(
     " ",
   ),
 );
@@ -37,7 +38,38 @@ const context = new Set([
   "kubernetes",
   "javascript",
 ]);
-const canonical = (s: string) => words(s).join(" ");
+// Keep order and repeated components in identifiers (copy.copy != copy).
+// Split only at boundaries so "use effect" won't name useLayoutEffect.
+const identifier = (s: string) =>
+  (
+    s
+      .normalize("NFKC")
+      .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+      .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2")
+      .toLowerCase()
+      .match(/[\p{L}\p{N}]+/gu) ?? []
+  ).join(" ");
+
+function queryFeatures(query: string) {
+  const normalized = query
+    .normalize("NFKC")
+    .replace(/\btime[ -]+out\b/gi, "timeout");
+  const tokens = words(normalized).filter((t) => !noise.has(t));
+  const specific = tokens.filter((t) => !context.has(t));
+  const reference = /\b(docs?|documentation|reference|stdlib)\b/i.test(query);
+  const task =
+    !reference &&
+    /\b(how|example[s]?|snippet[s]?|tutorial|sample)\b/i.test(query);
+  return {
+    tokens,
+    specific,
+    keys: specific.length ? specific : tokens,
+    phrase: identifier(normalized),
+    literal: identifier(normalized.toLowerCase()),
+    reference,
+    task,
+  };
+}
 
 // Each ranker has a different unit (BM25, local rank fusion, vector similarity).
 // Use positions, not raw scores. Only reward evidence from the actual result.
@@ -47,10 +79,8 @@ export function mergeResults(
   limit = 8,
 ) {
   const preferred = collection("auto", query);
-  const tokens = words(query).filter((t) => !noise.has(t));
-  const specific = tokens.filter((t) => !context.has(t));
-  const keys = specific.length ? specific : tokens;
-  const phrase = canonical(query);
+  const { tokens, specific, keys, phrase, literal, reference, task } =
+    queryFeatures(query);
   const candidates: {
     hit: Result & { placement: Placement };
     weight: number;
@@ -60,11 +90,27 @@ export function mergeResults(
     if (!reply || (index === "guides" && missingTopic(query))) continue;
     reply.results.forEach((item, i) => {
       const rank = i + 1;
-      const api = canonical(item.api || "");
-      const title = canonical(item.title);
-      const exact = !!phrase && (api === phrase || title === phrase);
-      const named = !!api && (" " + phrase + " ").includes(" " + api + " ");
-      const names = new Set(words(item.title + " " + item.api));
+      const api = identifier(item.api);
+      const title = identifier(item.title);
+      const literalApi = identifier(item.api.toLowerCase());
+      const exact =
+        !!phrase &&
+        (api === phrase ||
+          title === phrase ||
+          literalApi === literal ||
+          identifier(item.title.toLowerCase()) === literal);
+      // Splitting an SDK name like ParseJSON creates a misleading match
+      // for a programming task unless there is also AWS context.
+      const expand = index !== "aws" || preferred === "aws";
+      const named =
+        !!api &&
+        ((" " + literal + " ").includes(" " + literalApi + " ") ||
+          (expand && (" " + phrase + " ").includes(" " + api + " ")));
+      const names = new Set(
+        words(
+          item.title + " " + item.api + (expand ? " " + title + " " + api : ""),
+        ),
+      );
       const matched = keys.filter((t) => names.has(t));
       const topical = words(item.topic).some(
         (t) => tokens.includes(t) && context.has(t),
@@ -75,8 +121,10 @@ export function mergeResults(
       const semantic =
         index === "guides" &&
         reply.mode === "hybrid" &&
-        i === 0 &&
-        (reply.semantic_check?.best_cosine ?? 0) >= 0.31;
+        // The highest cosine in the response can belong to a different hit.
+        (i === 0 || item.fusion?.vector?.rank === 1) &&
+        (item.fusion?.vector?.score ?? 0) >=
+          (reply.semantic_check?.threshold ?? 0.31);
       // Drop incidental mentions and context-only hits (e.g. "Python" in
       // an unrelated SDK description). Keep strong paraphrases and AWS intent.
       if (
@@ -114,10 +162,34 @@ export function mergeResults(
       )
         return;
       const coverage = matched.length / Math.max(1, keys.length);
+      // Distinguish complete symbols from generic single words in a
+      // longer question. Give intent bonuses only to supported matches.
+      const symbol = named && api.includes(" ");
+      const service =
+        index === "aws" &&
+        tokens.includes(item.topic.split(" · ")[0].toLowerCase());
+      const requestedDoc =
+        reference && index === "docs" && (named || coverage >= 0.5);
+      const example =
+        task && index === "guides" && (semantic || coverage >= 0.25);
+      const reasons = [];
+      if (symbol && !exact) reasons.push("The query names " + item.api + ".");
+      if (service) reasons.push("The AWS service matches.");
+      if (requestedDoc) reasons.push("You asked for documentation.");
+      if (example)
+        reasons.push("This guide matches a how-to or example request.");
+      if (semantic) reasons.push("The local model found a strong match.");
       const weight =
         (exact ? 10 : 0) +
         (inferred ? 5 : 0) +
-        (named ? 2 : 0) +
+        (symbol
+          ? 3
+          : named && (topical || service || keys.length === 1)
+            ? 1.5
+            : 0) +
+        (requestedDoc ? 3 : 0) +
+        (example ? 2 : 0) +
+        (service ? 1.5 : 0) +
         3 * coverage +
         4 / (rank + 1) +
         (index === preferred ? 1 : 0) +
@@ -131,6 +203,7 @@ export function mergeResults(
             index,
             rank,
             matched,
+            reasons,
             exact,
             preferred: index === preferred,
           },

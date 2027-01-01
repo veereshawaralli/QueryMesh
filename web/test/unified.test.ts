@@ -149,3 +149,87 @@ test("slow sources time out, cold local models fall back to keyword, and cancell
   ctrl.abort();
   await assert.rejects(search, { name: "AbortError" });
 });
+
+test("intent separates guide examples from official reference requests", () => {
+  const groups = { guides: reply(guide), docs: reply(doc) };
+  const first = (s: string) => mergeResults(s, groups)[0];
+  const ref = first("Python csv.DictReader docs");
+  assert.equal(ref.id, doc.id);
+  assert.match(ref.placement!.reasons.join(" "), /documentation/);
+  const tutorial = first("Python csv.DictReader examples");
+  assert.equal(tutorial.id, guide.id);
+  assert.match(tutorial.placement!.reasons.join(" "), /example/);
+});
+
+test("identifier boundaries, order and repeated components survive normalization", () => {
+  const hooks = {
+    docs: reply(
+      hit("layout", "useLayoutEffect", "React"),
+      hit("effect", "useEffect", "React"),
+    ),
+  };
+  for (const query of [
+    "React use effect",
+    "React use_effect",
+    "react useEffect",
+    "react useeffect",
+  ]) {
+    const best = mergeResults(query, hooks)[0];
+    assert.equal(best.id, "effect");
+    assert.ok(best.placement?.exact);
+  }
+  const copies = {
+    docs: reply(
+      hit("module", "copy", "Python"),
+      hit("method", "copy.copy", "Python"),
+    ),
+  };
+  assert.equal(mergeResults("copy.copy", copies)[0].id, "method");
+  assert.equal(mergeResults("copy", copies)[0].id, "module");
+});
+
+test("a qualified SDK operation wins across services even at a lower source rank", () => {
+  const groups = {
+    aws: reply(hit("other", "GetObject", "mediastore-data", 1e6), aws),
+  };
+  const best = mergeResults("boto3 s3 get_object", groups)[0];
+  assert.equal(best.id, aws.id);
+  assert.equal(best.placement?.rank, 2);
+  assert.match(best.placement!.reasons.join(" "), /AWS service/);
+});
+
+test("split SDK terms alone do not displace a language-specific match", () => {
+  const groups = {
+    aws: reply(hit("logs", "ParseJSON", "logs")),
+    guides: reply(hit("json", "json.loads", "Python")),
+  };
+  assert.deepEqual(
+    mergeResults("Python parse JSON string", groups).map((r) => r.id),
+    ["json"],
+  );
+  assert.equal(mergeResults("AWS logs parse JSON", groups)[0].id, "logs");
+});
+
+test("only the guide with actual semantic evidence gets the model bonus", () => {
+  const weak = hit("weak", "a", "other");
+  const strong = {
+    ...hit("strong", "b", "other"),
+    fusion: { vector: { score: 0.7, rank: 1, points: 1 / 61 } },
+  };
+  const guides: Reply = {
+    ...reply(weak, strong),
+    mode: "hybrid",
+    semantic_check: {
+      threshold: 0.31,
+      abstained: false,
+      best_cosine: 0.7,
+      exact_api: false,
+    },
+  };
+  const hits = mergeResults("restart interrupted transfer", { guides });
+  assert.deepEqual(
+    hits.map((h) => h.id),
+    ["strong"],
+  );
+  assert.match(hits[0].placement!.reasons.join(" "), /local model/);
+});

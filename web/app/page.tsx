@@ -66,7 +66,8 @@ function Explain({ item }: { item: Result }) {
             ? " Exact API or title match."
             : item.placement.matched.length
               ? " Name matches " + item.placement.matched.join(", ") + "."
-              : ""}
+              : ""}{" "}
+          {item.placement.reasons.join(" ")}
           {item.placement.preferred &&
             " This collection matches the query type."}{" "}
           All combines these signals with text matches and source variety.

@@ -14,6 +14,8 @@ Select **All** beside **Auto** or [try Python, S3 and csv.DictReader together](h
 
 The browser considers up to eight candidates per collection and returns up to eight distinct matches. It combines within-collection rank, API and title matches, query terms, intent and a small preference for source variety. A collection can contribute zero matches. Results are merged in the browser, and the existing reference API endpoints retain their individual rankings.
 
+Try [React use effect](https://www.querymesh.tech/?q=React+use+effect&scope=all&mode=hybrid) or [Python docs asyncio.wait_for](https://www.querymesh.tech/?q=Python+docs+asyncio.wait_for&scope=all&mode=hybrid). Search recognizes words within API names, distinguishes documentation requests from how-to questions and gives extra weight to a matching AWS service. Expand **Why this result?** to see the evidence for the selected result. [See the 48-query comparison and instructions to reproduce it](ci/RELEVANCE.md).
+
 **Privacy and availability.** All sends the submitted query to both QueryMesh reference endpoints. Choose **Coding guides** to keep retrieval local. Auto remains the default. In All, each lookup has an eight-second budget. If MiniLM is slow, guide retrieval falls back to keywords. If a source fails, use **Retry** above the remaining results. [See the search roadmap](ROADMAP.md).
 
 ## Interview practice
