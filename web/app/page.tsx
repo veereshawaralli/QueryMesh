@@ -18,6 +18,7 @@ import Library, { useAccount } from "./library";
 import ExampleAnswer from "./example-answer";
 import Dashboard from "./performance";
 import type { Sample } from "./stats";
+import { sources } from "./evidence";
 import Answer, { usePassages } from "./answer";
 import Icon from "./icons";
 import PanelHeader from "./panel-header";
@@ -232,8 +233,8 @@ export default function Home() {
       reply.coverage?.fallback.includes(currentIndex)
     )
       return undefined;
-    return all ? { ...reply, results: [item] } : reply;
-  }, [reply, item, currentIndex, all]);
+    return { ...reply, results: sources(reply, item) };
+  }, [reply, item, currentIndex]);
   const lines = usePassages(answerReply);
   const snippet = item?.snippet
     .split(/(?<=[.!?])\s+/)

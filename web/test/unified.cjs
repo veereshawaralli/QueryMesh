@@ -115,6 +115,23 @@ module.exports = async function checkUnified(browser) {
     }
     await page.locator(".reader .explain summary").click();
     await page.getByText(/You asked for documentation/).waitFor();
+    await input.fill("How to read a CSV from S3 in Python");
+    await input.press("Enter");
+    await page.getByText("From 2 sources").waitFor({ timeout: 30000 });
+    const quotes = page.locator(".summary > p");
+    assert.equal(await quotes.count(), 2);
+    for (const n of [0, 1]) {
+      const passage = await quotes
+        .nth(n)
+        .evaluate((el) => el.firstChild.textContent.trim());
+      await quotes.nth(n).getByRole("button").click();
+      await page
+        .locator("dialog[open]")
+        .getByText(passage, { exact: false })
+        .first()
+        .waitFor();
+      await page.keyboard.press("Escape");
+    }
     assert.deepEqual(errors, []);
     console.log(
       "Unified search passed mixed results, reader actions, mobile, share links, source loss and retry",

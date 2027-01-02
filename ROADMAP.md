@@ -50,11 +50,14 @@ The versioned cache promotes Redis hits into a 256-entry process LRU without ext
 
 Each of the three primary AWS workers has a separate standby endpoint for the same immutable data. The coordinator retries only missing or invalid groups, reserving 35% of its four-second budget for recovery. Check `failover` for recovered shard numbers and `missing` for unresolved ones. Replicas share deployment and region risks. Cluster tests stop a primary, compare the served results and verify return to the primary.
 
+## Phase 29 — Multi-source answers with citations
+
+In All with AI search, a supported guide or AWS answer can include a second extract from the other collection. Each citation opens the exact result used. Directory links and fallback collections are excluded. If the selected result lacks a sufficiently similar sentence, the answer abstains. This is sentence retrieval and does not verify the truth of the source.
+
 ## Planned search work
 
 | Phase | Goal | How to check it |
 | --- | --- | --- |
-| 29 | Multi-source answers with citations | Check each claim against its linked passages and handle insufficient evidence. |
 | 30 | Search quality evaluation | Report nDCG, MRR, recall and false matches on held-out questions. |
 | 31 | Scale toward one million documents | Count distinct licensed entries and track build time, memory and storage. |
 | 32 | Load testing and performance | Report cold and warm latency percentiles, throughput and errors under concurrency. |

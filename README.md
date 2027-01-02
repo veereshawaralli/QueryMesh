@@ -105,7 +105,7 @@ The hosted Python coordinator sends each AWS query to three Vercel functions con
 
 - **Guide AI search** combines MiniLM sentence similarity and BM25 keyword matches using reciprocal rank fusion. Exact API names have priority. The app can withhold weak results.
 - The first AI search downloads approximately 23 MB of model files. A browser worker processes the query locally. Keyword search also works without loading the model.
-- AWS retrieval uses distributed BM25 and exact name boosts. In AI mode, both collections use the browser model to select up to two relevant sentences from the top source. The answer is extractive. Use [1] to inspect its source. Optional generation runs on compatible devices.
+- AWS retrieval uses distributed BM25 and exact name boosts. In AI mode, the browser selects up to two relevant sentences anchored to the selected result. In All, a second collection may supply a supporting passage. Use the numbered citations to inspect each source. [Try S3 with CSV](https://www.querymesh.tech/?q=How+to+read+a+CSV+from+S3+in+Python&scope=all&mode=hybrid). Optional generation runs on compatible devices.
 - Autocomplete runs locally. The Performance panel tracks the most recent 50 retrievals in the current tab and discards them on reload. It excludes answer generation time.
 - The app puts the query in the URL for sharing, so keep private information out of searches.
 - [Web source](web/) contains the Next.js and TypeScript interface, the article index and the quantized model. [public](public/) contains the compiled production site. The original root HTML and CSS are the earlier landing page.
