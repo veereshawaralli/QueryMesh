@@ -11,13 +11,26 @@ def identifier(text):
     return " ".join(re.findall(r"[a-z0-9]+", CAMEL.sub(" ", text).lower()))
 
 
+def fingerprint(raw):
+    return hashlib.sha256(raw).hexdigest()[:16]
+
+
 @lru_cache(maxsize=1)
 def load():
     raw = gzip.decompress((ROOT / "catalog.gz").read_bytes())
     rows = json.loads(raw)
-    entries = [(f, t, u, set(words(t)), identifier(t)) for f, t, u in rows]
+    version = fingerprint(raw)
+    path = ROOT / "catalog.state.gz"
+    state = json.loads(gzip.decompress(path.read_bytes())) if path.exists() else {}
+    if state.get("version") == version and len(state.get("entries", [])) == len(rows):
+        entries = [
+            (*row, set(tokens), name)
+            for row, (tokens, name) in zip(rows, state["entries"])
+        ]
+    else:
+        entries = [(f, t, u, set(words(t)), identifier(t)) for f, t, u in rows]
     df = Counter(term for _, _, _, terms, _ in entries for term in terms)
-    return entries, hashlib.sha256(raw).hexdigest()[:16], df
+    return entries, version, df
 
 
 def find(q, k, hybrid=False):

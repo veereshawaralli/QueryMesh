@@ -31,6 +31,7 @@ jobs:
           name: snapshot
           path: |
             mesh/data/catalog.gz
+            mesh/data/catalog.state.gz
             mesh/data/docs.vec
   publish:
     needs: crawl
@@ -45,7 +46,7 @@ jobs:
           name: snapshot
           path: mesh/data
       - run: |
-          git add mesh/data/catalog.gz mesh/data/docs.vec
+          git add mesh/data/catalog.state.gz mesh/data/catalog.gz mesh/data/docs.vec
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

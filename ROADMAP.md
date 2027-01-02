@@ -38,11 +38,14 @@ The unified ranker matches identifiers across camel case, spaces and underscores
 
 [Compare Phase 24 and Phase 25 on 48 fixed queries](ci/RELEVANCE.md). The weights are heuristic. Phase 30 will need a larger independent collection, graded relevance labels and explicit tests for searches without an answer.
 
+## Phase 26 — Incremental crawling and indexing
+
+The daily crawler uses conditional requests where feeds supply validators. It reuses unchanged token lists by URL, updates edited titles and removes deleted links. The site checks the saved index against the catalog version. Vector training still covers the whole directory when the corpus changes because term frequencies and the projection are global. The refresh test compares the complete incremental result with a clean rebuild.
+
 ## Planned search work
 
 | Phase | Goal | How to check it |
 | --- | --- | --- |
-| 26 | Incremental crawling and indexing | Compare added, changed and removed entries against a clean rebuild. |
 | 27 | Distributed cache optimization | Measure hit rates and latency, and verify invalidation across index versions. |
 | 28 | Replication and failover | Take a worker offline and verify coverage and recovery. |
 | 29 | Multi-source answers with citations | Check each claim against its linked passages and handle insufficient evidence. |
@@ -65,6 +68,6 @@ After rebuilding run `python -m pipeline.operations` to export the autocomplete 
 
 ## V2 data refresh
 
-Use Python 3.12 and install NumPy 2.3.5 and SciPy 1.18.1 for offline vector training. Run `python -m pipeline.catalog`, then `python -m pipeline.guard` and `OPENBLAS_NUM_THREADS=1 python -m pipeline.vectors`. The trainer builds a static vector store aligned with each versioned index. The AWS snapshot remains pinned to the reviewed SDK release. GitHub Actions checks the five technical feeds daily at 02:29 UTC. It regenerates only the technical vectors when links change, runs tests, and publishes only those two files. A failed guard, failed test or concurrent main update leaves the existing deployment in place.
+Use Python 3.12 and install NumPy 2.3.5 and SciPy 1.18.1 for offline vector training. Run `python -m pipeline.catalog`, then `python -m pipeline.guard` and `OPENBLAS_NUM_THREADS=1 python -m pipeline.vectors`. The trainer builds a static vector store aligned with each versioned index. The AWS snapshot remains pinned to the reviewed SDK release. GitHub Actions checks the five technical feeds daily at 02:29 UTC. It regenerates only the technical vectors when links change, runs tests, and publishes the catalog, token index with validators and aligned vectors. A failed guard, failed test or concurrent main update leaves the existing deployment in place.
 
 The directory uses the Python Sphinx inventory, official Java tutorials, React documentation index and Docker and Kubernetes sitemaps. The crawler stores reference names and URLs. Open the linked sites to read full articles.
