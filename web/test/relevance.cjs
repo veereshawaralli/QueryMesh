@@ -2,7 +2,11 @@
 // local reference services. No accounts, external search or recorded responses.
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
-const judgments = require("./relevance.json");
+const quality = process.argv.includes("--quality");
+const { metrics } = require("./metrics.ts");
+const judgments = quality
+  ? { heldout: require("./quality.json") }
+  : require("./relevance.json");
 const guides = require("../app/snapshot.json").docs;
 const titles = new Map(guides.map((d) => [d.id, d.title]));
 (async () => {
@@ -21,7 +25,13 @@ const titles = new Map(guides.map((d) => [d.id, d.title]));
       if (process.env.SPLIT && split !== process.env.SPLIT) continue;
       const rows = [];
       for (const [query, ...expected] of questions) {
-        const targets = expected.map((id) => titles.get(id) || id);
+        const grades = quality
+          ? expected[0]
+          : Object.fromEntries(expected.map((id) => [id, 1]));
+        const labels = Object.fromEntries(
+          Object.entries(grades).map(([k, v]) => [titles.get(k) || k, v]),
+        );
+        const targets = Object.keys(labels);
         await input.fill(query);
         await input.press("Enter");
         await p
@@ -46,27 +56,36 @@ const titles = new Map(guides.map((d) => [d.id, d.title]));
           .locator(".list li button")
           .evaluateAll((es) => es.map((e) => e.title));
         const ranks = targets.map((t) => results.indexOf(t) + 1);
-        const first = Math.min(...ranks.filter(Boolean), Infinity);
+
         const row = {
           query,
           targets,
           results,
           ranks,
-          top: first === 1 ? 1 : 0,
-          rr: 1 / first,
-          recall: ranks.filter(Boolean).length / ranks.length,
+          ...metrics(results, labels),
+          top: ranks.includes(1) ? 1 : 0,
         };
         console.log(JSON.stringify({ split, ...row }));
         rows.push(row);
       }
-      const avg = (k) =>
-        +(rows.reduce((a, r) => a + r[k], 0) / rows.length).toFixed(4);
+      const positives = rows.filter((r) => r.targets.length);
+      const avg = (k) => {
+        const measured = rows.filter((r) => r[k] !== undefined);
+        return measured.length
+          ? +(measured.reduce((a, r) => a + r[k], 0) / measured.length).toFixed(
+              4,
+            )
+          : null;
+      };
       console.error({
         split,
-        n: rows.length,
-        top1: rows.filter((r) => r.top).length,
+        n: positives.length,
+        top1: positives.filter((r) => r.top).length,
+        ndcg8: avg("ndcg"),
         mrr8: avg("rr"),
         recall8: avg("recall"),
+        negatives: rows.length - positives.length,
+        falseMatchRate: avg("falseMatch"),
       });
     }
   } finally {

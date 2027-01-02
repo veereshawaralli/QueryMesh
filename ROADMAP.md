@@ -54,11 +54,14 @@ Each of the three primary AWS workers has a separate standby endpoint for the sa
 
 In All with AI search, a supported guide or AWS answer can include a second extract from the other collection. Each citation opens the exact result used. Directory links and fallback collections are excluded. If the selected result lacks a sufficiently similar sentence, the answer abstains. This is sentence retrieval and does not verify the truth of the source.
 
+## Phase 30 — Search quality evaluation
+
+[Search quality evaluation](ci/QUALITY.md) measures graded relevance, reciprocal rank, recall and false matches on 32 previously unused questions. Run `node web/test/relevance.cjs --quality` with the local site running. The benchmark reports uncertain cases alongside successes.
+
 ## Planned search work
 
 | Phase | Goal | How to check it |
 | --- | --- | --- |
-| 30 | Search quality evaluation | Report nDCG, MRR, recall and false matches on held-out questions. |
 | 31 | Scale toward one million documents | Count distinct licensed entries and track build time, memory and storage. |
 | 32 | Load testing and performance | Report cold and warm latency percentiles, throughput and errors under concurrency. |
 | 33 | Production observability and architecture | Document request paths, service objectives, alerts and recovery procedures. |
