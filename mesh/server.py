@@ -8,6 +8,7 @@ from functools import lru_cache
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlencode, urlsplit
 
+from mesh.telemetry import observe
 from mesh.index import ROOT, PARTS, Shard, top, words
 
 META = json.loads((ROOT / "manifest.json").read_text())
@@ -144,6 +145,9 @@ def route(role, target, urls=NODES):
         )
         return (200 if ready else 503), dict(
             status="ok" if ready else "degraded",
+            release=33,
+            complete=ready,
+            responded=reply.get("responded", []),
             documents=META["count"],
             version=META["version"],
             missing=reply["missing"],
@@ -188,18 +192,36 @@ def route(role, target, urls=NODES):
 class Endpoint(BaseHTTPRequestHandler):
     role = "search"
     nodes = NODES
+    replica = False
 
     def do_GET(self):
-        status, obj = route(self.role, self.path, self.nodes)
+        start = time.monotonic()
+        exception = None
+        try:
+            status, obj = route(self.role, self.path, self.nodes)
+        except Exception as err:
+            # URLs and exception messages can include user input.
+            exception = type(err).__name__
+            status, obj = 500, {"detail": "Search unavailable. Retry in a moment."}
+        event = observe(self.role, status, obj, start, self.replica, exception)
         raw = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
         self.send_response(status)
+        self.send_header("X-QueryMesh-Request", event["request_id"])
+        self.send_header("Server-Timing", f"querymesh;dur={event['duration_ms']}")
+        self.send_header(
+            "Access-Control-Expose-Headers", "X-QueryMesh-Request, Server-Timing"
+        )
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
-        self.wfile.write(raw)
+        try:
+            self.wfile.write(raw)
+        except (BrokenPipeError, ConnectionResetError):
+            # A superseded search can disconnect during server work.
+            return
 
     def log_message(self, *args):
         pass

@@ -31,9 +31,10 @@ class Site(Endpoint, SimpleHTTPRequestHandler):
 
 
 @contextmanager
-def serve(role):
+def serve(role, replica=False):
     with ThreadingHTTPServer(
-        ("127.0.0.1", 0), type("Worker", (Endpoint,), {"role": role})
+        ("127.0.0.1", 0),
+        type("Worker", (Endpoint,), {"role": role, "replica": replica}),
     ) as server:
         worker = Thread(
             target=server.serve_forever, kwargs=dict(poll_interval=0.05), daemon=True
@@ -52,6 +53,7 @@ if __name__ == "__main__":
         if "SHARD" in os.environ:
             handler = Endpoint
             handler.role = int(os.environ["SHARD"])
+            handler.replica = os.getenv("REPLICA") == "1"
         else:
             handler = Site
             if os.getenv("MESH_NODES"):
@@ -64,8 +66,10 @@ if __name__ == "__main__":
             else:
                 Site.nodes = Nodes(
                     *[
-                        tuple(stack.enter_context(serve(i)) for i in range(PARTS))
-                        for _ in range(2)
+                        tuple(
+                            stack.enter_context(serve(i, replica)) for i in range(PARTS)
+                        )
+                        for replica in (False, True)
                     ]
                 )
         with ThreadingHTTPServer(address, handler) as app:

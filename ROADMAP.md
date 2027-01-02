@@ -36,7 +36,7 @@ The release checks cover ranking across different score scales, duplicate identi
 
 The unified ranker matches identifiers across camel case, spaces and underscores, accounts for service names and request type, and uses the cosine score of each guide individually. The technical directory rewards complete names and discriminative terms. The AWS ranker recognizes S3 object transfers described by file format. The result explanation shows which signals contributed.
 
-[Compare Phase 24 and Phase 25 on 48 fixed queries](ci/RELEVANCE.md). The weights are heuristic. Phase 30 will need a larger independent collection, graded relevance labels and explicit tests for searches without an answer.
+[Compare Phase 24 and Phase 25 on 48 fixed queries](ci/RELEVANCE.md). The weights are heuristic. Phase 30 adds a separate graded collection and unsupported questions.
 
 ## Phase 26 — Incremental crawling and indexing
 
@@ -66,11 +66,9 @@ The AWS release now includes all 193,099 distinct qualifying descriptions, up fr
 
 [Load test results](ci/BENCHMARK.md) include cold index loads, uncached traffic and memory hits. The loopback benchmark checks result correctness and reports latency percentiles, throughput and errors for up to eight concurrent clients.
 
-## Planned search work
+## Phase 33 — Production observability and architecture
 
-| Phase | Goal | How to check it |
-| --- | --- | --- |
-| 33 | Production observability and architecture | Document request paths, service objectives, alerts and recovery procedures. |
+[Operations and architecture](OPERATIONS.md) describes request flow, response diagnostics, measurement boundaries, alert thresholds, incident handling and rollback. The production probe checks the public site and all three standby workers on main pushes and hourly.
 
 ## Import
 

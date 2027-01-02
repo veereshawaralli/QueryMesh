@@ -18,13 +18,13 @@ services:
     environment: {SHARD: "2"}
   replica0:
     <<: *app
-    environment: {SHARD: "0"}
+    environment: {REPLICA: "1", SHARD: "0"}
   replica1:
     <<: *app
-    environment: {SHARD: "1"}
+    environment: {REPLICA: "1", SHARD: "1"}
   replica2:
     <<: *app
-    environment: {SHARD: "2"}
+    environment: {REPLICA: "1", SHARD: "2"}
   search:
     <<: *app
     environment:

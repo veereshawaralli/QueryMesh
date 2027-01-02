@@ -4,7 +4,7 @@
 
 QueryMesh helps you find the right API when you remember the problem but have forgotten the function name. Search 100 coding guides covering Python, algorithms and data structures, SQL, JavaScript, system design, Git and HTTP or explore 193,099 distinct AWS API entries across 459 services. The AWS index contains 18,329 operations, 37,494 types and 137,276 fields from the pinned botocore 1.45.8 service models.
 
-[Try S3 GetObject](https://www.querymesh.tech/?scope=aws&q=s3+GetObject&mode=hybrid) · [Developer API](https://www.querymesh.tech/api-docs.html) · [Health](https://www.querymesh.tech/api/health) · [Index build](ROADMAP.md)
+[Try S3 GetObject](https://www.querymesh.tech/?scope=aws&q=s3+GetObject&mode=hybrid) · [Developer API](https://www.querymesh.tech/api-docs.html) · [Health](https://www.querymesh.tech/api/health) · [Index build](ROADMAP.md) · [Operations](OPERATIONS.md) · [Search quality](ci/QUALITY.md) · [Load tests](ci/BENCHMARK.md)
 
 Try [resuming an interrupted file transfer](https://www.querymesh.tech/?q=How+can+I+continue+a+file+transfer+after+it+was+interrupted%3F&mode=hybrid). Compare AI search with Keyword and open **Why this result?** to see how the ranking changed.
 
@@ -75,7 +75,7 @@ Links run a fresh search. If the selected entry has dropped out of the returned 
 - The Python hybrid ranker combines text scores with 128-bit signatures from a TF-IDF latent semantic projection. The AWS operation matcher interprets service-specific verbs and nouns. Inspect the [local load test](ci/BENCHMARK.md) for the measured scope and limitations.
 - The AI answer starts with a sourced passage. Open the follow-up control to generate an answer using a supported browser's local LanguageModel API. A download may be needed. Other browsers use MiniLM passage matching. No paid inference API is used.
 - Sign in with Google to access a separate profile. Bookmarks and history are local unless you enable cloud sync. Guests always stay local.
-- The Performance panel checks all three workers every 30 seconds while visible. The scheduled GitHub probe runs hourly. Cached results can be up to 60 seconds old. Health checks always query live workers.
+- The Performance panel checks all three workers every 30 seconds while visible. The GitHub production probe checks primaries and replicas hourly and after main pushes. Cached results can be up to 60 seconds old. Health checks always query live workers.
 
 ## Cloud sync
 
@@ -115,7 +115,7 @@ The hosted Python coordinator sends each AWS query to three Vercel functions con
 1. Run `python -m pip install pytest` and `python -m pytest checks -q`.
 2. With Node 24, run `cd web && npm ci && npm test && npm run build && npx playwright install chromium`. Return to the root.
 3. Run `node ci/verify.mjs` and `bash ci/local.sh` for asset checks, a four-process smoke test and browser tests.
-4. Commit the generated public directory together with source changes. Vercel runs the asset and integrity gate before publishing main. GitHub Actions tests the container stack on push and checks the live domain hourly. Run `python ci/probe.py https://www.querymesh.tech` on demand.
+4. Commit the generated public directory together with source changes. Vercel runs the asset and integrity gate before publishing main. GitHub Actions tests the container stack on push and checks the live domain hourly. Run `python ci/probe.py https://www.querymesh.tech --production` on demand.
 
 ## Local research project
 

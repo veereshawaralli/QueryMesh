@@ -31,9 +31,9 @@ jobs:
       - if: always()
         run: docker compose down
   production:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-      - run: python3 ci/probe.py https://www.querymesh.tech
+      - run: python3 ci/probe.py https://www.querymesh.tech --production
