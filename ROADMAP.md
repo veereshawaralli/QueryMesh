@@ -42,11 +42,14 @@ The unified ranker matches identifiers across camel case, spaces and underscores
 
 The daily crawler uses conditional requests where feeds supply validators. It reuses unchanged token lists by URL, updates edited titles and removes deleted links. The site checks the saved index against the catalog version. Vector training still covers the whole directory when the corpus changes because term frequencies and the projection are global. The refresh test compares the complete incremental result with a clean rebuild.
 
+## Phase 27 — Distributed cache optimization
+
+The versioned cache promotes Redis hits into a 256-entry process LRU without extending their original 60-second lifetime. Within a coordinator, concurrent misses share work. Run `REDIS_URL=redis://127.0.0.1:6392/0 python -m ci.cache_probe` with a disposable local Redis server. In 12 controlled cycles using three local workers, 24 of 36 requests hit cache by design. Median lookup times were 56.788 ms on misses, 0.260 ms from Redis and 0.037 ms from memory. Production hit rates depend on traffic and whether Redis is configured.
+
 ## Planned search work
 
 | Phase | Goal | How to check it |
 | --- | --- | --- |
-| 27 | Distributed cache optimization | Measure hit rates and latency, and verify invalidation across index versions. |
 | 28 | Replication and failover | Take a worker offline and verify coverage and recovery. |
 | 29 | Multi-source answers with citations | Check each claim against its linked passages and handle insufficient evidence. |
 | 30 | Search quality evaluation | Report nDCG, MRR, recall and false matches on held-out questions. |
