@@ -62,11 +62,14 @@ In All with AI search, a supported guide or AWS answer can include a second extr
 
 The AWS release now includes all 193,099 distinct qualifying descriptions, up from 102,000. The index format also supports wider posting IDs. The [scale report](ci/SCALE.md) separates the published licensed entries from a disposable million-record test.
 
+## Phase 32 — Load testing and performance
+
+[Load test results](ci/BENCHMARK.md) include cold index loads, uncached traffic and memory hits. The loopback benchmark checks result correctness and reports latency percentiles, throughput and errors for up to eight concurrent clients.
+
 ## Planned search work
 
 | Phase | Goal | How to check it |
 | --- | --- | --- |
-| 32 | Load testing and performance | Report cold and warm latency percentiles, throughput and errors under concurrency. |
 | 33 | Production observability and architecture | Document request paths, service objectives, alerts and recovery procedures. |
 
 ## Import
