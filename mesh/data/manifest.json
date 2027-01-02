@@ -1,23 +1,24 @@
 {
-  "version": "ab0be4f96bc584427f3d",
-  "count": 102000,
+  "version": "29b56e303a0d5481a4e3",
+  "count": 193099,
+  "posting_bytes": 3,
   "release": "1.45.8",
-  "average": 38.333323529411764,
-  "vocabulary": 93401,
+  "average": 39.348515528304134,
+  "vocabulary": 122771,
   "kinds": {
-    "field": 46177,
+    "field": 137276,
     "operation": 18329,
     "type": 37494
   },
   "services": 459,
   "shards": [
-    33978,
-    34024,
-    33998
+    64255,
+    64433,
+    64411
   ],
   "sha256": [
-    "653f05cebf577cfd70eb61b7fc0394be22af8ed2601e39bd3723f3f6103ef381",
-    "013e0bde5bbc6582b195955703556b27f46f9e41feb639eeceebe7b9faed8d6b",
-    "d8dacb298ea5dae2f2b6caedd14ebab6a47087d267b0667edfdd9b30cd330bba"
+    "3b705aba3400ee1d94f82164fcae4fbeae40bb1d58dda3a2171c632c4172dedd",
+    "47e353d97afe1245efc6942b334e3120ca2cc5bc2f2f92f9f555065127e6bb32",
+    "41cc33481921b95cd1020f7fb25accea16ffee351c0a16ea6a49e740bbee1fc0"
   ]
 }

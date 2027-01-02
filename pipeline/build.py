@@ -1,22 +1,34 @@
 """Build an immutable, dependency-free set of search shards."""
 
 import hashlib
+import resource
+import time
 import json
 import struct
 import zlib
 from collections import Counter, defaultdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from mesh.index import ROOT, PARTS, BLOCK, PAIR, coded, part, identity, frequencies
-from pipeline.crawl import CACHE, VERSION
+from mesh.index import (
+    ROOT,
+    PARTS,
+    BLOCK,
+    PAIR,
+    WIDE_PAIR,
+    coded,
+    part,
+    identity,
+    frequencies,
+)
+from pipeline.crawl import VERSION
 
 
-def select(rows, limit=102000):
+def select(rows, limit=None):
     seen = set()
     groups = {"operation": [], "type": [], "field": []}
     for r in rows:
         groups[r[2]].append(r)
-    # Prefer documented operations and structures, then sample fields across all services.
+    # Prefer operations and structures, then resolve duplicate field text in stable order.
     groups["field"].sort(key=lambda r: hashlib.sha256(identity(r).encode()).digest())
     for records in groups.values():
         for row in records:
@@ -31,6 +43,10 @@ def select(rows, limit=102000):
 def build(rows, root):
     rows = sorted(rows, key=identity)
     assert len({identity(r) for r in rows}) == len(rows) > 0
+    # Choose the format before writing any posting. Skewed partitions can
+    # exceed the old 16-bit ID ceiling even when the average fits.
+    sizes = Counter(part(row) for row in rows)
+    pair = WIDE_PAIR if max(sizes.values()) > 65536 else PAIR
     digest = hashlib.sha256()
     docs = [[] for _ in range(PARTS)]
     lengths = [[] for _ in range(PARTS)]
@@ -41,13 +57,14 @@ def build(rows, root):
         counts = frequencies(row)
         df.update(counts.keys())
         for key, count in counts.items():
-            lists[n][key].extend(PAIR.pack(len(docs[n]), min(count, 255)))
+            lists[n][key].extend(pair.pack(len(docs[n]), min(count, 255)))
         lengths[n].append(sum(counts.values()))
         digest.update(coded(row) + b"\n")
         docs[n].append(row)
     meta = dict(
         version=digest.hexdigest()[:20],
         count=len(rows),
+        posting_bytes=pair.size,
         release=VERSION,
         average=sum(map(sum, lengths)) / len(rows),
         vocabulary=len(df),
@@ -89,8 +106,18 @@ def build(rows, root):
 
 
 if __name__ == "__main__":
-    with (CACHE / "references.jsonl").open(encoding="utf8") as src:
-        subset = list(select(map(json.loads, src)))
-    if len(subset) < 100000:
-        raise ValueError("Incomplete import")
+    start = time.monotonic()
+    from pipeline.crawl import records, release
+
+    subset = list(select(records(release())))
+    if len(subset) != 193099:
+        raise ValueError("Unexpected distinct count for reviewed SDK release")
     print(build(subset, ROOT))
+    print(
+        "seconds",
+        round(time.monotonic() - start, 2),
+        "maxrss",
+        resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        "pack bytes",
+        sum(p.stat().st_size for p in ROOT.glob("*.pack")),
+    )

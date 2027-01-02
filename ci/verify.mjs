@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync as read,statSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const meta=JSON.parse(read('mesh/data/manifest.json'));
-assert.equal(meta.count,102000);
+assert.equal(meta.count,193099);
 assert.equal(meta.shards.reduce((x,y)=>x+y),meta.count);
 for(const [n,digest] of meta.sha256.entries()){
  assert.equal(createHash("sha256").update(read("mesh/data/"+n+".pack")).digest("hex"),digest);

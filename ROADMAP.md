@@ -58,11 +58,14 @@ In All with AI search, a supported guide or AWS answer can include a second extr
 
 [Search quality evaluation](ci/QUALITY.md) measures graded relevance, reciprocal rank, recall and false matches on 32 previously unused questions. Run `node web/test/relevance.cjs --quality` with the local site running. The benchmark reports uncertain cases alongside successes.
 
+## Phase 31 — Scale toward one million documents
+
+The AWS release now includes all 193,099 distinct qualifying descriptions, up from 102,000. The index format also supports wider posting IDs. The [scale report](ci/SCALE.md) separates the published licensed entries from a disposable million-record test.
+
 ## Planned search work
 
 | Phase | Goal | How to check it |
 | --- | --- | --- |
-| 31 | Scale toward one million documents | Count distinct licensed entries and track build time, memory and storage. |
 | 32 | Load testing and performance | Report cold and warm latency percentiles, throughput and errors under concurrency. |
 | 33 | Production observability and architecture | Document request paths, service objectives, alerts and recovery procedures. |
 
@@ -72,7 +75,7 @@ Run `python -m pipeline.crawl` from the repository root to crawl the pinned AWS 
 
 ## Index
 
-Run `python -m pipeline.build` after the SDK crawl. The release indexes 102,000 distinct reference entries. Descriptions are deduplicated case-insensitively, prioritizing API operations and structures before deterministically sampling fields. The snapshot is content-versioned. Three shards share IDF and average document length. Each shard reads compressed posting lists and only decompresses the result blocks it needs. Exact identifier and service boosts prevent short cross-references from outranking long API contracts. The matching tests check S3 GetObject, Lambda Invoke and DynamoDB PutItem.
+Run `python -m pipeline.build` after the SDK crawl. The release indexes 193,099 distinct reference entries. Descriptions are deduplicated case-insensitively, prioritizing API operations and structures before retaining every remaining unique field description. The snapshot is content-versioned. Three shards share IDF and average document length. Each shard reads compressed posting lists and only decompresses the result blocks it needs. Exact identifier and service boosts prevent short cross-references from outranking long API contracts. The matching tests check S3 GetObject, Lambda Invoke and DynamoDB PutItem.
 
 The SDK reference text comes from botocore 1.45.8. See `mesh/data/NOTICE` and `mesh/data/LICENSE.txt`. The entries are sections in service models. The browser separately indexes 100 coding guides.
 

@@ -5,7 +5,7 @@ from mesh.catalog import load, find
 
 def test_coverage():
     vec = store("aws")
-    assert sum(map(len, vec.groups)) == 102000
+    assert sum(map(len, vec.groups)) == 193099
     assert all(all(group) for name in ("aws", "docs") for group in store(name).groups)
     assert len(store("docs").groups[0]) == len(load()[0])
     assert not vec.rank(["object"], "different", 0)

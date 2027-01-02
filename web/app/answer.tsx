@@ -16,7 +16,10 @@ export function usePassages(reply?: Reply) {
     }
     const setLines = (lines: Passage[]) => setResult({ reply, lines });
     const controller = new AbortController();
-    const candidates = sentences(reply.results);
+    // A single-collection answer stays anchored to its original top hit.
+    const candidates = sentences(
+      reply.coverage ? reply.results : reply.results.slice(0, 1),
+    );
     if (!candidates.length) {
       setLines([]);
       return;

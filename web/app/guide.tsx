@@ -106,7 +106,7 @@ export default function Guide({
               "AI search combines keyword matches and meaning using MiniLM. Your first AI search downloads about 23 MB. Choose Keyword for exact terms."}
           </p>
           <p>
-            AWS reference covers 102,000 operations, types and fields. Tech docs
+            AWS reference covers 193,099 operations, types and fields. Tech docs
             searches official page titles and API names. Both send your query to
             QueryMesh for ranking. Hybrid mode also compares meaning.
           </p>

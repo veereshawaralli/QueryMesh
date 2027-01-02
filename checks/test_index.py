@@ -36,3 +36,18 @@ def test_duplicates(tmp_path):
     m = build([a], tmp_path)
     assert m == build([a], tmp_path)
     assert sum(len(Shard(i, tmp_path).query("fetch")) for i in range(3)) == 1
+
+
+def test_posting_width_and_release_uniqueness():
+    from mesh.index import WIDE_PAIR, PAIR
+
+    assert WIDE_PAIR.unpack(WIDE_PAIR.pack(999999, 255)) == (999999, 255)
+    assert PAIR.unpack(PAIR.pack(65535, 1)) == (65535, 1)
+    seen = set()
+    for n in range(3):
+        shard = Shard(n)
+        for i in range(len(shard.labels)):
+            digest = hashlib.sha256(shard.article(i)[4].casefold().encode()).digest()
+            assert digest not in seen
+            seen.add(digest)
+    assert len(seen) == 193099

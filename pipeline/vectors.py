@@ -69,6 +69,8 @@ if __name__ == "__main__":
             [aws(i) for i in range(PARTS)],
             16,
         )
+    if "--aws-only" in sys.argv:
+        sys.exit(0)
     data = gzip.decompress((ROOT / "catalog.gz").read_bytes())
     train(
         "docs",

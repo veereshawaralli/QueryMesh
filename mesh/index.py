@@ -19,6 +19,7 @@ STOP = set(
 )
 CAMEL = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 PAIR = struct.Struct("<HB")
+WIDE_PAIR = struct.Struct("<IB")
 
 
 def words(text):
@@ -63,6 +64,9 @@ class Shard:
         self.info, self.blocks, self.postings, self.lengths, self.labels = json.loads(
             zlib.decompress(self.data[4 : self.base])
         )
+        self.pair = (
+            WIDE_PAIR if self.info.get("posting_bytes") == WIDE_PAIR.size else PAIR
+        )
         self.services = set(json.loads((root / "services.json").read_text()))
         self.actions = {
             (s, name): i
@@ -93,7 +97,7 @@ class Shard:
             df = entry[2]
             idf = log1p((self.info["count"] - df + 0.5) / (df + 0.5))
             avg = self.info["average"]
-            for i, tf in PAIR.iter_unpack(self.read(entry)):
+            for i, tf in self.pair.iter_unpack(self.read(entry)):
                 scores[i] += (
                     idf
                     * (2.2 * tf)

@@ -2,7 +2,7 @@
 
 **[Search developer guides at querymesh.tech](https://querymesh.tech/)**
 
-QueryMesh helps you find the right API when you remember the problem but have forgotten the function name. Search 100 coding guides covering Python, algorithms and data structures, SQL, JavaScript, system design, Git and HTTP or explore 102,000 distinct AWS API entries across 459 services. The AWS index contains 18,329 operations, 37,494 types and 46,177 fields from the pinned botocore 1.45.8 service models.
+QueryMesh helps you find the right API when you remember the problem but have forgotten the function name. Search 100 coding guides covering Python, algorithms and data structures, SQL, JavaScript, system design, Git and HTTP or explore 193,099 distinct AWS API entries across 459 services. The AWS index contains 18,329 operations, 37,494 types and 137,276 fields from the pinned botocore 1.45.8 service models.
 
 [Try S3 GetObject](https://www.querymesh.tech/?scope=aws&q=s3+GetObject&mode=hybrid) · [Developer API](https://www.querymesh.tech/api-docs.html) · [Health](https://www.querymesh.tech/api/health) · [Index build](ROADMAP.md)
 

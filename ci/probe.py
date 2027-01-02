@@ -16,7 +16,7 @@ def get(path):
 def probe():
     assert b"AWS reference" in get("/")
     health = json.loads(get("/api/health"))
-    assert health["status"] == "ok" and health["documents"] >= 100000
+    assert health["status"] == "ok" and health["documents"] == 193099
     result = json.loads(get("/api/search?q=dynamodb+PutItem&k=1"))
     assert result["complete"] and result["responded"] == [0, 1, 2]
     assert result["results"][0]["id"] == "dynamodb/operation/PutItem"

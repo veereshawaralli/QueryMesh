@@ -233,8 +233,8 @@ export default function Home() {
       reply.coverage?.fallback.includes(currentIndex)
     )
       return undefined;
-    return { ...reply, results: sources(reply, item) };
-  }, [reply, item, currentIndex]);
+    return all ? { ...reply, results: sources(reply, item) } : reply;
+  }, [reply, item, currentIndex, all]);
   const lines = usePassages(answerReply);
   const snippet = item?.snippet
     .split(/(?<=[.!?])\s+/)
