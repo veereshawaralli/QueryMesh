@@ -9,6 +9,13 @@ from urllib.parse import urlsplit
 from mesh.server import Endpoint, PARTS
 
 
+class Nodes(tuple):
+    def __new__(cls, primary, replicas):
+        nodes = super().__new__(cls, primary)
+        nodes.replicas = tuple(replicas)
+        return nodes
+
+
 class Site(Endpoint, SimpleHTTPRequestHandler):
     def __init__(self, *args):
         super().__init__(
@@ -48,8 +55,18 @@ if __name__ == "__main__":
         else:
             handler = Site
             if os.getenv("MESH_NODES"):
-                Site.nodes = tuple(os.environ["MESH_NODES"].split(","))
+                Site.nodes = Nodes(
+                    os.environ["MESH_NODES"].split(","),
+                    os.environ["MESH_REPLICAS"].split(",")
+                    if os.getenv("MESH_REPLICAS")
+                    else (),
+                )
             else:
-                Site.nodes = tuple(stack.enter_context(serve(i)) for i in range(PARTS))
+                Site.nodes = Nodes(
+                    *[
+                        tuple(stack.enter_context(serve(i)) for i in range(PARTS))
+                        for _ in range(2)
+                    ]
+                )
         with ThreadingHTTPServer(address, handler) as app:
             app.serve_forever()

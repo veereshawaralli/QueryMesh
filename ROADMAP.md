@@ -46,11 +46,14 @@ The daily crawler uses conditional requests where feeds supply validators. It re
 
 The versioned cache promotes Redis hits into a 256-entry process LRU without extending their original 60-second lifetime. Within a coordinator, concurrent misses share work. Run `REDIS_URL=redis://127.0.0.1:6392/0 python -m ci.cache_probe` with a disposable local Redis server. In 12 controlled cycles using three local workers, 24 of 36 requests hit cache by design. Median lookup times were 56.788 ms on misses, 0.260 ms from Redis and 0.037 ms from memory. Production hit rates depend on traffic and whether Redis is configured.
 
+## Phase 28 — Replication and failover
+
+Each of the three primary AWS workers has a separate standby endpoint for the same immutable data. The coordinator retries only missing or invalid groups, reserving 35% of its four-second budget for recovery. Check `failover` for recovered shard numbers and `missing` for unresolved ones. Replicas share deployment and region risks. Cluster tests stop a primary, compare the served results and verify return to the primary.
+
 ## Planned search work
 
 | Phase | Goal | How to check it |
 | --- | --- | --- |
-| 28 | Replication and failover | Take a worker offline and verify coverage and recovery. |
 | 29 | Multi-source answers with citations | Check each claim against its linked passages and handle insufficient evidence. |
 | 30 | Search quality evaluation | Report nDCG, MRR, recall and false matches on held-out questions. |
 | 31 | Scale toward one million documents | Count distinct licensed entries and track build time, memory and storage. |

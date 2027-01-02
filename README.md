@@ -97,9 +97,9 @@ The Docker Compose coordinator uses Redis on its internal network. For Vercel se
 
 ## Run the current site
 
-With Python 3.12, run `python -m mesh.dev` from the repository root. Visit http://127.0.0.1:8080. The standalone Python service uses the standard library and the checked-in export. For the four Python services and Redis, run `docker compose up --build`. The coordinator is bound to loopback and the workers stay on the internal network. Run `docker compose down` when finished.
+With Python 3.12, run `python -m mesh.dev` from the repository root. Visit http://127.0.0.1:8080. The standalone Python service uses the standard library and the checked-in export. For the coordinator, three primary workers, three replicas and Redis, run `docker compose up --build`. The coordinator is bound to loopback and the workers stay on the internal network. Run `docker compose down` when finished.
 
-The hosted Python coordinator sends each AWS query to three Vercel functions concurrently. A four-second deadline bounds the wait for workers. Check `complete` and `missing` on every response. The hosted coordinator targets the canonical production workers, including from previews. Run the local cluster when changing the snapshot. The coding guides use an independent in-browser index.
+The hosted Python coordinator sends each AWS query to three Vercel functions concurrently. Separate replica functions retry failed groups within the same four-second deadline. The failover field identifies recovered shards. Check `complete` and `missing` on every response. The hosted coordinator targets the canonical production workers, including from previews. Run the local cluster when changing the snapshot. The coding guides use an independent in-browser index.
 
 ## Search modes
 

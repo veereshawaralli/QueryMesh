@@ -16,13 +16,23 @@ services:
   shard2:
     <<: *app
     environment: {SHARD: "2"}
+  replica0:
+    <<: *app
+    environment: {SHARD: "0"}
+  replica1:
+    <<: *app
+    environment: {SHARD: "1"}
+  replica2:
+    <<: *app
+    environment: {SHARD: "2"}
   search:
     <<: *app
     environment:
       REDIS_URL: redis://cache:6379/0
+      MESH_REPLICAS: http://replica0:8080/api/replica0,http://replica1:8080/api/replica1,http://replica2:8080/api/replica2
       MESH_NODES: http://shard0:8080/api/shard0,http://shard1:8080/api/shard1,http://shard2:8080/api/shard2
     ports: ["127.0.0.1:8080:8080"]
-    depends_on: [shard0, shard1, shard2, cache]
+    depends_on: [shard0, shard1, shard2, replica0, replica1, replica2, cache]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8080/api/health', timeout=8)"]
       interval: 30s

@@ -13,6 +13,7 @@ from mesh.index import ROOT, PARTS, Shard, top, words
 META = json.loads((ROOT / "manifest.json").read_text())
 POOL = ThreadPoolExecutor(max_workers=18)
 NODES = tuple(f"https://www.querymesh.tech/api/shard{i}" for i in range(PARTS))
+REPLICAS = tuple(f"https://www.querymesh.tech/api/replica{i}" for i in range(PARTS))
 BUDGET = 4.0
 
 
@@ -43,23 +44,59 @@ def call(url, q, k, deadline, hybrid):
         return json.loads(response.read(200000))
 
 
-def search(q, k, urls=NODES, budget=BUDGET, hybrid=False):
+def backups(urls):
+    # Local test clusters must never fall through to production.
+    if urls == NODES:
+        return REPLICAS
+    return tuple(getattr(urls, "replicas", ()))
+
+
+def valid_group(group, i):
+    return (
+        isinstance(group, dict)
+        and group.get("part") == i
+        and group.get("version") == META["version"]
+        and isinstance(group.get("elapsed_ms"), (int, float))
+        and isinstance(group.get("results"), list)
+        and all(
+            isinstance(h, dict)
+            and isinstance(h.get("id"), str)
+            and isinstance(h.get("score"), (int, float))
+            for h in group["results"]
+        )
+    )
+
+
+def search(q, k, urls=NODES, budget=BUDGET, hybrid=False, replicas=None):
     start = time.monotonic()
     deadline = start + budget
-    futures = [POOL.submit(call, url, q, k, deadline, hybrid) for url in urls]
-    done, pending = wait(futures, timeout=max(0, deadline - time.monotonic()))
-    for task in pending:
-        task.cancel()
+    replicas = backups(urls) if replicas is None else replicas
+    if len(urls) != PARTS or (replicas and len(replicas) != PARTS):
+        raise ValueError("One endpoint per shard is required")
     times = {}
     candidates = []
-    for i, task in enumerate(futures):
-        if task not in done or task.exception():
-            continue
-        group = task.result()
-        if group.get("part") != i or group.get("version") != META["version"]:
-            continue
-        times[i] = group["elapsed_ms"]
-        candidates.extend(group["results"])
+    failover = []
+
+    def attempt(nodes, indices, until, secondary):
+        tasks = {POOL.submit(call, nodes[i], q, k, until, hybrid): i for i in indices}
+        done, pending = wait(tasks, timeout=max(0, until - time.monotonic()))
+        for task in pending:
+            task.cancel()
+        for task in done:
+            i = tasks[task]
+            if task.cancelled() or task.exception():
+                continue
+            group = task.result()
+            if not valid_group(group, i):
+                continue
+            times[i] = group["elapsed_ms"]
+            candidates.extend(group["results"])
+            if secondary:
+                failover.append(i)
+
+    attempt(urls, range(PARTS), start + 0.65 * budget if replicas else deadline, False)
+    if replicas and len(times) < PARTS:
+        attempt(replicas, [i for i in range(PARTS) if i not in times], deadline, True)
     missing = sorted(set(range(PARTS)) - times.keys())
     if not times:
         return 503, dict(
@@ -74,7 +111,8 @@ def search(q, k, urls=NODES, budget=BUDGET, hybrid=False):
         documents=META["count"],
         complete=not missing,
         missing=missing,
-        responded=list(times),
+        responded=sorted(times),
+        failover=sorted(failover),
         shard_ms=times,
         elapsed_ms=round((time.monotonic() - start) * 1000, 2),
     )
@@ -109,6 +147,7 @@ def route(role, target, urls=NODES):
             documents=META["count"],
             version=META["version"],
             missing=reply["missing"],
+            failover=reply.get("failover", []),
             shard_ms=reply.get("shard_ms", {}),
             elapsed_ms=round(1000 * (time.monotonic() - began), 2),
         )
@@ -136,7 +175,7 @@ def route(role, target, urls=NODES):
         from mesh.cache import cached
 
         return cached(
-            ["ranking-25", META["version"], urls, q, k, hybrid],
+            ["ranking-25", META["version"], urls, backups(urls), q, k, hybrid],
             q,
             list(dict.fromkeys(words(q)))[:12],
             lambda: search(q, int(k), urls, hybrid=hybrid),
